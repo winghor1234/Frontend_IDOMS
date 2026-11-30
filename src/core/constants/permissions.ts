@@ -1,0 +1,24 @@
+/**
+ * Every code below is a real entry in the backend catalog
+ * (`nafri-backend/src/config/permissions.ts`). An unknown code is granted to NOBODY, not even
+ * Owner — whose `grants: 'ALL'` means every code IN THE CATALOG, and a custom role rejects
+ * unknown codes outright (`role.service.ts` `validateCodes`) — so anything gated on one is
+ * invisible to every user forever. Add a code here only after it exists there.
+ */
+export const PERMISSIONS = {
+  // Platform
+  USERS_READ: 'platform.users.read',
+  USERS_INVITE: 'platform.users.invite',
+  USERS_MANAGE: 'platform.users.manage',
+  ORGS_MANAGE: 'platform.organizations.manage',
+  ROLES_READ: 'platform.roles.read',
+  AUDIT_READ: 'platform.audit.read',
+  // Org-wide tools that sit outside the `platform.*` family
+  ACTIVITY_READ: 'system.activity.read',
+  /** The Trash Center. Checked in addition to the code that owns the trashed resource. */
+  RESTORE: 'modules.restore',
+  // Obligation tracking
+  PROJECTS_READ: 'projects.read',
+  PROJECTS_MANAGE: 'projects.manage',
+  APPROVALS_READ: 'approvals.read',
+} as const

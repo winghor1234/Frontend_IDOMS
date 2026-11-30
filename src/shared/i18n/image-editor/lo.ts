@@ -1,0 +1,43 @@
+import type { ImageEditorI18nBundle } from './en'
+
+export const lo: ImageEditorI18nBundle = {
+  imageEditor: {
+    browse: 'ກົດເພື່ອອັບໂຫລດ',
+    dropHint: 'ຫຼື ລາກມາວາງ',
+    formats: '{{formats}} · ບໍ່ເກີນ {{size}}',
+    previewAlt: 'ຕົວຢ່າງຮູບ',
+    pending: 'ລໍຖ້າອັບໂຫລດ',
+    saved: 'ບັນທຶກແລ້ວ',
+    current: 'ຮູບປັດຈຸບັນ',
+    edit: 'ແກ້ໄຂ',
+    replace: 'ປ່ຽນຮູບ',
+    remove: 'ລຶບ',
+    errorType: 'ບໍ່ຮອງຮັບປະເພດໄຟລ໌ນີ້. ໃຫ້ໃຊ້ {{formats}}.',
+    errorSize: 'ຮູບໃຫຍ່ເກີນໄປ. ຂະໜາດສູງສຸດ {{size}}.',
+    notEditable: 'ຮູບແບບນີ້ຈະຖືກແປງເມື່ອບັນທຶກ ຈຶ່ງຕັດຢູ່ນີ້ບໍ່ໄດ້.',
+    fetchFailed: 'ເປີດຮູບນີ້ເພື່ອແກ້ໄຂບໍ່ໄດ້. ໃຫ້ປ່ຽນຮູບແທນ.',
+
+    title: 'ປັບຮູບ',
+    description: 'ຕັດ, ໝຸນ ແລະ ຂະຫຍາຍ ກ່ອນບັນທຶກ.',
+    zoom: 'ຂະຫຍາຍ',
+    straighten: 'ປັບໃຫ້ຊື່',
+    transform: 'ໝຸນ ແລະ ພິກ',
+    rotateLeft: 'ຊ້າຍ',
+    rotateRight: 'ຂວາ',
+    flipHorizontal: 'ພິກ',
+    flipVertical: 'ພິກຂຶ້ນ',
+    reset: 'ຕັ້ງຄືນໃໝ່',
+    cancel: 'ຍົກເລີກ',
+    apply: 'ນຳໃຊ້',
+    applying: 'ກຳລັງນຳໃຊ້…',
+    exportFailed: 'ນຳໃຊ້ການແກ້ໄຂບໍ່ໄດ້. ລອງປ່ຽນຮູບໃໝ່.',
+    aspect: {
+      label: 'ຮູບຊົງ',
+      original: 'ຕົ້ນສະບັບ',
+      square: 'ສີ່ຫຼ່ຽມ',
+      landscape: '4:3',
+      portrait: '3:4',
+      wide: '16:9',
+    },
+  },
+}

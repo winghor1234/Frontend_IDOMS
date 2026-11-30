@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- ລະບົບຕິດຕາມພັນທະ — teal tile with ₭ (prototype .logo) -->
+  <rect width="512" height="512" rx="146" fill="#0B6E5F"/>
+  <text x="256" y="356" text-anchor="middle" font-family="Arial, 'Noto Sans', sans-serif" font-size="280" font-weight="700" fill="#fff">₭</text>
+</svg>

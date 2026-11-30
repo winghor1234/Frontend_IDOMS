@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+dist-ssr/
+build/
+*.local
+
+
+# Vite / TanStack
+.tanstack/
+.vite/
+
+# Environment
+.env
+# Only the example is committed — .env.prod and other variants may hold real values.
+.env.*
+!.env.example
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editors / IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing / coverage
+coverage/
+*.lcov
+.nyc_output/
+
+# Caches
+.ruff_cache/
+.eslintcache
+.cache/
+*.tsbuildinfo
+
+# PWA generated assets
+dev-dist/

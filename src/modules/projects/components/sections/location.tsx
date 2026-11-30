@@ -1,0 +1,120 @@
+import { MapPin } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
+import { errorText, useUpdateProject } from '../../api/queries'
+import { PROVINCES } from '../../model/constants'
+import { Field, FormGrid, SimpleSelect } from '../field'
+
+import { Actions, nul, num, type SectionProps } from './shared'
+
+export function LocationSection({ project, onDone }: SectionProps) {
+  const { t } = useTranslation()
+  const [f, setF] = useState({
+    province: project.province ?? '',
+    district: project.district ?? '',
+    village: project.village ?? '',
+    address: project.address ?? '',
+    lat: project.latitude ?? '',
+    lng: project.longitude ?? '',
+  })
+  const [error, setError] = useState<string>()
+  const update = useUpdateProject(project.id)
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setF({ ...f, [k]: e.target.value })
+
+  function fillFromGps() {
+    if (!navigator.geolocation)
+      return setError(t('modules.projects.form.geoError'))
+    navigator.geolocation.getCurrentPosition(
+      (p) =>
+        setF((s) => ({
+          ...s,
+          lat: p.coords.latitude.toFixed(6),
+          lng: p.coords.longitude.toFixed(6),
+        })),
+      () => setError(t('modules.projects.form.geoError'))
+    )
+  }
+
+  async function save() {
+    if (!f.province || !f.district.trim())
+      return setError(t('modules.projects.form.provinceRequired'))
+    setError(undefined)
+    try {
+      await update.mutateAsync({
+        province: f.province,
+        district: nul(f.district),
+        village: nul(f.village),
+        address: nul(f.address),
+        latitude: num(f.lat),
+        longitude: num(f.lng),
+      })
+      toast.success(t('modules.projects.common.saved'))
+      onDone()
+    } catch (e) {
+      setError(errorText(e, t('modules.projects.common.loadError')))
+    }
+  }
+
+  return (
+    <>
+      <FormGrid>
+        <Field label={t('modules.projects.form.province')} htmlFor="l-prov">
+          <SimpleSelect
+            id="l-prov"
+            value={f.province}
+            onChange={(v) => setF({ ...f, province: v })}
+            options={PROVINCES.map((p) => ({ value: p, label: p }))}
+          />
+        </Field>
+        <Field label={t('modules.projects.form.district')} htmlFor="l-dist">
+          <Input id="l-dist" value={f.district} onChange={set('district')} />
+        </Field>
+        <Field label={t('modules.projects.form.village')} htmlFor="l-vil">
+          <Input id="l-vil" value={f.village} onChange={set('village')} />
+        </Field>
+        <Field label={t('modules.projects.form.address')} htmlFor="l-addr">
+          <Input id="l-addr" value={f.address} onChange={set('address')} />
+        </Field>
+        <Field label={t('modules.projects.form.lat')} htmlFor="l-lat">
+          <Input
+            id="l-lat"
+            inputMode="decimal"
+            value={f.lat}
+            onChange={set('lat')}
+          />
+        </Field>
+        <Field label={t('modules.projects.form.lng')} htmlFor="l-lng">
+          <Input
+            id="l-lng"
+            inputMode="decimal"
+            value={f.lng}
+            onChange={set('lng')}
+          />
+        </Field>
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <Button type="button" variant="outline" onClick={fillFromGps}>
+            <MapPin className="mr-2 h-4 w-4" />
+            {t('modules.projects.form.useLocation')}
+          </Button>
+          {f.lat && f.lng && (
+            <Button asChild variant="outline">
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={`https://www.google.com/maps?q=${f.lat},${f.lng}`}
+              >
+                {t('modules.projects.form.viewMap')}
+              </a>
+            </Button>
+          )}
+        </div>
+      </FormGrid>
+      <Actions busy={update.isPending} onSave={save} error={error} />
+    </>
+  )
+}

@@ -1,0 +1,51 @@
+import { PERMISSIONS } from '@/core/constants/permissions'
+
+/**
+ * Route path → required permission, enforced by `RoutePermissionGate`.
+ *
+ * The gate does a longest-prefix match, so a more specific path wins over its parent —
+ * `/platform/users/import` is checked against `platform.users.invite` rather than inheriting
+ * `platform.users.read`.
+ *
+ * When no key matches, the gate renders children unguarded. That is why every gated page needs an
+ * entry: without one a deep link bypasses both the sidebar gate and the in-page button gates,
+ * leaving the API as the sole enforcement point. The failure mode is a fully-rendered form that
+ * 403s on submit.
+ *
+ * Codes here mirror the `permission` field on the matching `sidebar-config` entry; the two must
+ * agree, or a user sees a nav link that leads to a refusal (`nav-permission-parity.test.ts`).
+ */
+export const routePermissions: Record<string, string> = {
+  // ── Platform ──────────────────────────────────────────────────────────────
+  '/platform/users': PERMISSIONS.USERS_READ,
+  // Longest-prefix wins, so this is stricter than its parent on purpose: the page's whole
+  // purpose is to create members, and `platform.users.read` would let someone who cannot
+  // invite reach a wizard that 403s on commit. Matches the guard on the two backend routes.
+  '/platform/users/import': PERMISSIONS.USERS_INVITE,
+  '/platform/roles': PERMISSIONS.ROLES_READ,
+  // The merged Settings page (organization identity, regional defaults, tax & billing details,
+  // account facts, language) — every section PATCHes through `platform.organizations.manage`,
+  // the same gate `/api/v1/organizations/me` and the whole `/api/v1/languages` router enforce.
+  '/platform/settings': PERMISSIONS.ORGS_MANAGE,
+  '/platform/audit-logs': PERMISSIONS.AUDIT_READ,
+  // Legacy redirect targets for the old standalone Organization and Language pages — same
+  // permission as the merged Settings page above.
+  '/platform/organization': PERMISSIONS.ORGS_MANAGE,
+  '/platform/languages': PERMISSIONS.ORGS_MANAGE,
+
+  // ── Org-wide tools ────────────────────────────────────────────────────────
+  '/activity': PERMISSIONS.ACTIVITY_READ,
+  // The Trash Center. Per-resource trash pages (`/currencies/trash`, `/platform/roles/trash`)
+  // deliberately have NO entry of their own: longest-prefix matching gives them the owning
+  // page's code, which is the right floor — you should not reach a resource's trash without
+  // access to the resource. The `modules.restore` check on top of that lives in each route's
+  // own PermissionGate.
+  '/trash': PERMISSIONS.RESTORE,
+  '/projects': PERMISSIONS.PROJECTS_READ,
+  '/projects/register': PERMISSIONS.PROJECTS_MANAGE,
+  '/approvals': PERMISSIONS.APPROVALS_READ,
+  '/obligations': PERMISSIONS.PROJECTS_READ,
+  '/finance': PERMISSIONS.PROJECTS_READ,
+  '/certificates': PERMISSIONS.PROJECTS_READ,
+  '/reports': PERMISSIONS.PROJECTS_READ,
+}

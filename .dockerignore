@@ -1,0 +1,33 @@
+# Dependencies (reinstalled inside the image)
+node_modules
+
+# Build output (produced by `bun run build` in the image)
+dist
+dev-dist
+build
+*.tsbuildinfo
+
+# Version control
+.git
+.gitignore
+
+# Environment & secrets — values are passed as build args / runtime env
+.env
+!.env.example
+
+
+# Tooling caches
+.vite
+.tanstack
+**/.turbo
+coverage
+
+# Editor / OS
+.vscode
+.idea
+.DS_Store
+*.swp
+
+# Docs & meta (not needed in the build context)
+README.md
+*.log

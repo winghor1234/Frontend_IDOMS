@@ -1,0 +1,17 @@
+[
+  "modules/activity/i18n|lo|modules.activity.detail.endpoint",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.allActions",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.allActors",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.allEntities",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.emptyHint",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.emptyTitle",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.filterAction",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.filterActor",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.filterEntity",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.noMatchesHint",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.noMatchesTitle",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.searchPlaceholder",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.subtitle",
+  "modules/platform/audit-logs/i18n|lo|auditLogs.title",
+  "modules/platform/roles/i18n|lo|roles.permissions.resources.webhooks"
+]

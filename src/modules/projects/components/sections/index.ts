@@ -1,0 +1,5 @@
+export { BasicSection } from './basic'
+export { ContactSection } from './contact'
+export { DocumentsSection } from './documents'
+export { LegalSection } from './legal'
+export { LocationSection } from './location'

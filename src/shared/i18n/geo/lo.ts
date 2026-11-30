@@ -1,0 +1,40 @@
+import type { en } from './en'
+
+export const lo: typeof en = {
+  geo: {
+    regions: {
+      asia: 'ອາຊີ',
+      oceania: 'ໂອຊີອານີ',
+      europe: 'ເອີຣົບ',
+      americas: 'ອາເມລິກາ',
+      africa: 'ອາຟຣິກາ',
+      antarctic: 'ແອນຕາກຕິກ',
+    },
+    zones: {
+      southEasternAsia: 'ອາຊີຕາເວັນອອກສ່ຽງໃຕ້',
+      easternAsia: 'ອາຊີຕາເວັນອອກ',
+      southernAsia: 'ອາຊີໃຕ້',
+      centralAsia: 'ອາຊີກາງ',
+      westernAsia: 'ອາຊີຕາເວັນຕົກ',
+      australiaAndNewZealand: 'ອົດສະຕຣາລີ ແລະ ນິວຊີແລນ',
+      melanesia: 'ເມລານີເຊຍ',
+      micronesia: 'ໄມໂຄຣນີເຊຍ',
+      polynesia: 'ໂປລີນີເຊຍ',
+      westernEurope: 'ເອີຣົບຕາເວັນຕົກ',
+      northernEurope: 'ເອີຣົບເໜືອ',
+      southernEurope: 'ເອີຣົບໃຕ້',
+      centralEurope: 'ເອີຣົບກາງ',
+      southeastEurope: 'ເອີຣົບຕາເວັນອອກສ່ຽງໃຕ້',
+      easternEurope: 'ເອີຣົບຕາເວັນອອກ',
+      northAmerica: 'ອາເມລິກາເໜືອ',
+      centralAmerica: 'ອາເມລິກາກາງ',
+      caribbean: 'ຄາຣິບບຽນ',
+      southAmerica: 'ອາເມລິກາໃຕ້',
+      southernAfrica: 'ອາຟຣິກາຕອນໃຕ້',
+      easternAfrica: 'ອາຟຣິກາຕາເວັນອອກ',
+      westernAfrica: 'ອາຟຣິກາຕາເວັນຕົກ',
+      middleAfrica: 'ອາຟຣິກາກາງ',
+      northernAfrica: 'ອາຟຣິກາເໜືອ',
+    },
+  },
+}
