@@ -44,8 +44,8 @@ export const routePermissions: Record<string, string> = {
   '/projects': PERMISSIONS.PROJECTS_READ,
   '/projects/register': PERMISSIONS.PROJECTS_MANAGE,
   '/approvals': PERMISSIONS.APPROVALS_READ,
-  '/obligations': PERMISSIONS.PROJECTS_READ,
-  '/finance': PERMISSIONS.PROJECTS_READ,
-  '/certificates': PERMISSIONS.PROJECTS_READ,
-  '/reports': PERMISSIONS.PROJECTS_READ,
+  '/obligations': PERMISSIONS.OBLIGATIONS_READ,
+  '/finance': PERMISSIONS.PAYMENTS_READ,
+  '/certificates': PERMISSIONS.CERTIFICATES_READ,
+  '/reports': PERMISSIONS.REPORTS_READ,
 }

@@ -5,4 +5,4 @@ import {
 
 const re = '../../../modules/projects/route-exports'
 
-export default defineVirtualSubtreeConfig([index(`${re}/soon-reports.tsx`)])
+export default defineVirtualSubtreeConfig([index(`${re}/reports-index.tsx`)])

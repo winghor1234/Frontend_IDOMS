@@ -18,17 +18,14 @@ import {
   CardTitle,
 } from '@/shared/components/ui/card'
 import { Progress } from '@/shared/components/ui/progress'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/shared/components/ui/sheet'
 import { projectsApi } from '../api/client'
 import { errorText, useProjectQuery, useSubmitProject } from '../api/queries'
 import { ApprovalTimeline } from '../components/approval-timeline'
-import { DecisionBox, useCanDecide } from '../components/decision-box'
+import {
+  DecideBlockNote,
+  DecisionBox,
+  useDecideBlock,
+} from '../components/decision-box'
 import { SectionRow } from '../components/section-row'
 import {
   BasicSection,
@@ -36,6 +33,8 @@ import {
   DocumentsSection,
   LegalSection,
   LocationSection,
+  ObligationSection,
+  PriceSection,
 } from '../components/sections'
 import { Chip, ProjectStatusChip } from '../components/status-chip'
 import { Stepper } from '../components/stepper'
@@ -47,8 +46,34 @@ import {
   type SectionKey,
 } from '../model/types'
 
-/** Sections whose form lives in the obligations module (not built yet). */
-const LATER: readonly SectionKey[] = ['obligation', 'price']
+/** The form of one registration section (shown inline in place of the hub). */
+function SectionForm({
+  section,
+  project,
+  onDone,
+}: {
+  section: SectionKey
+  project: ProjectDetail
+  onDone: () => void
+}) {
+  const props = { project, onDone }
+  switch (section) {
+    case 'basic':
+      return <BasicSection {...props} />
+    case 'location':
+      return <LocationSection {...props} />
+    case 'contact':
+      return <ContactSection {...props} />
+    case 'legal':
+      return <LegalSection {...props} />
+    case 'obligation':
+      return <ObligationSection {...props} />
+    case 'documents':
+      return <DocumentsSection {...props} />
+    case 'price':
+      return <PriceSection {...props} />
+  }
+}
 
 /**
  * The registration hub (prototype `regHub`) + project details and the approval chain.
@@ -60,7 +85,8 @@ export function ProjectDetailPage() {
   const navigate = useNavigate()
   const { data: p, isLoading, isError, refetch } = useProjectQuery(projectId)
   const canManage = useCan('projects.manage')
-  const canDecide = useCanDecide(p?.approval)
+  const block = useDecideBlock(p?.approval)
+  const canDecide = block === null
   const submit = useSubmitProject(projectId)
   const [open, setOpen] = useState<SectionKey | null>(null)
   const [error, setError] = useState<string>()
@@ -81,6 +107,9 @@ export function ProjectDetailPage() {
     )
 
   const editable = p.editable && canManage
+  // Editing never ends with submission; submitting is only for drafts and returned projects.
+  const canSubmit =
+    editable && (p.status === 'DRAFT' || p.status === 'RETURNED')
   const done = SECTION_KEYS.filter((k) => p.sections[k]).length
   const steps = [
     t('modules.projects.steps.search'),
@@ -158,75 +187,106 @@ export function ProjectDetailPage() {
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        {/* ── Hub ── */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              {t('modules.projects.steps.profile')}
-            </CardTitle>
-            <p className="m-0 text-muted-foreground text-sm">
-              {t('modules.projects.hub.filled', {
-                done,
-                total: SECTION_KEYS.length,
+        {/* ── Hub — or, while a section is open, that section's form in its place (prototype `regSec`) ── */}
+        {open ? (
+          <Card>
+            <CardHeader>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-ml-2 w-fit"
+                onClick={() => setOpen(null)}
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {t('modules.projects.common.back')}
+              </Button>
+              <CardTitle className="text-base">
+                {SECTION_KEYS.indexOf(open) + 1}.{' '}
+                {t(`modules.projects.sections.${open}.title`)}
+              </CardTitle>
+              <p className="m-0 text-muted-foreground text-sm">
+                {t(`modules.projects.sections.${open}.hint`)}
+              </p>
+            </CardHeader>
+            <CardContent>
+              <SectionForm
+                section={open}
+                project={p}
+                onDone={() => setOpen(null)}
+              />
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                {t('modules.projects.steps.profile')}
+              </CardTitle>
+              <p className="m-0 text-muted-foreground text-sm">
+                {t('modules.projects.hub.filled', {
+                  done,
+                  total: SECTION_KEYS.length,
+                })}
+              </p>
+              <Progress
+                value={(done / SECTION_KEYS.length) * 100}
+                className="mt-2"
+              />
+            </CardHeader>
+            <CardContent>
+              {!editable && (
+                <div className="mb-3 flex items-center gap-2 rounded-lg bg-muted p-3 text-muted-foreground text-sm">
+                  <Lock className="h-4 w-4" />{' '}
+                  {t('modules.projects.hub.locked')}
+                </div>
+              )}
+              {SECTION_KEYS.map((key, i) => {
+                // Documents may be added in any status; everything else only while editable.
+                const canOpen = canManage && (editable || key === 'documents')
+                return (
+                  <SectionRow
+                    key={key}
+                    index={i + 1}
+                    title={t(`modules.projects.sections.${key}.title`)}
+                    hint={t(`modules.projects.sections.${key}.hint`)}
+                    complete={p.sections[key]}
+                    required={REQUIRED_SECTIONS.includes(key)}
+                    disabled={!canOpen}
+                    onOpen={() => {
+                      setOpen(key)
+                      document
+                        .getElementById('app-scroll')
+                        ?.scrollTo({ top: 0 })
+                    }}
+                  />
+                )
               })}
-            </p>
-            <Progress
-              value={(done / SECTION_KEYS.length) * 100}
-              className="mt-2"
-            />
-          </CardHeader>
-          <CardContent>
-            {!editable && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg bg-muted p-3 text-muted-foreground text-sm">
-                <Lock className="h-4 w-4" /> {t('modules.projects.hub.locked')}
-              </div>
-            )}
-            {SECTION_KEYS.map((key, i) => {
-              const later = LATER.includes(key)
-              // Documents may be added in any status; everything else only while editable.
-              const canOpen =
-                canManage && !later && (editable || key === 'documents')
-              return (
-                <SectionRow
-                  key={key}
-                  index={i + 1}
-                  title={t(`modules.projects.sections.${key}.title`)}
-                  hint={t(`modules.projects.sections.${key}.hint`)}
-                  complete={p.sections[key]}
-                  required={REQUIRED_SECTIONS.includes(key)}
-                  disabled={!canOpen}
-                  disabledHint={
-                    later
-                      ? t('modules.projects.sections.laterModule')
-                      : undefined
-                  }
-                  onOpen={() => setOpen(key)}
-                />
-              )
-            })}
-            {error && <p className="mt-2 mb-0 text-red-600 text-sm">{error}</p>}
-            {editable && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button onClick={onSubmit} disabled={submit.isPending}>
-                  {submit.isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
-                  {t('modules.projects.hub.submit')}
-                </Button>
-                {p.status === 'DRAFT' && (
-                  <Button
-                    variant="outline"
-                    className="text-red-600"
-                    onClick={() => setConfirmDelete(true)}
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />{' '}
-                    {t('modules.projects.hub.delete')}
+              {error && (
+                <p className="mt-2 mb-0 text-red-600 text-sm">{error}</p>
+              )}
+              {canSubmit && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={onSubmit} disabled={submit.isPending}>
+                    {submit.isPending && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
+                    {t('modules.projects.hub.submit')}
                   </Button>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  {p.status === 'DRAFT' && (
+                    <Button
+                      variant="outline"
+                      className="text-red-600"
+                      onClick={() => setConfirmDelete(true)}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />{' '}
+                      {t('modules.projects.hub.delete')}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         <div className="space-y-6">
           {/* ── Approval ── */}
@@ -256,6 +316,7 @@ export function ProjectDetailPage() {
                   </div>
                 ))
               )}
+              <DecideBlockNote block={block} />
               {canDecide && p.approval && (
                 <div className="space-y-2 rounded-lg bg-muted/50 p-3">
                   <b className="block text-sm">
@@ -263,7 +324,7 @@ export function ProjectDetailPage() {
                       step: p.approval.current_step,
                     })}
                   </b>
-                  <DecisionBox projectId={p.id} />
+                  <DecisionBox entityId={p.id} />
                 </div>
               )}
             </CardContent>
@@ -272,41 +333,6 @@ export function ProjectDetailPage() {
           <DetailsCard p={p} />
         </div>
       </div>
-
-      <Sheet open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-          {open && (
-            <>
-              <SheetHeader className="px-0">
-                <SheetTitle>
-                  {SECTION_KEYS.indexOf(open) + 1}.{' '}
-                  {t(`modules.projects.sections.${open}.title`)}
-                </SheetTitle>
-                <SheetDescription>
-                  {t(`modules.projects.sections.${open}.hint`)}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="pb-6">
-                {open === 'basic' && (
-                  <BasicSection project={p} onDone={() => setOpen(null)} />
-                )}
-                {open === 'location' && (
-                  <LocationSection project={p} onDone={() => setOpen(null)} />
-                )}
-                {open === 'contact' && (
-                  <ContactSection project={p} onDone={() => setOpen(null)} />
-                )}
-                {open === 'legal' && (
-                  <LegalSection project={p} onDone={() => setOpen(null)} />
-                )}
-                {open === 'documents' && (
-                  <DocumentsSection project={p} onDone={() => setOpen(null)} />
-                )}
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
 
       <ConfirmDialog
         open={confirmDelete}

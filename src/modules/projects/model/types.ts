@@ -171,6 +171,35 @@ export interface ApprovalRequest {
   steps: ApprovalStep[]
 }
 
+export const FREQUENCIES = ['MONTHLY', 'QUARTERLY', 'YEARLY'] as const
+export const CALC_METHODS = ['AUTO', 'MANUAL'] as const
+export const PAY_CHANNELS = ['BANK_TRANSFER', 'TAXRIS', 'CASH'] as const
+export const NOTIFY_DAYS = [30, 15, 7] as const
+export const NOTIFY_CHANNELS = ['EMAIL', 'SMS', 'WHATSAPP', 'APP'] as const
+export const PLAN_MONTHS = [1, 6, 12] as const
+export const PAY_METHODS = ['CASH', 'ONLINE'] as const
+export const BANKS = ['BCEL', 'LDB', 'ST_BANK', 'JDB'] as const
+
+/** Sections 5 + 7 — the project's registration obligation schedule. */
+export interface ProjectSchedule {
+  id: string
+  frequency: (typeof FREQUENCIES)[number]
+  calc_method: (typeof CALC_METHODS)[number] | null
+  amount: string
+  pay_channel: (typeof PAY_CHANNELS)[number] | null
+  notify_days: (typeof NOTIFY_DAYS)[number] | null
+  notify_channels: Array<(typeof NOTIFY_CHANNELS)[number]>
+  plan_months: (typeof PLAN_MONTHS)[number] | null
+  pay_method: (typeof PAY_METHODS)[number] | null
+  bank: (typeof BANKS)[number] | null
+}
+
+export type SchedulePayload = Partial<
+  Omit<ProjectSchedule, 'id' | 'amount'>
+> & {
+  amount?: number
+}
+
 export interface ProjectDetail {
   id: string
   code: string
@@ -196,6 +225,7 @@ export interface ProjectDetail {
   company: Company
   licenses: ProjectLicense[]
   documents: ProjectDocument[]
+  schedule: ProjectSchedule | null
   sections: Record<SectionKey, boolean>
   missing_sections: SectionKey[]
   editable: boolean

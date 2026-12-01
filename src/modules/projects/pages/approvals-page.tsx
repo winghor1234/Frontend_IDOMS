@@ -8,7 +8,11 @@ import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { useApprovalsQuery } from '../api/queries'
-import { DecisionBox, useCanDecide } from '../components/decision-box'
+import {
+  DecideBlockNote,
+  DecisionBox,
+  useDecideBlock,
+} from '../components/decision-box'
 import { Chip, DecisionChip } from '../components/status-chip'
 import type { ApprovalRequest } from '../model/types'
 
@@ -79,8 +83,11 @@ function lastComment(r: ApprovalRequest): string | null {
 
 function PendingCard({ request: r }: { request: ApprovalRequest }) {
   const { t } = useTranslation()
-  const canDecide = useCanDecide(r)
+  const block = useDecideBlock(r)
+  const canDecide = block === null
   const isProject = r.entity_type === 'project'
+  const isObligation = r.entity_type === 'obligation'
+  const decidable = isProject || isObligation
   return (
     <Card className={canDecide ? 'border-primary' : undefined}>
       <CardContent className="space-y-2 pt-6">
@@ -107,9 +114,10 @@ function PendingCard({ request: r }: { request: ApprovalRequest }) {
         <b className="block">{r.title ?? r.entity_id}</b>
         <p className="m-0 text-muted-foreground text-sm">{r.ref}</p>
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          {canDecide && isProject && (
+          {decidable && <DecideBlockNote block={block} />}
+          {canDecide && decidable && (
             <div className="min-w-0 flex-1">
-              <DecisionBox projectId={r.entity_id} />
+              <DecisionBox entityType={r.entity_type} entityId={r.entity_id} />
             </div>
           )}
           {isProject && (
@@ -119,6 +127,16 @@ function PendingCard({ request: r }: { request: ApprovalRequest }) {
                 params={{ projectId: r.entity_id }}
               >
                 {t('modules.projects.approvals.view')}
+              </Link>
+            </Button>
+          )}
+          {isObligation && (
+            <Button asChild variant="outline">
+              <Link
+                to="/obligations/$obligationId"
+                params={{ obligationId: r.entity_id }}
+              >
+                {t('modules.obligations.view')}
               </Link>
             </Button>
           )}

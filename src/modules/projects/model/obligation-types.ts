@@ -1,0 +1,152 @@
+import type { ObligationPayment } from './payment-types'
+import type { ApprovalRequest, Sector } from './types'
+
+export const OBLIGATION_STATUSES = [
+  'DRAFT',
+  'REVIEW',
+  'RETURNED',
+  'NOTIFIED',
+  'COLLECTING',
+  'ESCALATED',
+  'OBJECTION',
+  'VERIFYING',
+  'CLOSED',
+  'CANCELLED',
+] as const
+export type ObligationStatus = (typeof OBLIGATION_STATUSES)[number]
+
+/** The six pipeline stages of the prototype (`STAGES`), 0-based. */
+export const STAGE_COUNT = 6
+export const STAGES = [0, 1, 2, 3, 4, 5] as const
+export type Stage = (typeof STAGES)[number]
+
+export type Frequency = 'MONTHLY' | 'QUARTERLY' | 'YEARLY' | 'ONE_TIME'
+
+export interface ObligationListItem {
+  id: string
+  code: string
+  status: ObligationStatus
+  stage: Stage | null
+  period_start: string
+  period_end: string
+  due_date: string
+  overdue: boolean
+  /** Whole kip as a decimal string. */
+  amount: string
+  balance: string
+  paid_total: string
+  type: { id: string; code: string; name: string; frequency: Frequency }
+  project: {
+    id: string
+    code: string
+    name: string
+    sector: Sector
+    province: string | null
+  }
+  company: { id: string; name: string; tin: string }
+  updated_at: string
+}
+
+export interface ObligationHistoryEntry {
+  id: string
+  from_status: ObligationStatus | null
+  to_status: ObligationStatus
+  action: string
+  note: string | null
+  actor: { id: string; name: string } | null
+  created_at: string
+}
+
+export interface ObligationDetail extends ObligationListItem {
+  currency_code: string
+  waived_total: string
+  note: string | null
+  editable: boolean
+  cancelled_reason: string | null
+  approved_at: string | null
+  notified_at: string | null
+  closed_at: string | null
+  created_by: string | null
+  created_at: string
+  history: ObligationHistoryEntry[]
+  payments: ObligationPayment[]
+  /** ຄຳຄັດຄ້ານ / ຂໍຜ່ອນຜັນ, newest first. */
+  objections: Objection[]
+  /** The live (not revoked) certificate, once one is prepared. */
+  certificate: {
+    id: string
+    code: string
+    status: 'DRAFT' | 'PENDING_SIGN' | 'ISSUED' | 'REVOKED'
+  } | null
+  approval: ApprovalRequest | null
+  approval_history: ApprovalRequest[]
+}
+
+export const OBJECTION_TYPES = [
+  'OBJECTION',
+  'WAIVER',
+  'REDUCTION',
+  'EXTENSION',
+] as const
+export type ObjectionType = (typeof OBJECTION_TYPES)[number]
+
+export interface Objection {
+  id: string
+  type: ObjectionType
+  reason: string
+  requested_amount: string | null
+  approved_amount: string | null
+  new_due_date: string | null
+  status: 'PENDING' | 'APPROVED' | 'RETURNED' | 'REJECTED' | 'CANCELLED'
+  decision_note: string | null
+  decided_at: string | null
+  created_by: string | null
+  created_at: string
+}
+
+export interface ObjectionPayload {
+  type: ObjectionType
+  reason: string
+  requested_amount?: number
+  new_due_date?: string
+}
+
+export interface ObligationType {
+  id: string
+  code: string
+  name: string
+  frequency: Frequency
+  default_due_day: number
+}
+
+export interface ObligationListParams {
+  q?: string
+  stage?: Stage
+  status?: ObligationStatus
+  project_id?: string
+  /** Only open obligations past their due date. */
+  overdue?: boolean
+  limit?: number
+  offset?: number
+}
+
+export interface ObligationStats {
+  by_status: Partial<Record<ObligationStatus, number>>
+  /** Count per stage 0–5. */
+  by_stage: number[]
+  open: { count: number; amount: string }
+  overdue: { count: number; amount: string }
+}
+
+export interface UpdateObligationPayload {
+  obligation_type_id?: string
+  amount?: number
+  period_start?: string
+  period_end?: string
+  due_date?: string
+  note?: string | null
+}
+
+/** `48500000` → `48,500,000 ₭` (prototype `kip`). */
+export const kip = (amount: string | number): string =>
+  `${Number(amount).toLocaleString('en-US')} ₭`

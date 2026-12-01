@@ -10,7 +10,14 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       <AppSidebar />
       <SidebarInset className="flex h-svh min-h-0 flex-col overflow-hidden">
         <Topbar />
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
+        {/* `scrollbar-gutter: stable` keeps the scrollbar's space reserved, so the page does
+            not jump sideways when content grows or shrinks past the viewport height. */}
+        <div
+          id="app-scroll"
+          className="flex-1 overflow-y-auto p-6 [scrollbar-gutter:stable]"
+        >
+          {children}
+        </div>
       </SidebarInset>
       <PaletteHost />
     </SidebarProvider>

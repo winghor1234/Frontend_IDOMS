@@ -20,5 +20,14 @@ export const PERMISSIONS = {
   // Obligation tracking
   PROJECTS_READ: 'projects.read',
   PROJECTS_MANAGE: 'projects.manage',
+  OBLIGATIONS_READ: 'obligations.read',
+  OBLIGATIONS_MANAGE: 'obligations.manage',
+  PAYMENTS_READ: 'payments.read',
+  PAYMENTS_RECORD: 'payments.record',
+  PAYMENTS_VERIFY: 'payments.verify',
+  CERTIFICATES_READ: 'certificates.read',
+  CERTIFICATES_ISSUE: 'certificates.issue',
+  CERTIFICATES_SIGN: 'certificates.sign',
+  REPORTS_READ: 'reports.read',
   APPROVALS_READ: 'approvals.read',
 } as const

@@ -161,12 +161,55 @@ export const coreEndpoints = {
     create: '/projects',
     detail: (id: string) => `/projects/${id}`,
     licenses: (id: string) => `/projects/${id}/licenses`,
+    schedule: (id: string) => `/projects/${id}/schedule`,
     documents: (id: string) => `/projects/${id}/documents`,
     document: (id: string, docId: string) =>
       `/projects/${id}/documents/${docId}`,
     submit: (id: string) => `/projects/${id}/submit`,
     approve: (id: string) => `/projects/${id}/approve`,
     return: (id: string) => `/projects/${id}/return`,
+  },
+
+  obligations: {
+    list: '/obligations',
+    create: '/obligations',
+    types: '/obligations/types',
+    stats: '/obligations/stats',
+    detail: (id: string) => `/obligations/${id}`,
+    submit: (id: string) => `/obligations/${id}/submit`,
+    approve: (id: string) => `/obligations/${id}/approve`,
+    return: (id: string) => `/obligations/${id}/return`,
+    collect: (id: string) => `/obligations/${id}/collect`,
+    escalate: (id: string) => `/obligations/${id}/escalate`,
+    payment: (id: string) => `/obligations/${id}/payment`,
+    objections: (id: string) => `/obligations/${id}/objections`,
+    cancel: (id: string) => `/obligations/${id}/cancel`,
+  },
+  payments: {
+    list: '/payments',
+    summary: '/payments/summary',
+    detail: (id: string) => `/payments/${id}`,
+    verify: (id: string) => `/payments/${id}/verify`,
+    needEvidence: (id: string) => `/payments/${id}/need-evidence`,
+  },
+  reminders: {
+    list: '/reminders',
+    run: '/reminders/run',
+  },
+  reports: {
+    collection: '/reports/collection',
+    collectionDetail: '/reports/collection/detail',
+    collectionXlsx: '/reports/collection.xlsx',
+  },
+  certificates: {
+    list: '/certificates',
+    ready: '/certificates/ready',
+    summary: '/certificates/summary',
+    detail: (id: string) => `/certificates/${id}`,
+    sign: (id: string) => `/certificates/${id}/sign`,
+    revoke: (id: string) => `/certificates/${id}/revoke`,
+    verify: (token: string) =>
+      `/public/certificates/${encodeURIComponent(token)}`,
   },
 
   approvals: {

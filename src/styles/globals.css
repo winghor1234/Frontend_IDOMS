@@ -477,3 +477,22 @@
   --rdp-today-color: var(--primary);
   font-family: inherit;
 }
+
+/* Printing a certificate (`.print-area`): only the document goes to paper, not the app shell.
+   Scoped with :has() so every other page prints as before. */
+@media print {
+  body:has(.print-area) * {
+    visibility: hidden;
+  }
+  body:has(.print-area) .print-area,
+  body:has(.print-area) .print-area * {
+    visibility: visible;
+  }
+  body:has(.print-area) .print-area {
+    position: absolute;
+    inset: 0 0 auto 0;
+    margin: 0;
+    box-shadow: none;
+    border: 0;
+  }
+}

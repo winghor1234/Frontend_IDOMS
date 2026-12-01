@@ -11,21 +11,24 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as VerifyCertificateRouteImport } from './routes/verify-certificate'
 import { Route as VerifyEmailChangeRouteImport } from './routes/verify-email-change'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as GuestForgotPasswordRouteImport } from './routes/_guest/forgot-password'
 import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRouteImport } from './modules/activity/route-exports/activity-index'
 import { Route as AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRouteImport } from './modules/projects/route-exports/approvals-index'
-import { Route as AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRouteImport } from './modules/projects/route-exports/soon-certificates'
+import { Route as AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRouteImport } from './modules/projects/route-exports/certificates-index'
+import { Route as AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRouteImport } from './modules/projects/route-exports/certificates-detail'
 import { Route as AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRouteImport } from './modules/projects/route-exports/overview-index'
-import { Route as AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRouteImport } from './modules/projects/route-exports/soon-finance'
+import { Route as AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRouteImport } from './modules/projects/route-exports/finance-index'
 import { Route as AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRouteImport } from './modules/notifications/route-exports/notifications-index'
-import { Route as AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRouteImport } from './modules/projects/route-exports/soon-obligations'
+import { Route as AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRouteImport } from './modules/projects/route-exports/obligations-index'
+import { Route as AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRouteImport } from './modules/projects/route-exports/obligations-detail'
 import { Route as AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRouteImport } from './modules/projects/route-exports/projects-index'
 import { Route as AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRouteImport } from './modules/projects/route-exports/projects-detail'
 import { Route as AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRouteImport } from './modules/projects/route-exports/projects-register'
-import { Route as AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRouteImport } from './modules/projects/route-exports/soon-reports'
+import { Route as AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRouteImport } from './modules/projects/route-exports/reports-index'
 import { Route as AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRouteImport } from './modules/trash/route-exports/trash-index'
 import { Route as AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRouteImport } from './modules/platform/audit-logs/route-exports/audit-logs-index'
 import { Route as AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRouteImport } from './modules/platform/languages/route-exports/languages-index'
@@ -64,6 +67,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyCertificateRoute = VerifyCertificateRouteImport.update({
+  id: '/verify-certificate',
+  path: '/verify-certificate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyEmailChangeRoute = VerifyEmailChangeRouteImport.update({
   id: '/verify-email-change',
   path: '/verify-email-change',
@@ -100,11 +108,19 @@ const AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRou
       getParentRoute: () => AppRoute,
     } as any,
   )
-const AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute =
-  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRouteImport.update(
+const AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute =
+  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRouteImport.update(
     {
       id: '/certificates/',
       path: '/certificates/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute =
+  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRouteImport.update(
+    {
+      id: '/certificates/$certificateId',
+      path: '/certificates/$certificateId',
       getParentRoute: () => AppRoute,
     } as any,
   )
@@ -116,8 +132,8 @@ const AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRout
       getParentRoute: () => AppRoute,
     } as any,
   )
-const AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute =
-  AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRouteImport.update(
+const AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute =
+  AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRouteImport.update(
     {
       id: '/finance/',
       path: '/finance/',
@@ -132,11 +148,19 @@ const AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotifica
       getParentRoute: () => AppRoute,
     } as any,
   )
-const AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute =
-  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRouteImport.update(
+const AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute =
+  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRouteImport.update(
     {
       id: '/obligations/',
       path: '/obligations/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute =
+  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRouteImport.update(
+    {
+      id: '/obligations/$obligationId',
+      path: '/obligations/$obligationId',
       getParentRoute: () => AppRoute,
     } as any,
   )
@@ -164,8 +188,8 @@ const AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRo
       getParentRoute: () => AppRoute,
     } as any,
   )
-const AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute =
-  AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRouteImport.update(
+const AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute =
+  AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRouteImport.update(
     {
       id: '/reports/',
       path: '/reports/',
@@ -331,19 +355,22 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/verify-certificate': typeof VerifyCertificateRoute
   '/verify-email-change': typeof VerifyEmailChangeRoute
   '/forgot-password': typeof GuestForgotPasswordRoute
   '/login': typeof GuestLoginRoute
   '/activity/': typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   '/approvals/': typeof AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRoute
-  '/certificates/': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute
+  '/certificates/': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute
   '/dashboard/': typeof AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRoute
-  '/finance/': typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute
+  '/finance/': typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute
   '/notifications/': typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
-  '/obligations/': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute
+  '/obligations/': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute
   '/projects/': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRoute
-  '/reports/': typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute
+  '/reports/': typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute
   '/trash/': typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
+  '/certificates/$certificateId': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute
+  '/obligations/$obligationId': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute
   '/projects/$projectId': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute
   '/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   '/platform/audit-logs/': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
@@ -369,19 +396,22 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/verify-certificate': typeof VerifyCertificateRoute
   '/verify-email-change': typeof VerifyEmailChangeRoute
   '/forgot-password': typeof GuestForgotPasswordRoute
   '/login': typeof GuestLoginRoute
   '/activity': typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   '/approvals': typeof AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRoute
-  '/certificates': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute
+  '/certificates': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute
   '/dashboard': typeof AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRoute
-  '/finance': typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute
+  '/finance': typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute
   '/notifications': typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
-  '/obligations': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute
+  '/obligations': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute
   '/projects': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRoute
-  '/reports': typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute
+  '/reports': typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute
   '/trash': typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
+  '/certificates/$certificateId': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute
+  '/obligations/$obligationId': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute
   '/projects/$projectId': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute
   '/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   '/platform/audit-logs': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
@@ -408,20 +438,23 @@ export interface FileRoutesById {
   '/_guest': typeof GuestRouteWithChildren
   '/accept-invite': typeof AcceptInviteRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/verify-certificate': typeof VerifyCertificateRoute
   '/verify-email-change': typeof VerifyEmailChangeRoute
   '/_guest/forgot-password': typeof GuestForgotPasswordRoute
   '/_guest/login': typeof GuestLoginRoute
   '/_app/': typeof AppIndexRoute
   '/_app/activity/': typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   '/_app/approvals/': typeof AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRoute
-  '/_app/certificates/': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute
+  '/_app/certificates/': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute
   '/_app/dashboard/': typeof AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRoute
-  '/_app/finance/': typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute
+  '/_app/finance/': typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute
   '/_app/notifications/': typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
-  '/_app/obligations/': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute
+  '/_app/obligations/': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute
   '/_app/projects/': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRoute
-  '/_app/reports/': typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute
+  '/_app/reports/': typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute
   '/_app/trash/': typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
+  '/_app/certificates/$certificateId': typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute
+  '/_app/obligations/$obligationId': typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute
   '/_app/projects/$projectId': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute
   '/_app/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   '/_app/platform/audit-logs/': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
@@ -449,6 +482,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accept-invite'
     | '/reset-password'
+    | '/verify-certificate'
     | '/verify-email-change'
     | '/forgot-password'
     | '/login'
@@ -462,6 +496,8 @@ export interface FileRouteTypes {
     | '/projects/'
     | '/reports/'
     | '/trash/'
+    | '/certificates/$certificateId'
+    | '/obligations/$obligationId'
     | '/projects/$projectId'
     | '/projects/register'
     | '/platform/audit-logs/'
@@ -487,6 +523,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accept-invite'
     | '/reset-password'
+    | '/verify-certificate'
     | '/verify-email-change'
     | '/forgot-password'
     | '/login'
@@ -500,6 +537,8 @@ export interface FileRouteTypes {
     | '/projects'
     | '/reports'
     | '/trash'
+    | '/certificates/$certificateId'
+    | '/obligations/$obligationId'
     | '/projects/$projectId'
     | '/projects/register'
     | '/platform/audit-logs'
@@ -525,6 +564,7 @@ export interface FileRouteTypes {
     | '/_guest'
     | '/accept-invite'
     | '/reset-password'
+    | '/verify-certificate'
     | '/verify-email-change'
     | '/_guest/forgot-password'
     | '/_guest/login'
@@ -539,6 +579,8 @@ export interface FileRouteTypes {
     | '/_app/projects/'
     | '/_app/reports/'
     | '/_app/trash/'
+    | '/_app/certificates/$certificateId'
+    | '/_app/obligations/$obligationId'
     | '/_app/projects/$projectId'
     | '/_app/projects/register'
     | '/_app/platform/audit-logs/'
@@ -566,6 +608,7 @@ export interface RootRouteChildren {
   GuestRoute: typeof GuestRouteWithChildren
   AcceptInviteRoute: typeof AcceptInviteRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  VerifyCertificateRoute: typeof VerifyCertificateRoute
   VerifyEmailChangeRoute: typeof VerifyEmailChangeRoute
 }
 
@@ -597,6 +640,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-certificate': {
+      id: '/verify-certificate'
+      path: '/verify-certificate'
+      fullPath: '/verify-certificate'
+      preLoaderRoute: typeof VerifyCertificateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email-change': {
@@ -645,7 +695,14 @@ declare module '@tanstack/react-router' {
       id: '/_app/certificates/'
       path: '/certificates'
       fullPath: '/certificates/'
-      preLoaderRoute: typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRouteImport
+      preLoaderRoute: typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/certificates/$certificateId': {
+      id: '/_app/certificates/$certificateId'
+      path: '/certificates/$certificateId'
+      fullPath: '/certificates/$certificateId'
+      preLoaderRoute: typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/dashboard/': {
@@ -659,7 +716,7 @@ declare module '@tanstack/react-router' {
       id: '/_app/finance/'
       path: '/finance'
       fullPath: '/finance/'
-      preLoaderRoute: typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRouteImport
+      preLoaderRoute: typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/notifications/': {
@@ -673,7 +730,14 @@ declare module '@tanstack/react-router' {
       id: '/_app/obligations/'
       path: '/obligations'
       fullPath: '/obligations/'
-      preLoaderRoute: typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRouteImport
+      preLoaderRoute: typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/obligations/$obligationId': {
+      id: '/_app/obligations/$obligationId'
+      path: '/obligations/$obligationId'
+      fullPath: '/obligations/$obligationId'
+      preLoaderRoute: typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/projects/': {
@@ -701,7 +765,7 @@ declare module '@tanstack/react-router' {
       id: '/_app/reports/'
       path: '/reports'
       fullPath: '/reports/'
-      preLoaderRoute: typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRouteImport
+      preLoaderRoute: typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/trash/': {
@@ -862,14 +926,16 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute: typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRoute: typeof AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRoute
-  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute: typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute
+  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute: typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute
   AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRoute: typeof AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRoute
-  AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute: typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute
+  AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute: typeof AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute
   AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute: typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
-  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute: typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute
+  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute: typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRoute
-  AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute: typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute
+  AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute: typeof AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute
   AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute: typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
+  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute: typeof AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute
+  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute: typeof AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute: typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
@@ -896,22 +962,26 @@ const AppRouteChildren: AppRouteChildren = {
     AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute,
   AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRoute:
     AppApprovalsDotDotDotDotDotDotModulesProjectsRouteExportsApprovalsIndexRoute,
-  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute:
-    AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsSoonCertificatesRoute,
+  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute:
+    AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesIndexRoute,
   AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRoute:
     AppDashboardDotDotDotDotDotDotModulesProjectsRouteExportsOverviewIndexRoute,
-  AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute:
-    AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsSoonFinanceRoute,
+  AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute:
+    AppFinanceDotDotDotDotDotDotModulesProjectsRouteExportsFinanceIndexRoute,
   AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute:
     AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute,
-  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute:
-    AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsSoonObligationsRoute,
+  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute:
+    AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsIndexRoute,
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRoute:
     AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsIndexRoute,
-  AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute:
-    AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsSoonReportsRoute,
+  AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute:
+    AppReportsDotDotDotDotDotDotModulesProjectsRouteExportsReportsIndexRoute,
   AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute:
     AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute,
+  AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute:
+    AppCertificatesDotDotDotDotDotDotModulesProjectsRouteExportsCertificatesDetailRoute,
+  AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute:
+    AppObligationsDotDotDotDotDotDotModulesProjectsRouteExportsObligationsDetailRoute,
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute:
     AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute,
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute:
@@ -969,6 +1039,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuestRoute: GuestRouteWithChildren,
   AcceptInviteRoute: AcceptInviteRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  VerifyCertificateRoute: VerifyCertificateRoute,
   VerifyEmailChangeRoute: VerifyEmailChangeRoute,
 }
 export const routeTree = rootRouteImport

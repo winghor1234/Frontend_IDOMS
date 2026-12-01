@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { ArrowLeft, Eye, Loader2, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -16,9 +16,14 @@ import { Input } from '@/shared/components/ui/input'
 import { companiesApi } from '../api/client'
 import { errorText, useCreateProject } from '../api/queries'
 import { Field, FormGrid, SimpleSelect } from '../components/field'
-import { Chip } from '../components/status-chip'
+import { Chip, ProjectStatusChip } from '../components/status-chip'
 import { Stepper } from '../components/stepper'
-import { type DuplicateHit, SECTORS, type Sector } from '../model/types'
+import {
+  type DuplicateHit,
+  type ProjectStatus,
+  SECTORS,
+  type Sector,
+} from '../model/types'
 
 type Stage =
   | { kind: 'search' }
@@ -26,8 +31,87 @@ type Stage =
   | { kind: 'create'; link: DuplicateHit | null }
 
 /**
- * ຂັ້ນຕອນທີ 1 (PDF slide 3): search → duplicates? → link to the existing company (a new project
- * under it, BU-13) or create a new company → the profile hub (`/projects/$id`).
+ * A duplicate hit's existing projects. A duplicate is NOT registered again: the operator opens
+ * the existing project and edits it there (any status but CLOSED, which is read-only).
+ * Only a company with no live project left (its drafts were deleted) offers a new project.
+ */
+function ExistingProjects({
+  hit,
+  onAddProject,
+}: {
+  hit: DuplicateHit
+  onAddProject: () => void
+}) {
+  const { t } = useTranslation()
+  if (hit.projects.length === 0) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-muted-foreground text-sm">
+          {t('modules.projects.register.noProjects')}
+        </span>
+        <Button size="sm" onClick={onAddProject}>
+          {t('modules.projects.register.link')}
+        </Button>
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-2">
+      <div className="text-muted-foreground text-sm">
+        {t('modules.projects.register.projects')}
+      </div>
+      <ul className="m-0 list-none space-y-2 p-0">
+        {hit.projects.map((p) => {
+          const editable = EDITABLE_STATUSES.includes(p.status)
+          return (
+            <li
+              key={p.id}
+              className="flex flex-wrap items-center gap-2 rounded-md border bg-background px-3 py-2"
+            >
+              <span className="font-mono text-xs">{p.code}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+              <ProjectStatusChip status={p.status} />
+              <Button
+                asChild
+                size="sm"
+                variant={editable ? 'default' : 'outline'}
+                title={
+                  editable
+                    ? undefined
+                    : t('modules.projects.register.lockedHint')
+                }
+              >
+                <Link to="/projects/$projectId" params={{ projectId: p.id }}>
+                  {editable ? (
+                    <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="mr-1.5 h-3.5 w-3.5" />
+                  )}
+                  {editable
+                    ? t('modules.projects.register.edit')
+                    : t('modules.projects.register.view')}
+                </Link>
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+/** Mirrors the backend `EDITABLE` rule: only a CLOSED project is read-only. */
+const EDITABLE_STATUSES: readonly ProjectStatus[] = [
+  'DRAFT',
+  'PENDING_REVIEW',
+  'RETURNED',
+  'ACTIVE',
+  'SUSPENDED',
+]
+
+/**
+ * ຂັ້ນຕອນທີ 1 (PDF slide 3): search → duplicates? → found: edit the existing project (no new
+ * record) · not found: create a new company + project → the profile hub (`/projects/$id`).
  */
 export function ProjectRegisterPage() {
   const { t } = useTranslation()
@@ -179,6 +263,9 @@ export function ProjectRegisterPage() {
           <h2 className="m-0 font-semibold text-base">
             {t('modules.projects.register.found', { count: stage.hits.length })}
           </h2>
+          <p className="m-0 text-muted-foreground text-sm">
+            {t('modules.projects.register.duplicateHint')}
+          </p>
           {stage.hits.map((h) => (
             <Card
               key={h.id}
@@ -206,17 +293,11 @@ export function ProjectRegisterPage() {
                       ? `${h.primary_contact.full_name} · ${h.primary_contact.phone ?? ''}`
                       : '—'}
                   </dd>
-                  <dt className="text-muted-foreground">
-                    {t('modules.projects.register.projects')}
-                  </dt>
-                  <dd className="m-0">
-                    {h.projects.map((p) => `${p.code} ${p.name}`).join(', ') ||
-                      '—'}
-                  </dd>
                 </dl>
-                <Button onClick={() => setStage({ kind: 'create', link: h })}>
-                  {t('modules.projects.register.link')}
-                </Button>
+                <ExistingProjects
+                  hit={h}
+                  onAddProject={() => setStage({ kind: 'create', link: h })}
+                />
               </CardContent>
             </Card>
           ))}
