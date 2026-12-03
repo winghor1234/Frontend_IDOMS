@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-
+import { errorText } from '@/modules/common/api/errors'
+import { Field, FormGrid } from '@/modules/common/components/field'
 import { Input } from '@/shared/components/ui/input'
 import { Textarea } from '@/shared/components/ui/textarea'
-import { errorText, usePutLicenses, useUpdateProject } from '../../api/queries'
+import { usePutLicenses, useUpdateProject } from '../../api/queries'
 import type { LicensePayload } from '../../model/types'
-import { Field, FormGrid } from '../field'
-
 import { Actions, nul, type SectionProps } from './shared'
 
 export function LegalSection({ project, onDone }: SectionProps) {
@@ -81,10 +80,10 @@ export function LegalSection({ project, onDone }: SectionProps) {
       if ((project.special_conditions ?? '') !== f.conditions) {
         await update.mutateAsync({ special_conditions: nul(f.conditions) })
       }
-      toast.success(t('modules.projects.common.saved'))
+      toast.success(t('modules.common.saved'))
       onDone()
     } catch (e) {
-      setError(errorText(e, t('modules.projects.common.loadError')))
+      setError(errorText(e, t('modules.common.loadError')))
     }
   }
 

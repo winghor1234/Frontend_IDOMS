@@ -3,6 +3,6 @@ import {
   index,
 } from '@tanstack/virtual-file-routes'
 
-const re = '../../../modules/projects/route-exports'
+const re = '../../../modules/reports/route-exports'
 
 export default defineVirtualSubtreeConfig([index(`${re}/reports-index.tsx`)])

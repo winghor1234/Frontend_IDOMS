@@ -4,7 +4,7 @@ import {
   route,
 } from '@tanstack/virtual-file-routes'
 
-const re = '../../../modules/projects/route-exports'
+const re = '../../../modules/obligations/route-exports'
 
 export default defineVirtualSubtreeConfig([
   index(`${re}/obligations-index.tsx`),

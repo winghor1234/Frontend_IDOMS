@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { CertificateVerifyPage } from '@/modules/projects/pages/certificate-verify-page'
+import { CertificateVerifyPage } from '@/modules/certificates/pages/certificate-verify-page'
 
 /**
  * PUBLIC route — the QR code on a printed certificate opens it. A top-level sibling of

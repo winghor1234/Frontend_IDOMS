@@ -2,8 +2,8 @@ import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/core/utils/cn'
+import { Chip } from '@/modules/common/components/status-chip'
 import { Button } from '@/shared/components/ui/button'
-import { Chip } from './status-chip'
 
 /**
  * One row of the registration hub (prototype `.srow`): number / tick, title + hint, a chip
@@ -52,10 +52,10 @@ export function SectionRow({
         className="col-start-2 justify-self-start sm:col-start-auto"
       >
         {complete
-          ? t('modules.projects.common.complete')
+          ? t('modules.common.complete')
           : required
-            ? t('modules.projects.common.required')
-            : t('modules.projects.common.optional')}
+            ? t('modules.common.required')
+            : t('modules.common.optional')}
       </Chip>
       <Button
         variant="outline"
@@ -64,9 +64,7 @@ export function SectionRow({
         disabled={disabled || !onOpen}
         onClick={onOpen}
       >
-        {complete
-          ? t('modules.projects.common.edit')
-          : t('modules.projects.common.fill')}
+        {complete ? t('modules.common.edit') : t('modules.common.fill')}
       </Button>
     </div>
   )

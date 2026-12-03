@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { cn } from '@/core/utils/cn'
+import { errorText } from '@/modules/common/api/errors'
+import { Field, FormGrid } from '@/modules/common/components/field'
+import { Pills } from '@/modules/common/components/pills'
+import { kip } from '@/modules/common/model/constants'
 import { Input } from '@/shared/components/ui/input'
-import { errorText, usePutSchedule } from '../../api/queries'
-import { kip } from '../../model/obligation-types'
+import { usePutSchedule } from '../../api/queries'
 import { BANKS, PAY_METHODS, PLAN_MONTHS } from '../../model/types'
-import { Field, FormGrid } from '../field'
-import { Pills } from './pills'
 import { Actions, type SectionProps } from './shared'
 
 /** Section 7 — ລາຄາ ແລະວິທີຊຳລະ (prototype `priceCard`: monthly amount, 1/6/12-month plan, cash/online + bank). */
@@ -36,10 +37,10 @@ export function PriceSection({ project, onDone }: SectionProps) {
         pay_method: method,
         bank: method === 'ONLINE' ? bank : null,
       })
-      toast.success(t('modules.projects.common.saved'))
+      toast.success(t('modules.common.saved'))
       onDone()
     } catch (e) {
-      setError(errorText(e, t('modules.projects.common.loadError')))
+      setError(errorText(e, t('modules.common.loadError')))
     }
   }
 

@@ -2,14 +2,13 @@ import { Loader2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-
+import { errorText } from '@/modules/common/api/errors'
+import { filesApi } from '@/modules/common/api/files'
+import { Chip } from '@/modules/common/components/status-chip'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
-import { filesApi } from '../../api/client'
-import { errorText, useAddDocument, useRemoveDocument } from '../../api/queries'
+import { useAddDocument, useRemoveDocument } from '../../api/queries'
 import { DOCUMENT_TYPES, type DocumentType } from '../../model/types'
-import { Chip } from '../status-chip'
-
 import type { SectionProps } from './shared'
 
 export function DocumentsSection({ project, onDone }: SectionProps) {
@@ -37,7 +36,7 @@ export function DocumentsSection({ project, onDone }: SectionProps) {
       }
       toast.success(t('modules.projects.docs.uploaded'))
     } catch (e) {
-      toast.error(errorText(e, t('modules.projects.common.loadError')))
+      toast.error(errorText(e, t('modules.common.loadError')))
     } finally {
       setBusyType(null)
     }
@@ -48,7 +47,7 @@ export function DocumentsSection({ project, onDone }: SectionProps) {
       const f = await filesApi.get(fileId)
       if (f.url) window.open(f.url, '_blank', 'noopener')
     } catch (e) {
-      toast.error(errorText(e, t('modules.projects.common.loadError')))
+      toast.error(errorText(e, t('modules.common.loadError')))
     }
   }
 

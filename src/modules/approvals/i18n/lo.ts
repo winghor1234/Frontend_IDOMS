@@ -1,0 +1,52 @@
+export const lo = {
+  modules: {
+    approvals: {
+      title: 'ອະນຸມັດ',
+      description: 'ມີ {{count}} ລາຍການລໍຖ້າການພິຈາລະນາ',
+      pending: 'ລໍຖ້າ',
+      history: 'ປະຫວັດການພິຈາລະນາ',
+      empty: 'ບໍ່ມີລາຍການລໍຖ້າ',
+      emptyHistory: 'ຍັງບໍ່ມີ',
+      view: 'ເບິ່ງໂຄງການ',
+      step: 'ຂັ້ນ {{step}}/{{total}}',
+      role: {
+        PROPOSER: 'ຜູ້ສະເໜີ',
+        REVIEWER: 'ຜູ້ກວດ',
+        APPROVER: 'ຜູ້ອະນຸມັດ',
+      },
+      dept: {
+        TRACKING: 'ຝ່າຍຕິດຕາມພັນທະ',
+        INSPECTION: 'ຝ່າຍກວດກາ',
+        FINANCE: 'ຝ່າຍການເງິນ',
+      },
+      decision: {
+        PENDING: 'ລໍຖ້າ',
+        APPROVED: 'ອະນຸມັດ',
+        RETURNED: 'ສົ່ງກັບ',
+        REJECTED: 'ປະຕິເສດ',
+        CANCELLED: 'ຍົກເລີກ',
+        waiting: 'ລໍຖ້າ',
+      },
+      type: {
+        PROJECT_REGISTER: 'ການຂຶ້ນທະບຽນ',
+        OBLIGATION_ISSUE: 'ອະນຸມັດພັນທະ',
+        ESCALATION: 'ໃບທວງຂັ້ນສູງ',
+        OBJECTION: 'ຂໍຜ່ອນຜັນ',
+        PAYMENT_VERIFY: 'ຢືນຢັນເງິນ',
+        CERTIFICATE: 'ໃບຢັ້ງຢືນ',
+      },
+      approve: 'ອະນຸມັດ',
+      blocked: {
+        ownRequest: 'ທ່ານເປັນຜູ້ສົ່ງລາຍການນີ້ — ຕ້ອງໃຫ້ຝ່າຍກວດກາ (ຜູ້ອື່ນ) ເປັນຜູ້ອະນຸມັດ',
+        otherStep: 'ທ່ານໄດ້ຕັດສິນຂັ້ນອື່ນຂອງລາຍການນີ້ແລ້ວ — ຂັ້ນນີ້ຕ້ອງເປັນຜູ້ອື່ນ',
+        noPermission: 'ຂັ້ນນີ້ລໍຖ້າຜູ້ທີ່ມີສິດເປັນຜູ້ຕັດສິນ',
+      },
+      return: 'ສົ່ງກັບແກ້ໄຂ',
+      reason: 'ເຫດຜົນ (ຈຳເປັນເມື່ອສົ່ງກັບ)',
+      reasonRequired: 'ກະລຸນາໃສ່ເຫດຜົນ',
+      approved: 'ອະນຸມັດແລ້ວ',
+      returned: 'ສົ່ງກັບແກ້ໄຂແລ້ວ',
+      submittedAt: 'ສົ່ງເມື່ອ {{date}}',
+    },
+  },
+}

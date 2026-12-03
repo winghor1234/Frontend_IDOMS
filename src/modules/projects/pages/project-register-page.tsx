@@ -4,6 +4,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '@/core/api/api-error'
+import { errorText } from '@/modules/common/api/errors'
+import {
+  Field,
+  FormGrid,
+  SimpleSelect,
+} from '@/modules/common/components/field'
+import { Chip } from '@/modules/common/components/status-chip'
+import { Stepper } from '@/modules/common/components/stepper'
+import { companiesApi } from '@/modules/companies/api/client'
+import type { DuplicateHit } from '@/modules/companies/model/types'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -13,13 +23,12 @@ import {
   CardTitle,
 } from '@/shared/components/ui/card'
 import { Input } from '@/shared/components/ui/input'
-import { companiesApi } from '../api/client'
-import { errorText, useCreateProject } from '../api/queries'
-import { Field, FormGrid, SimpleSelect } from '../components/field'
-import { Chip, ProjectStatusChip } from '../components/status-chip'
-import { Stepper } from '../components/stepper'
+import { useCreateProject } from '../api/queries'
+import { ProjectStatusChip } from '../components/project-status-chip'
+import { Actions, num } from '../components/sections/shared'
 import {
-  type DuplicateHit,
+  CAPACITY_UNITS,
+  type CapacityUnit,
   type ProjectStatus,
   SECTORS,
   type Sector,
@@ -120,8 +129,9 @@ export function ProjectRegisterPage() {
   const [name, setName] = useState('')
   const [tin, setTin] = useState('')
   const [nameEn, setNameEn] = useState('')
-  const [projectName, setProjectName] = useState('')
   const [sector, setSector] = useState<Sector>('ENERGY')
+  const [capacity, setCapacity] = useState('')
+  const [unit, setUnit] = useState<CapacityUnit>('MW')
   const [error, setError] = useState<string>()
   const [checking, setChecking] = useState(false)
   const create = useCreateProject()
@@ -150,7 +160,7 @@ export function ProjectRegisterPage() {
           : { kind: 'create', link: null }
       )
     } catch (e) {
-      setError(errorText(e, t('modules.projects.common.loadError')))
+      setError(errorText(e, t('modules.common.loadError')))
     } finally {
       setChecking(false)
     }
@@ -160,27 +170,27 @@ export function ProjectRegisterPage() {
     if (!link && (!name.trim() || !tin.trim()))
       return setError(t('modules.projects.register.nameTinRequired'))
     setError(undefined)
+    const project = {
+      sector,
+      capacity_value: num(capacity),
+      capacity_unit: unit,
+    }
     try {
-      const project = await create.mutateAsync(
+      const created = await create.mutateAsync(
         link
-          ? {
-              company_id: link.id,
-              sector,
-              name: projectName.trim() || undefined,
-            }
+          ? { company_id: link.id, ...project }
           : {
               company: {
                 name: name.trim(),
                 tin: tin.trim(),
                 ...(nameEn.trim() ? { name_en: nameEn.trim() } : {}),
               },
-              sector,
-              name: projectName.trim() || undefined,
+              ...project,
             }
       )
       navigate({
         to: '/projects/$projectId',
-        params: { projectId: project.id },
+        params: { projectId: created.id },
       })
     } catch (e) {
       // Same TIN registered meanwhile → re-run the check so the user can link instead.
@@ -189,7 +199,7 @@ export function ProjectRegisterPage() {
         void check()
         return
       }
-      setError(errorText(e, t('modules.projects.common.loadError')))
+      setError(errorText(e, t('modules.common.loadError')))
     }
   }
 
@@ -200,8 +210,7 @@ export function ProjectRegisterPage() {
     <div className="space-y-6">
       <Button asChild variant="ghost" size="sm">
         <Link to="/projects">
-          <ArrowLeft className="mr-2 h-4 w-4" />{' '}
-          {t('modules.projects.common.back')}
+          <ArrowLeft className="mr-2 h-4 w-4" /> {t('modules.common.back')}
         </Link>
       </Button>
       <PageHeader
@@ -249,9 +258,7 @@ export function ProjectRegisterPage() {
                 {t('modules.projects.register.check')}
               </Button>
               <Button asChild variant="outline">
-                <Link to="/projects">
-                  {t('modules.projects.common.cancel')}
-                </Link>
+                <Link to="/projects">{t('modules.common.cancel')}</Link>
               </Button>
             </div>
           </CardContent>
@@ -282,7 +289,7 @@ export function ProjectRegisterPage() {
                 </div>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                   <dt className="text-muted-foreground">
-                    {t('modules.projects.common.tin')}
+                    {t('modules.common.tin')}
                   </dt>
                   <dd className="m-0">{h.tin}</dd>
                   <dt className="text-muted-foreground">
@@ -318,7 +325,7 @@ export function ProjectRegisterPage() {
               variant="outline"
               onClick={() => setStage({ kind: 'search' })}
             >
-              {t('modules.projects.common.back')}
+              {t('modules.common.back')}
             </Button>
           </div>
         </div>
@@ -328,15 +335,13 @@ export function ProjectRegisterPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
-              {stage.link
-                ? t('modules.projects.register.linkTitle', {
-                    name: stage.link.name,
-                  })
-                : t('modules.projects.register.newTitle')}
+              1. {t('modules.projects.sections.basic.title')}
             </CardTitle>
-            {!stage.link && (
+            {stage.link && (
               <p className="m-0 text-muted-foreground text-sm">
-                {t('modules.projects.register.noHits')}
+                {t('modules.projects.register.linkTitle', {
+                  name: stage.link.name,
+                })}
               </p>
             )}
           </CardHeader>
@@ -356,7 +361,8 @@ export function ProjectRegisterPage() {
                     />
                   </Field>
                   <Field
-                    label={t('modules.projects.register.nameEn')}
+                    label={t('modules.projects.form.nameEn')}
+                    full
                     htmlFor="n-name-en"
                   >
                     <Input
@@ -375,7 +381,7 @@ export function ProjectRegisterPage() {
                 </>
               )}
               <Field
-                label={t('modules.projects.register.sector')}
+                label={t('modules.projects.form.sector')}
                 htmlFor="n-sector"
               >
                 <SimpleSelect
@@ -389,35 +395,35 @@ export function ProjectRegisterPage() {
                 />
               </Field>
               <Field
-                label={t('modules.projects.register.projectName')}
-                full
-                htmlFor="n-project"
+                label={t('modules.projects.form.capacity')}
+                htmlFor="n-cap"
               >
                 <Input
-                  id="n-project"
-                  value={projectName}
-                  onChange={(e) => setProjectName(e.target.value)}
+                  id="n-cap"
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={capacity}
+                  onChange={(e) => setCapacity(e.target.value)}
+                />
+              </Field>
+              <Field label={t('modules.projects.form.unit')} htmlFor="n-unit">
+                <SimpleSelect
+                  id="n-unit"
+                  value={unit}
+                  onChange={setUnit}
+                  options={CAPACITY_UNITS.map((u) => ({
+                    value: u,
+                    label: t(`modules.projects.unit.${u}`),
+                  }))}
                 />
               </Field>
             </FormGrid>
-            {error && <p className="mt-3 mb-0 text-red-600 text-sm">{error}</p>}
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button
-                onClick={() => submit(stage.link)}
-                disabled={create.isPending}
-              >
-                {create.isPending && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                {t('modules.projects.register.create')}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setStage({ kind: 'search' })}
-              >
-                {t('modules.projects.common.back')}
-              </Button>
-            </div>
+            <Actions
+              busy={create.isPending}
+              onSave={() => submit(stage.link)}
+              error={error}
+            />
           </CardContent>
         </Card>
       )}

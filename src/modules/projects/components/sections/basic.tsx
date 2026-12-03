@@ -1,17 +1,21 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-
+import { errorText } from '@/modules/common/api/errors'
+import {
+  Field,
+  FormGrid,
+  SimpleSelect,
+} from '@/modules/common/components/field'
+import { useCompanyWrite } from '@/modules/companies/api/queries'
 import { Input } from '@/shared/components/ui/input'
-import { errorText, useCompanyWrite, useUpdateProject } from '../../api/queries'
+import { useUpdateProject } from '../../api/queries'
 import {
   CAPACITY_UNITS,
   type CapacityUnit,
   SECTORS,
   type Sector,
 } from '../../model/types'
-import { Field, FormGrid, SimpleSelect } from '../field'
-
 import { Actions, nul, num, type SectionProps } from './shared'
 
 export function BasicSection({ project, onDone }: SectionProps) {
@@ -58,10 +62,10 @@ export function BasicSection({ project, onDone }: SectionProps) {
         capacity_value: num(f.capacity),
         capacity_unit: f.unit || null,
       })
-      toast.success(t('modules.projects.common.saved'))
+      toast.success(t('modules.common.saved'))
       onDone()
     } catch (e) {
-      setError(errorText(e, t('modules.projects.common.loadError')))
+      setError(errorText(e, t('modules.common.loadError')))
     }
   }
 

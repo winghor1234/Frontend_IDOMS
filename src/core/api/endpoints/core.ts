@@ -166,8 +166,6 @@ export const coreEndpoints = {
     document: (id: string, docId: string) =>
       `/projects/${id}/documents/${docId}`,
     submit: (id: string) => `/projects/${id}/submit`,
-    approve: (id: string) => `/projects/${id}/approve`,
-    return: (id: string) => `/projects/${id}/return`,
   },
 
   obligations: {

@@ -2,7 +2,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { errorText, usePutSchedule } from '../../api/queries'
+import { errorText } from '@/modules/common/api/errors'
+import {
+  Field,
+  FormGrid,
+  SimpleSelect,
+} from '@/modules/common/components/field'
+import { Pills } from '@/modules/common/components/pills'
+import { usePutSchedule } from '../../api/queries'
 import {
   CALC_METHODS,
   FREQUENCIES,
@@ -11,8 +18,6 @@ import {
   PAY_CHANNELS,
   type ProjectSchedule,
 } from '../../model/types'
-import { Field, FormGrid, SimpleSelect } from '../field'
-import { Pills } from './pills'
 import { Actions, type SectionProps } from './shared'
 
 type Channel = ProjectSchedule['notify_channels'][number]
@@ -50,10 +55,10 @@ export function ObligationSection({ project, onDone }: SectionProps) {
         notify_days: notifyDays,
         notify_channels: channels,
       })
-      toast.success(t('modules.projects.common.saved'))
+      toast.success(t('modules.common.saved'))
       onDone()
     } catch (e) {
-      setError(errorText(e, t('modules.projects.common.loadError')))
+      setError(errorText(e, t('modules.common.loadError')))
     }
   }
 

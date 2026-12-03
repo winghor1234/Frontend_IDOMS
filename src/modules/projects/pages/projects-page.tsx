@@ -4,17 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { useCan } from '@/core/permissions/permission-hooks'
+import { errorText } from '@/modules/common/api/errors'
+import { Chip } from '@/modules/common/components/status-chip'
+import {
+  daysUntil,
+  dmy,
+  EXPIRY_WARN_DAYS,
+} from '@/modules/common/model/constants'
+import { useCreateObligation } from '@/modules/obligations/api/queries'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { EmptyState } from '@/shared/components/states/empty-state'
 import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
-import {
-  errorText,
-  useCreateObligation,
-  useProjectsQuery,
-} from '../api/queries'
-import { Chip, ProjectStatusChip } from '../components/status-chip'
-import { daysUntil, dmy, EXPIRY_WARN_DAYS } from '../model/constants'
+import { useProjectsQuery } from '../api/queries'
+import { ProjectStatusChip } from '../components/project-status-chip'
 import type { ProjectListItem } from '../model/types'
 
 /**
@@ -49,10 +52,10 @@ export function ProjectsPage() {
         <LoadingState />
       ) : isError ? (
         <EmptyState
-          title={t('modules.projects.common.loadError')}
+          title={t('modules.common.loadError')}
           action={
             <Button onClick={() => refetch()}>
-              {t('modules.projects.common.retry')}
+              {t('modules.common.retry')}
             </Button>
           }
         />
@@ -92,7 +95,7 @@ function ProjectRow({ p }: { p: ProjectListItem }) {
         params: { obligationId: o.id },
       })
     } catch (e) {
-      toast.error(errorText(e, t('modules.projects.common.loadError')))
+      toast.error(errorText(e, t('modules.common.loadError')))
     }
   }
 
@@ -110,15 +113,15 @@ function ProjectRow({ p }: { p: ProjectListItem }) {
         <small className="block text-muted-foreground text-sm">
           {p.name !== p.company.name ? `${p.name} · ` : ''}
           {t(`modules.projects.sector.${p.sector}`)}
-          {p.province ? ` · ${p.province}` : ''} ·{' '}
-          {t('modules.projects.common.tin')} {p.company.tin}
+          {p.province ? ` · ${p.province}` : ''} · {t('modules.common.tin')}{' '}
+          {p.company.tin}
         </small>
       </Link>
       <Chip
         tone={days !== null && days <= EXPIRY_WARN_DAYS ? 'warn' : 'muted'}
         className="justify-self-start"
       >
-        {t('modules.projects.common.expires', {
+        {t('modules.common.expires', {
           date: dmy(p.license_expiry_date),
         })}
       </Chip>

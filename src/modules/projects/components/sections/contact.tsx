@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-
+import { errorText } from '@/modules/common/api/errors'
+import { Field, FormGrid } from '@/modules/common/components/field'
+import { useCompanyWrite } from '@/modules/companies/api/queries'
 import { Input } from '@/shared/components/ui/input'
-import { errorText, useCompanyWrite } from '../../api/queries'
-import { Field, FormGrid } from '../field'
-
 import { Actions, nul, type SectionProps } from './shared'
 
 export function ContactSection({ project, onDone }: SectionProps) {
@@ -39,10 +38,10 @@ export function ContactSection({ project, onDone }: SectionProps) {
           email: nul(f.email),
         },
       })
-      toast.success(t('modules.projects.common.saved'))
+      toast.success(t('modules.common.saved'))
       onDone()
     } catch (e) {
-      setError(errorText(e, t('modules.projects.common.loadError')))
+      setError(errorText(e, t('modules.common.loadError')))
     }
   }
 

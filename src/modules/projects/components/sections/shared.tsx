@@ -28,7 +28,7 @@ export function Actions({
       {error && <p className="m-0 text-red-600 text-sm">{error}</p>}
       <Button onClick={onSave} disabled={busy}>
         {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {t('modules.projects.common.save')}
+        {t('modules.common.save')}
       </Button>
     </div>
   )

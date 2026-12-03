@@ -1,7 +1,4 @@
-/**
- * Wire types of the obligation-tracking API (`/companies`, `/projects`, `/approvals`).
- * Ids are decimal strings on the wire; dates are `YYYY-MM-DD`, timestamps ISO strings.
- */
+import type { Company, CompanyFields } from '@/modules/companies/model/types'
 
 export const SECTORS = [
   'ENERGY',
@@ -10,6 +7,7 @@ export const SECTORS = [
   'AGRICULTURE',
   'OTHER',
 ] as const
+
 export type Sector = (typeof SECTORS)[number]
 
 export const PROJECT_STATUSES = [
@@ -20,9 +18,18 @@ export const PROJECT_STATUSES = [
   'SUSPENDED',
   'CLOSED',
 ] as const
+
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number]
 
+/** Mirrors the backend `SUBMITTABLE`: still being registered — "ບັນທຶກ" activates it. */
+export const SUBMITTABLE: readonly ProjectStatus[] = [
+  'DRAFT',
+  'PENDING_REVIEW',
+  'RETURNED',
+]
+
 export const CAPACITY_UNITS = ['MW', 'HA', 'TON_YEAR'] as const
+
 export type CapacityUnit = (typeof CAPACITY_UNITS)[number]
 
 export const DOCUMENT_TYPES = [
@@ -35,6 +42,7 @@ export const DOCUMENT_TYPES = [
   'NOTICE_LETTER',
   'OTHER',
 ] as const
+
 export type DocumentType = (typeof DOCUMENT_TYPES)[number]
 
 export const SECTION_KEYS = [
@@ -46,62 +54,15 @@ export const SECTION_KEYS = [
   'documents',
   'price',
 ] as const
+
 export type SectionKey = (typeof SECTION_KEYS)[number]
+
 export const REQUIRED_SECTIONS: readonly SectionKey[] = [
   'basic',
   'location',
   'contact',
   'legal',
 ]
-
-export interface Paginated<T> {
-  items: T[]
-  total: number
-  limit: number
-  offset: number
-}
-
-export interface CompanyContact {
-  id: string
-  full_name: string
-  position: string | null
-  phone: string | null
-  whatsapp: string | null
-  email: string | null
-  is_primary: boolean
-  receive_reminders: boolean
-}
-
-export interface CompanyProjectSummary {
-  id: string
-  code: string
-  name: string
-  sector: Sector
-  status: ProjectStatus
-  province: string | null
-}
-
-export interface Company {
-  id: string
-  tin: string
-  enterprise_no: string | null
-  name: string
-  name_en: string | null
-  address: string | null
-  province: string | null
-  district: string | null
-  village: string | null
-  phone: string | null
-  email: string | null
-  note: string | null
-  primary_contact: CompanyContact | null
-  project_count: number
-}
-
-export interface DuplicateHit extends Company {
-  match: 'TIN' | 'NAME'
-  projects: CompanyProjectSummary[]
-}
 
 export interface ProjectListItem {
   id: string
@@ -137,47 +98,20 @@ export interface ProjectDocument {
   created_at: string
 }
 
-export type StepRole = 'PROPOSER' | 'REVIEWER' | 'APPROVER'
-export type Department = 'TRACKING' | 'INSPECTION' | 'FINANCE'
-export type RequestStatus =
-  | 'PENDING'
-  | 'APPROVED'
-  | 'REJECTED'
-  | 'RETURNED'
-  | 'CANCELLED'
-
-export interface ApprovalStep {
-  step_no: number
-  role: StepRole
-  department: Department
-  decision: RequestStatus | null
-  actor_id: string | null
-  comment: string | null
-  decided_at: string | null
-}
-
-export interface ApprovalRequest {
-  id: string
-  type: string
-  entity_type: string
-  entity_id: string
-  status: RequestStatus
-  current_step: number
-  submitted_by: string | null
-  submitted_at: string
-  completed_at: string | null
-  title: string | null
-  ref: string | null
-  steps: ApprovalStep[]
-}
-
 export const FREQUENCIES = ['MONTHLY', 'QUARTERLY', 'YEARLY'] as const
+
 export const CALC_METHODS = ['AUTO', 'MANUAL'] as const
+
 export const PAY_CHANNELS = ['BANK_TRANSFER', 'TAXRIS', 'CASH'] as const
+
 export const NOTIFY_DAYS = [30, 15, 7] as const
+
 export const NOTIFY_CHANNELS = ['EMAIL', 'SMS', 'WHATSAPP', 'APP'] as const
+
 export const PLAN_MONTHS = [1, 6, 12] as const
+
 export const PAY_METHODS = ['CASH', 'ONLINE'] as const
+
 export const BANKS = ['BCEL', 'LDB', 'ST_BANK', 'JDB'] as const
 
 /** Sections 5 + 7 — the project's registration obligation schedule. */
@@ -192,10 +126,14 @@ export interface ProjectSchedule {
   plan_months: (typeof PLAN_MONTHS)[number] | null
   pay_method: (typeof PAY_METHODS)[number] | null
   bank: (typeof BANKS)[number] | null
+  /** Automatic cycles on (not paused). */
+  auto_generate: boolean
+  /** First day of the next automatic cycle; null until the first obligation is approved. */
+  next_cycle_start: string | null
 }
 
 export type SchedulePayload = Partial<
-  Omit<ProjectSchedule, 'id' | 'amount'>
+  Omit<ProjectSchedule, 'id' | 'amount' | 'next_cycle_start'>
 > & {
   amount?: number
 }
@@ -229,16 +167,6 @@ export interface ProjectDetail {
   sections: Record<SectionKey, boolean>
   missing_sections: SectionKey[]
   editable: boolean
-  approval: ApprovalRequest | null
-  approval_history: ApprovalRequest[]
-}
-
-// ── Payloads ────────────────────────────────────────────────────────────
-
-export interface CompanyFields {
-  tin: string
-  name: string
-  name_en?: string
 }
 
 export interface CreateProjectPayload {
@@ -246,6 +174,8 @@ export interface CreateProjectPayload {
   company?: CompanyFields
   sector: Sector
   name?: string
+  capacity_value?: number | null
+  capacity_unit?: CapacityUnit | null
 }
 
 export type UpdateProjectPayload = Partial<{
@@ -262,20 +192,6 @@ export type UpdateProjectPayload = Partial<{
   special_conditions: string | null
 }>
 
-export type UpdateCompanyPayload = Partial<{
-  tin: string
-  name: string
-  name_en: string | null
-}>
-
-export interface PrimaryContactPayload {
-  full_name: string
-  position: string | null
-  phone: string
-  whatsapp: string | null
-  email: string | null
-}
-
 export interface LicensePayload {
   type: 'CA_MOU' | 'BUSINESS_LICENSE' | 'ECC' | 'EIA' | 'IEE' | 'OTHER'
   number: string
@@ -288,13 +204,6 @@ export interface ProjectListParams {
   status?: ProjectStatus
   sector?: Sector
   expiring_within_days?: number
-  limit?: number
-  offset?: number
-}
-
-export interface ApprovalListParams {
-  status?: RequestStatus
-  type?: string
   limit?: number
   offset?: number
 }
