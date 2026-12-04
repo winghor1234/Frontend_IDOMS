@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { ArrowLeft, Check, Loader2, Lock, Trash2 } from 'lucide-react'
+import { ArrowLeft, Loader2, Lock, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -7,9 +7,7 @@ import { toast } from 'sonner'
 import { ApiError } from '@/core/api/api-error'
 import { useCan } from '@/core/permissions/permission-hooks'
 import { errorText } from '@/modules/common/api/errors'
-import { Chip } from '@/modules/common/components/status-chip'
 import { Stepper } from '@/modules/common/components/stepper'
-import { dmy } from '@/modules/common/model/constants'
 import { ConfirmDialog } from '@/shared/components/feedback/confirm-dialog'
 import { EmptyState } from '@/shared/components/states/empty-state'
 import { LoadingState } from '@/shared/components/states/loading-state'
@@ -21,9 +19,13 @@ import {
   CardTitle,
 } from '@/shared/components/ui/card'
 import { Progress } from '@/shared/components/ui/progress'
-import { projectsApi } from '../api/client'
-import { useProjectQuery, useSubmitProject } from '../api/queries'
+import {
+  useDeleteProject,
+  useProjectQuery,
+  useSubmitProject,
+} from '../api/queries'
 import { AutoGenerateCard } from '../components/auto-generate-card'
+import { DetailsCard, SubmittedCard } from '../components/project-cards'
 import { ProjectStatusChip } from '../components/project-status-chip'
 import { SectionRow } from '../components/section-row'
 import {
@@ -37,6 +39,7 @@ import {
 } from '../components/sections/index'
 import {
   type ProjectDetail,
+  REGISTER_STEPS,
   REQUIRED_SECTIONS,
   SECTION_KEYS,
   type SectionKey,
@@ -83,10 +86,10 @@ export function ProjectDetailPage() {
   const { data: p, isLoading, isError, refetch } = useProjectQuery(projectId)
   const canManage = useCan('projects.manage')
   const submit = useSubmitProject(projectId)
+  const remove = useDeleteProject()
   const [open, setOpen] = useState<SectionKey | null>(null)
   const [error, setError] = useState<string>()
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
   if (isLoading) return <LoadingState />
@@ -104,12 +107,7 @@ export function ProjectDetailPage() {
   const inProgress = SUBMITTABLE.includes(p.status)
   const canSubmit = editable && inProgress
   const done = SECTION_KEYS.filter((k) => p.sections[k]).length
-  const steps = [
-    t('modules.projects.steps.search'),
-    t('modules.projects.steps.duplicates'),
-    t('modules.projects.steps.profile'),
-    t('modules.projects.steps.done'),
-  ]
+  const steps = REGISTER_STEPS.map((s) => t(`modules.projects.steps.${s}`))
 
   async function onSubmit() {
     setError(undefined)
@@ -125,15 +123,12 @@ export function ProjectDetailPage() {
   }
 
   async function onDelete() {
-    setDeleting(true)
     try {
-      await projectsApi.remove(projectId)
+      await remove.mutateAsync(projectId)
       toast.success(t('modules.projects.hub.deleted'))
       navigate({ to: '/projects' })
     } catch (e) {
       toast.error(errorText(e, t('modules.common.loadError')))
-    } finally {
-      setDeleting(false)
     }
   }
 
@@ -285,98 +280,8 @@ export function ProjectDetailPage() {
         title={t('modules.projects.hub.deleteConfirm')}
         description={`${p.code} · ${p.name}`}
         onConfirm={onDelete}
-        isLoading={deleting}
+        isLoading={remove.isPending}
       />
     </div>
-  )
-}
-
-/** Shown right after "ບັນທຶກ" activates the project (prototype `regDone`). */
-function SubmittedCard({ name, onView }: { name: string; onView: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <Card>
-      <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-        <span className="grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary">
-          <Check className="h-7 w-7" />
-        </span>
-        <h2 className="m-0 mt-2 font-bold text-base">
-          {t('modules.projects.hub.submitted')}
-        </h2>
-        <p className="m-0 text-muted-foreground text-sm">{name}</p>
-        <p className="m-0 text-muted-foreground text-sm">
-          {t('modules.projects.hub.submittedHint')}
-        </p>
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
-          <Button onClick={onView}>
-            {t('modules.projects.hub.viewProfile')}
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/projects/register">
-              {t('modules.projects.hub.registerAnother')}
-            </Link>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-function DetailsCard({ p }: { p: ProjectDetail }) {
-  const { t } = useTranslation()
-  const lic = p.licenses.find((l) => l.type === 'BUSINESS_LICENSE')
-  const contact = p.company.primary_contact
-  const rows: Array<[string, React.ReactNode]> = [
-    [
-      t('modules.projects.detail.company'),
-      `${p.company.name}${p.company.name_en ? ` (${p.company.name_en})` : ''}`,
-    ],
-    [t('modules.common.tin'), p.company.tin],
-    [
-      t('modules.projects.detail.capacity'),
-      p.capacity_value
-        ? `${Number(p.capacity_value).toLocaleString('en-US')} ${p.capacity_unit ? t(`modules.projects.unit.${p.capacity_unit}`) : ''}`
-        : '—',
-    ],
-    [
-      t('modules.projects.detail.location'),
-      [p.village, p.district, p.province].filter(Boolean).join(', ') || '—',
-    ],
-    [
-      t('modules.projects.sections.contact.title'),
-      contact ? `${contact.full_name} · ${contact.phone ?? ''}` : '—',
-    ],
-    [
-      t('modules.projects.detail.license'),
-      lic ? (
-        <>
-          {lic.number}{' '}
-          <Chip tone="muted">
-            {dmy(lic.issued_date)} – {dmy(lic.expiry_date)}
-          </Chip>
-        </>
-      ) : (
-        '—'
-      ),
-    ],
-  ]
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          {t('modules.projects.detail.details')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-          {rows.map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="m-0 text-right">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-    </Card>
   )
 }

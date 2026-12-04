@@ -41,8 +41,9 @@ export function RecordPaymentForm({
   const [reference, setReference] = useState('')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string>()
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.finance.record.${s}`, o)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.finance.record',
+  })
 
   async function save() {
     const n = Number(amount || 0)

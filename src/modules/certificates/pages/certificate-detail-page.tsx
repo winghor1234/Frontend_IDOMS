@@ -20,8 +20,9 @@ import {
 /** One certificate: the printable document, and the head's sign / revoke buttons. */
 export function CertificateDetailPage() {
   const { t } = useTranslation()
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.certificates.${s}`, o)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.certificates',
+  })
   const { certificateId } = useParams({
     from: '/_app/certificates/$certificateId',
   })
@@ -81,11 +82,10 @@ export function CertificateDetailPage() {
               </Link>
             </Button>
           )}
-          {c.status === 'ISSUED' && (
-            <Button variant="outline" onClick={() => window.print()}>
-              <Printer className="mr-2 h-4 w-4" /> {k('print')}
-            </Button>
-          )}
+          {/* Any status prints; an unsigned or revoked one carries its watermark on paper. */}
+          <Button variant="outline" onClick={() => window.print()}>
+            <Printer className="mr-2 h-4 w-4" /> {k('print')}
+          </Button>
         </div>
       </div>
 

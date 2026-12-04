@@ -33,8 +33,7 @@ const REMINDABLE = ['NOTIFIED', 'COLLECTING', 'ESCALATED']
  */
 export function RemindersCard({ o }: { o: ObligationDetail }) {
   const { t } = useTranslation()
-  const k = (s: string, v?: Record<string, unknown>) =>
-    t(`modules.reminders.${s}`, v)
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.reminders' })
   const canRun = useCan('obligations.manage') && REMINDABLE.includes(o.status)
   const { data } = useRemindersQuery(o.id)
   const run = useRunReminders(o.id)

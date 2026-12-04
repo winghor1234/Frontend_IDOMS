@@ -28,17 +28,6 @@ const STEP_PERMISSION: Record<string, { REVIEWER: string; APPROVER: string }> =
   }
 
 /**
- * Whether the signed-in user may decide the open step — the server enforces the same rules
- * (step permission, not the submitter, not a second step of one request); this only hides
- * buttons that would be refused.
- */
-export function useCanDecide(
-  request: ApprovalRequest | null | undefined
-): boolean {
-  return useDecideBlock(request) === null
-}
-
-/**
  * Why the signed-in user may NOT decide the open step, or `null` when they may.
  * `'closed'` = nothing to decide (not pending / no open step) — the UI says nothing then.
  */

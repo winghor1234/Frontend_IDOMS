@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@/core/utils/cn'
+import { KpiCard } from '@/modules/common/components/kpi-card'
 import { dmy, kip } from '@/modules/common/model/constants'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { EmptyState } from '@/shared/components/states/empty-state'
@@ -20,8 +20,7 @@ import type { Payment } from '../model/types'
 /** ການເງິນ — prototype `finV0`: KPIs, the verify queue, the receipts. */
 export function FinancePage() {
   const { t } = useTranslation()
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.finance.${s}`, o)
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
   const summary = useFinanceSummaryQuery()
   const queue = usePaymentsQuery({ status: 'PENDING_VERIFY', limit: 100 })
   const receipts = usePaymentsQuery({ status: 'VERIFIED', limit: 50 })
@@ -41,39 +40,30 @@ export function FinancePage() {
     )
 
   const s = summary.data
-  const kpis = [
-    {
-      key: 'waiting',
-      v: s?.waiting,
-      sub: k('kpi.items', { count: s?.waiting.count ?? 0 }),
-      tone: 'border-primary bg-primary text-primary-foreground',
-    },
-    {
-      key: 'received',
-      v: s?.received,
-      sub: k('kpi.receipts', { count: s?.received.count ?? 0 }),
-      tone: '',
-    },
-    {
-      key: 'outstanding',
-      v: s?.outstanding,
-      sub: k('kpi.items', { count: s?.outstanding.count ?? 0 }),
-      tone: 'text-red-700 dark:text-red-400',
-    },
-  ] as const
 
   return (
     <div className="space-y-6">
       <PageHeader title={k('title')} description={k('description')} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {kpis.map((x) => (
-          <div key={x.key} className={cn('rounded-xl border p-4', x.tone)}>
-            <small className="block opacity-80">{k(`kpi.${x.key}`)}</small>
-            <strong className="block text-xl">{kip(x.v?.amount ?? 0)}</strong>
-            <span className="text-sm opacity-80">{x.sub}</span>
-          </div>
-        ))}
+        <KpiCard
+          highlight
+          label={k('kpi.waiting')}
+          value={kip(s?.waiting.amount ?? 0)}
+          note={k('kpi.items', { count: s?.waiting.count ?? 0 })}
+        />
+        <KpiCard
+          tone="ink"
+          label={k('kpi.received')}
+          value={kip(s?.received.amount ?? 0)}
+          note={k('kpi.receipts', { count: s?.received.count ?? 0 })}
+        />
+        <KpiCard
+          tone="bad"
+          label={k('kpi.outstanding')}
+          value={kip(s?.outstanding.amount ?? 0)}
+          note={k('kpi.items', { count: s?.outstanding.count ?? 0 })}
+        />
       </div>
 
       <section className="space-y-3">

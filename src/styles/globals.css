@@ -481,6 +481,11 @@
 /* Printing a certificate (`.print-area`): only the document goes to paper, not the app shell.
    Scoped with :has() so every other page prints as before. */
 @media print {
+  /* No page margin = no room for the browser's own header/footer (date, title, URL, page no.).
+     The document keeps its white space with its own padding below. */
+  @page {
+    margin: 0;
+  }
   body:has(.print-area) * {
     visibility: hidden;
   }
@@ -492,6 +497,7 @@
     position: absolute;
     inset: 0 0 auto 0;
     margin: 0;
+    padding: 15mm;
     box-shadow: none;
     border: 0;
   }

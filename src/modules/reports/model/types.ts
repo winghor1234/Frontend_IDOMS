@@ -1,3 +1,5 @@
+import type { ObligationStatus } from '@/modules/obligations/model/types'
+
 export type ReportGroupBy = 'sector' | 'province'
 
 /** Key for "province not set" (backend `NO_KEY`). */
@@ -40,7 +42,7 @@ export interface CollectionCompany extends ReportMoney {
     id: string
     code: string
     type: string
-    status: string
+    status: ObligationStatus
     amount: string
     paid: string
     last_action: string | null

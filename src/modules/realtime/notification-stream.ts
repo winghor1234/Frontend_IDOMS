@@ -1,33 +1,14 @@
-/**
- * Server-Sent Events reader for /api/v1/notifications/stream.
- *
- * EventSource can't send auth headers, so we open the stream with `fetch`
- * using the Bearer token from `tokenStorage` and manually parse the
- * `text/event-stream` body.
- */
+
 
 import { env } from '@/app/config/env'
 import { tokenStorage } from '@/core/auth/token'
 
-/**
- * One event off the notification stream.
- *
- * The starter ships no event producers, so the shape is deliberately loose: `type` is the SSE
- * event name and the rest is whatever the producer sends (`emitNotifyEvent` on the backend). When
- * a feature starts emitting, narrow this into a discriminated union — one member per `type` — so
- * `describe` and the cache invalidations in `NotificationProvider` stay checked against the
- * shapes the backend actually sends.
- */
 export interface NotificationEvent {
   type: string
   [key: string]: unknown
 }
 
-/**
- * Stream failure carrying the HTTP status. `permanent` means reconnecting can never succeed
- * (the route is missing, or the role lacks the permission), so the caller must stop rather
- * than back off forever.
- */
+
 export class NotificationStreamError extends Error {
   readonly status: number
   readonly permanent: boolean

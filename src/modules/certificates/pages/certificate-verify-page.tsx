@@ -9,9 +9,9 @@ import { certificatesApi } from '../api/client'
  * certificate is genuine and still valid, with the few facts printed on it.
  */
 export function CertificateVerifyPage({ token }: { token?: string }) {
-  const { t } = useTranslation()
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.certificates.verify.${s}`, o)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.certificates.verify',
+  })
   const q = useQuery({
     queryKey: ['public-certificate', token],
     queryFn: () => certificatesApi.verifyPublic(token as string),

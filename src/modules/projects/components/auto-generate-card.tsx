@@ -29,8 +29,9 @@ export function AutoGenerateCard({
   canManage: boolean
 }) {
   const { t } = useTranslation()
-  const k = (key: string, v?: Record<string, unknown>) =>
-    t(`modules.projects.autoGen.${key}`, v)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.autoGen',
+  })
   const put = usePutSchedule(p.id)
   const started = s.next_cycle_start !== null
   const on = s.auto_generate

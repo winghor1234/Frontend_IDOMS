@@ -62,9 +62,9 @@ export function VerifyQr({
  * `.print-area` makes it the only thing printed.
  */
 export function CertificateDoc({ c }: { c: Certificate }) {
-  const { t } = useTranslation()
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.certificates.doc.${s}`, o)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.certificates.doc',
+  })
   const stamp =
     c.status === 'PENDING_SIGN'
       ? k('unsigned')

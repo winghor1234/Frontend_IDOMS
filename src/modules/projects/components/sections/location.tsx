@@ -9,10 +9,21 @@ import {
   SimpleSelect,
 } from '@/modules/common/components/field'
 import { PROVINCES } from '@/modules/common/model/constants'
+import { districtsOf, villagesOf } from '@/modules/common/model/locations'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { useUpdateProject } from '../../api/queries'
+import { LocationPicker } from '../location-picker'
 import { Actions, nul, num, type SectionProps } from './shared'
+
+/** Options from a list, keeping a saved value that the list no longer has (older records). */
+const withCurrent = (items: string[], current: string) =>
+  (current && !items.includes(current) ? [current, ...items] : items).map(
+    (v) => ({
+      value: v,
+      label: v,
+    })
+  )
 
 export function LocationSection({ project, onDone }: SectionProps) {
   const { t } = useTranslation()
@@ -70,15 +81,34 @@ export function LocationSection({ project, onDone }: SectionProps) {
           <SimpleSelect
             id="l-prov"
             value={f.province}
-            onChange={(v) => setF({ ...f, province: v })}
-            options={PROVINCES.map((p) => ({ value: p, label: p }))}
+            onChange={(v) =>
+              setF({ ...f, province: v, district: '', village: '' })
+            }
+            options={withCurrent([...PROVINCES], f.province)}
           />
         </Field>
         <Field label={t('modules.projects.form.district')} htmlFor="l-dist">
-          <Input id="l-dist" value={f.district} onChange={set('district')} />
+          <SimpleSelect
+            id="l-dist"
+            value={f.district}
+            onChange={(v) => setF({ ...f, district: v, village: '' })}
+            options={withCurrent(districtsOf(f.province), f.district)}
+          />
         </Field>
         <Field label={t('modules.projects.form.village')} htmlFor="l-vil">
-          <Input id="l-vil" value={f.village} onChange={set('village')} />
+          <Input
+            id="l-vil"
+            list="l-vil-options"
+            autoComplete="off"
+            disabled={!f.district}
+            value={f.village}
+            onChange={set('village')}
+          />
+          <datalist id="l-vil-options">
+            {villagesOf(f.province, f.district).map((v) => (
+              <option key={v} value={v} />
+            ))}
+          </datalist>
         </Field>
         <Field label={t('modules.projects.form.address')} htmlFor="l-addr">
           <Input id="l-addr" value={f.address} onChange={set('address')} />
@@ -100,6 +130,11 @@ export function LocationSection({ project, onDone }: SectionProps) {
           />
         </Field>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <LocationPicker
+            lat={f.lat}
+            lng={f.lng}
+            onChange={(lat, lng) => setF((s) => ({ ...s, lat, lng }))}
+          />
           <Button type="button" variant="outline" onClick={fillFromGps}>
             <MapPin className="mr-2 h-4 w-4" />
             {t('modules.projects.form.useLocation')}

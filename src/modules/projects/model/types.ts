@@ -45,6 +45,14 @@ export const DOCUMENT_TYPES = [
 
 export type DocumentType = (typeof DOCUMENT_TYPES)[number]
 
+/** The registration stepper: ຄົ້ນຫາ → ກວດຂໍ້ມູນຊ້ຳ → ໂປຣໄຟລ໌ → ສຳເລັດ. */
+export const REGISTER_STEPS = [
+  'search',
+  'duplicates',
+  'profile',
+  'done',
+] as const
+
 export const SECTION_KEYS = [
   'basic',
   'location',

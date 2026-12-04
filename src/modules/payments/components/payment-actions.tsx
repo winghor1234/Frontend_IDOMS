@@ -82,8 +82,7 @@ export function PaymentActions({
   const [preview, setPreview] = useState(false)
   const [asking, setAsking] = useState(false)
   const [reason, setReason] = useState('')
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.finance.${s}`, o)
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
 
   if (!canVerify)
     return extra ? <div className="flex gap-2">{extra}</div> : null
@@ -217,9 +216,9 @@ export function VerifiedDialog({
   payment: Payment | null
   onClose: () => void
 }) {
-  const { t } = useTranslation()
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.finance.receipt.${s}`, o)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.finance.receipt',
+  })
   const closed = payment?.obligations.every((o) => o.status === 'CLOSED')
   return (
     <Dialog open={!!payment} onOpenChange={(o) => !o && onClose()}>

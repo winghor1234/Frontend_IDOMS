@@ -1,10 +1,4 @@
-/**
- * The org-scoped surface: identity, tenancy, and the shared resources (currencies, trash, usage,
- * departments, translations, the activity feed).
- *
- * Paths are relative to `/api/v1` — `apiClient` prepends it. They are BARE: no query
- * string, no trailing slash. Filters are composed at the call site with `toQuery`.
- */
+
 export const coreEndpoints = {
   auth: {
     login: '/auth/login',
@@ -15,11 +9,6 @@ export const coreEndpoints = {
     resetPassword: '/auth/reset-password',
     sessions: '/auth/sessions',
     session: (id: string) => `/auth/sessions/${id}`,
-    /**
-     * Biometric sign-in. `login/*` is public and mirrors `/auth/login`; `register/*` and
-     * the credential list are authenticated — a passkey is added to an account that
-     * already exists, never used to create one.
-     */
     webauthn: {
       registerOptions: '/auth/webauthn/register/options',
       registerVerify: '/auth/webauthn/register/verify',
@@ -40,11 +29,6 @@ export const coreEndpoints = {
     emailChange: '/me/email-change',
     /** PUBLIC — the opaque token in the body is the credential. */
     emailChangeVerify: '/me/email-change/verify',
-    /**
-     * Sign-in details. Both re-verify the current password and answer 401 for a wrong one
-     * — a DOMAIN signal — so, like `changePassword`, their callers use `me-request.ts`.
-     * `emailRemove` is a POST because it carries that password in a body.
-     */
     username: '/me/username',
     emailRemove: '/me/email/remove',
     security: {
@@ -53,11 +37,6 @@ export const coreEndpoints = {
       revokeOtherSessions: '/me/security/sessions/revoke-others',
       apiKeys: '/me/security/api-keys',
       apiKey: (id: string) => `/me/security/api-keys/${id}`,
-      /**
-       * MFA. `verify`/`disable`/`regenerate` answer 400/401 as a DOMAIN signal (wrong code
-       * or password), so their callers go through `postSensitive` to bypass the shared
-       * fetcher's 401 → redirect-to-login path.
-       */
       mfaStatus: '/me/security/mfa/status',
       mfaEnroll: '/me/security/mfa/enroll',
       mfaVerify: '/me/security/mfa/verify',
@@ -78,10 +57,6 @@ export const coreEndpoints = {
     importPreview: '/users/import/preview',
     resendInvite: '/users/resend-invite',
     acceptInvite: '/users/accept-invite',
-    /**
-     * The Add member form's live "is this username free?" — `?username=` composed with
-     * `toQuery`. Invite-gated like the form: a bad or reserved name is an ANSWER, not a 422.
-     */
     usernameAvailable: '/users/username-available',
     activate: (id: string) => `/users/${id}/activate`,
     deactivate: (id: string) => `/users/${id}/deactivate`,
@@ -104,10 +79,6 @@ export const coreEndpoints = {
   },
 
   organizations: {
-    /**
-     * The caller's own org. PATCH uses the same path: the org comes from the token, never
-     * the URL — there is no `/organizations/:id` for tenants.
-     */
     current: '/organizations/me',
     /** Same path as `current`; named separately so a PATCH call site reads as an update. */
     update: '/organizations/me',
@@ -115,17 +86,7 @@ export const coreEndpoints = {
     logo: '/organizations/me/logo',
   },
 
-  /**
-   * Which CONTENT languages this organization publishes its content in.
-   *
-   * Tenant-scoped, so it lives here and not in `platformEndpoints` — that barrel is the
-   * platform-staff console under `/api/v1/platform`, gated on staff, and nothing a vendor
-   * touches belongs in it.
-   *
-   * The RENDER list is not fetched from here. Every app already receives its org's enabled
-   * languages on `/me`, so a translation form needs no call at all; these routes are the
-   * management surface, and the only place a DISABLED language is visible.
-   */
+
   languages: {
     /** Every language the platform knows, flagged with whether this org already has it. */
     catalog: '/languages/catalog',
@@ -135,14 +96,7 @@ export const coreEndpoints = {
     detail: (code: string) => `/languages/${code}`,
   },
 
-  /**
-   * Platform reference data: every country, grouped by continent and UN subregion, each with a
-   * flag asset. Not tenant data — the response is identical for every org, so it is cached hard
-   * and gated on nothing but `authGuard`.
-   *
-   * The flag paths it returns are `/static/...`, OUTSIDE `/api/v1`. Resolve them with
-   * `buildStaticUrl`, never `buildApiUrl`.
-   */
+
   countries: {
     /** `?shape=grouped|flat` and `?search=` — compose with `toQuery`, never inline. */
     list: '/countries',
@@ -240,24 +194,12 @@ export const coreEndpoints = {
     history: (entity: string, id: string) => `/system/history/${entity}/${id}`,
   },
 
-  /**
-   * Per-locale values for vendor-authored entity text. ONE pair of routes for every
-   * translatable entity — `entity_type` is the backend's `TRANSLATABLE` registry key, which is
-   * also the model's table name.
-   */
+
   translations: {
     detail: (entityType: string, id: string) =>
       `/translations/${entityType}/${id}`,
   },
 
-  /**
-   * One kernel for every soft-deletable resource. The resource is a QUERY PARAM, not a path
-   * segment, so these four paths cover every resource the backend registers (currencies,
-   * branches and roles today) and adding one needs no change here at all.
-   *
-   * `purge` is a POST rather than a DELETE because it carries a body (`{ resource, ids }`), and
-   * DELETE-with-body is unreliable across proxies.
-   */
   trash: {
     root: '/trash',
     summary: '/trash/summary',

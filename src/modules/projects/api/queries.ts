@@ -22,8 +22,6 @@ export const projectsKeys = {
   list: (params: ProjectListParams) =>
     [...projectsKeys.lists(), params] as const,
   detail: (id: string) => [...projectsKeys.all, 'detail', id] as const,
-  duplicates: (name: string, tin: string) =>
-    [...projectsKeys.all, 'duplicates', name, tin] as const,
 }
 
 export function useProjectsQuery(
@@ -60,6 +58,14 @@ function useProjectWrite<V>(
       qc.invalidateQueries({ queryKey: projectsKeys.lists() })
       if (successMsg) toast.success(successMsg)
     },
+  })
+}
+
+export function useDeleteProject() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => projectsApi.remove(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: projectsKeys.lists() }),
   })
 }
 

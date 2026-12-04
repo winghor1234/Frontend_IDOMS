@@ -35,8 +35,9 @@ export function ObjectionForm({
   onDone: () => void
 }) {
   const { t } = useTranslation()
-  const k = (s: string, v?: Record<string, unknown>) =>
-    t(`modules.objections.${s}`, v)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.objections',
+  })
   const act = useObligationAction(o.id)
   const [type, setType] = useState<ObjectionType>('REDUCTION')
   const [reason, setReason] = useState('')
@@ -149,9 +150,9 @@ const TONE: Record<Objection['status'], Tone> = {
 
 /** One request: type, what it asks, why, and — once decided — the outcome. */
 export function ObjectionSummary({ x }: { x: Objection }) {
-  const { t } = useTranslation()
-  const k = (s: string, v?: Record<string, unknown>) =>
-    t(`modules.objections.${s}`, v)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.objections',
+  })
   return (
     <div className="space-y-1 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">

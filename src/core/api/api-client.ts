@@ -6,12 +6,7 @@ export const apiClient = {
   get<T>(path: string, options?: RequestOptions) {
     return fetcher.get<T>(buildApiUrl(path), options)
   },
-  /**
-   * Fetch a list endpoint and always return an array. The backend returns
-   * list results either as a bare array or wrapped in a
-   * ``{ items, total, limit, offset }`` pagination envelope; normalize both
-   * so callers never have to care which one a given route uses.
-   */
+
   async getList<T>(path: string, options?: RequestOptions): Promise<T[]> {
     const res = await fetcher.get<{ items?: T[] } | T[]>(
       buildApiUrl(path),

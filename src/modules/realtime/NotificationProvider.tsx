@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { authStore } from '@/core/auth/auth-store'
+import { handleLiveRefresh } from '@/modules/common/realtime/live-refresh'
 import { useNotificationStore } from './notification-store'
 
 import {
@@ -9,12 +10,6 @@ import {
   openNotificationStream,
 } from './notification-stream'
 
-/**
- * The toast an event raises. The starter has no event producers, so every type is "an update";
- * add a `case` per `type` as features start emitting, and translate the title with `i18n.t`
- * (the fallback below is hard-coded English on purpose — it is the "type this build does not know"
- * path, the same as `notificationTitle` in the notifications module).
- */
 function describe(_event: NotificationEvent): {
   title: string
   description?: string
@@ -49,16 +44,12 @@ export function NotificationStreamProvider({
         signal: controller.signal,
         onEvent: (event) => {
           retryDelayRef.current = 2000
+          if (handleLiveRefresh(event)) return
           push(event)
           if (!SILENT_EVENTS.has(event.type)) {
             const desc = describe(event)
             toast.info(desc.title, { description: desc.description })
           }
-          // Cross-invalidate here so the relevant screens refetch: take `useQueryClient()`, then
-          // `void qc.invalidateQueries({ queryKey: someKeys.all })` for the event's `type`. Use
-          // the module's own key factory, not a retyped literal — TanStack reports nothing when an
-          // invalidation matches zero queries, so a drifted array is a refetch that silently never
-          // happens.
         },
         onError: (err) => {
           if (controller.signal.aborted) return

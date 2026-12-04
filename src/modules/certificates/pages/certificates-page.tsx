@@ -1,4 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { FileSpreadsheet, Loader2, Printer } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -13,6 +15,7 @@ import {
   useCertificatesReadyQuery,
 } from '../api/queries'
 import { CertificateStatusChip } from '../components/certificate-doc'
+import { exportCertificates } from '../model/export'
 import type { Certificate } from '../model/types'
 
 const row =
@@ -21,8 +24,9 @@ const row =
 /** ໃບຢັ້ງຢືນ — prototype `certV`: ready to issue, waiting for the head, and issued. */
 export function CertificatesPage() {
   const { t } = useTranslation()
-  const k = (s: string, o?: Record<string, unknown>) =>
-    t(`modules.certificates.${s}`, o)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.certificates',
+  })
   const canIssue = useCan('certificates.issue')
   const navigate = useNavigate()
   const ready = useCertificatesReadyQuery()
@@ -30,6 +34,7 @@ export function CertificatesPage() {
   const issued = useCertificatesQuery({ status: 'ISSUED', limit: 100 })
   const revoked = useCertificatesQuery({ status: 'REVOKED', limit: 20 })
   const act = useCertificateAction()
+  const [exporting, setExporting] = useState(false)
 
   async function issue(obligationId: string) {
     try {
@@ -44,9 +49,39 @@ export function CertificatesPage() {
     }
   }
 
+  async function exportXlsx() {
+    setExporting(true)
+    try {
+      await exportCertificates(k)
+    } catch (e) {
+      toast.error(errorText(e, k('exportFailed')))
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
-    <div className="space-y-6">
-      <PageHeader title={k('title')} description={k('description')} />
+    <div className="print-area space-y-6">
+      <PageHeader
+        title={k('title')}
+        description={k('description')}
+        actions={
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <Button variant="outline" onClick={exportXlsx} disabled={exporting}>
+              {exporting ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <FileSpreadsheet className="mr-2 h-4 w-4" />
+              )}
+              {k('exportExcel')}
+            </Button>
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer className="mr-2 h-4 w-4" />
+              {k('print')}
+            </Button>
+          </div>
+        }
+      />
 
       <Section title={k('ready')} count={ready.data?.items.length}>
         {ready.data?.items.length ? (
@@ -63,11 +98,15 @@ export function CertificatesPage() {
               </div>
               <b className="text-primary">{kip(o.amount)}</b>
               {canIssue ? (
-                <Button disabled={act.isPending} onClick={() => issue(o.id)}>
+                <Button
+                  className="print:hidden"
+                  disabled={act.isPending}
+                  onClick={() => issue(o.id)}
+                >
                   {k('issue')}
                 </Button>
               ) : (
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" className="print:hidden">
                   <Link
                     to="/obligations/$obligationId"
                     params={{ obligationId: o.id }}
@@ -150,7 +189,7 @@ function CertRow({ c }: { c: Certificate }) {
         </small>
       </div>
       <b className="text-primary">{kip(c.amount)}</b>
-      <Button asChild variant="outline">
+      <Button asChild variant="outline" className="print:hidden">
         <Link
           to="/certificates/$certificateId"
           params={{ certificateId: c.id }}
