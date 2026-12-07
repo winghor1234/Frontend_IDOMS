@@ -2,7 +2,16 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { formatDate } from '@/core/utils/date'
+import {
+  ListToolbar,
+  SearchInput,
+  SortSelect,
+} from '@/modules/common/components/list-toolbar'
 import { Chip } from '@/modules/common/components/status-chip'
+import {
+  filterAndSort,
+  useListControls,
+} from '@/modules/common/hooks/use-list-controls'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { EmptyState } from '@/shared/components/states/empty-state'
 import { LoadingState } from '@/shared/components/states/loading-state'
@@ -22,8 +31,13 @@ export function ApprovalsPage() {
   const { t } = useTranslation()
   const pending = useApprovalsQuery({ status: 'PENDING', limit: 100 })
   const history = useApprovalsQuery({ limit: 30 })
-  const decided = (history.data?.items ?? []).filter(
-    (r) => r.status !== 'PENDING'
+  // The queue reads oldest first (fair order); the history newest first.
+  const pendingList = useListControls<ApprovalSortField>('date', 'asc')
+  const historyList = useListControls<ApprovalSortField>('date', 'desc')
+  const pendingItems = useLocalSort(pending.data?.items ?? [], pendingList)
+  const decided = useLocalSort(
+    (history.data?.items ?? []).filter((r) => r.status !== 'PENDING'),
+    historyList
   )
 
   return (
@@ -35,25 +49,35 @@ export function ApprovalsPage() {
         })}
       />
 
+      <ApprovalToolbar list={pendingList} />
       {pending.isLoading ? (
         <LoadingState />
-      ) : !pending.data?.items.length ? (
-        <EmptyState title={t('modules.approvals.empty')} />
+      ) : !pendingItems.length ? (
+        <EmptyState
+          title={
+            pendingList.isFiltered
+              ? t('modules.approvals.notFound')
+              : t('modules.approvals.empty')
+          }
+        />
       ) : (
         <div className="space-y-3">
-          {pending.data.items.map((r) => (
+          {pendingItems.map((r) => (
             <PendingCard key={r.id} request={r} />
           ))}
         </div>
       )}
 
-      <div>
-        <h2 className="mb-3 font-semibold text-base">
+      <div className="space-y-3">
+        <h2 className="m-0 font-semibold text-base">
           {t('modules.approvals.history')}
         </h2>
+        <ApprovalToolbar list={historyList} />
         {decided.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            {t('modules.approvals.emptyHistory')}
+            {historyList.isFiltered
+              ? t('modules.approvals.notFound')
+              : t('modules.approvals.emptyHistory')}
           </p>
         ) : (
           decided.map((r) => (
@@ -75,6 +99,51 @@ export function ApprovalsPage() {
         )}
       </div>
     </div>
+  )
+}
+
+const SORT_FIELDS = ['date', 'title', 'type'] as const
+type ApprovalSortField = (typeof SORT_FIELDS)[number]
+type ApprovalListControls = ReturnType<
+  typeof useListControls<ApprovalSortField>
+>
+
+/** The approvals API has no search/sort (titles are resolved per row), so it is done here. */
+function useLocalSort(items: ApprovalRequest[], list: ApprovalListControls) {
+  const { t } = useTranslation()
+  const typeLabel = (r: ApprovalRequest) =>
+    t(`modules.approvals.type.${r.type}`)
+  return filterAndSort(
+    items,
+    list.query,
+    (r) => `${r.title ?? ''} ${r.ref ?? ''} ${typeLabel(r)}`,
+    {
+      date: (r) => r.completed_at ?? r.submitted_at,
+      title: (r) => r.title ?? r.ref ?? '',
+      type: typeLabel,
+    }
+  )
+}
+
+function ApprovalToolbar({ list }: { list: ApprovalListControls }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.approvals',
+  })
+  return (
+    <ListToolbar>
+      <SearchInput
+        value={list.search}
+        onChange={list.setSearch}
+        placeholder={k('search')}
+      />
+      <SortSelect
+        sort={list.sort}
+        order={list.order}
+        options={SORT_FIELDS.map((f) => ({ value: f, label: k(`sort.${f}`) }))}
+        onSort={list.setSort}
+        onOrder={list.setOrder}
+      />
+    </ListToolbar>
   )
 }
 

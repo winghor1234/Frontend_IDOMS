@@ -7,6 +7,13 @@ export const lo = {
       history: 'ປະຫວັດການພິຈາລະນາ',
       empty: 'ບໍ່ມີລາຍການລໍຖ້າ',
       emptyHistory: 'ຍັງບໍ່ມີ',
+      notFound: 'ບໍ່ພົບລາຍການ ລອງປ່ຽນຄຳຄົ້ນຫາ',
+      search: 'ຄົ້ນຫາຊື່, ເລກທີ ຫຼືປະເພດ',
+      sort: {
+        date: 'ວັນທີ',
+        title: 'ຊື່',
+        type: 'ປະເພດ',
+      },
       view: 'ເບິ່ງໂຄງການ',
       step: 'ຂັ້ນ {{step}}/{{total}}',
       role: {

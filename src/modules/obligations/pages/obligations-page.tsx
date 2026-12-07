@@ -1,24 +1,38 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  ListToolbar,
+  SearchInput,
+  SortSelect,
+} from '@/modules/common/components/list-toolbar'
 import { PillButton } from '@/modules/common/components/pills'
+import { useListControls } from '@/modules/common/hooks/use-list-controls'
 import { dmy, kip } from '@/modules/common/model/constants'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { EmptyState } from '@/shared/components/states/empty-state'
 import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
 import { useObligationsQuery } from '../api/queries'
 import { ObligationStatusChip } from '../components/obligation-status-chip'
-import { type ObligationListItem, STAGES, type Stage } from '../model/types'
+import {
+  OBLIGATION_SORT_FIELDS,
+  type ObligationListItem,
+  type ObligationSortField,
+  STAGES,
+  type Stage,
+} from '../model/types'
 
 /** ລາຍການພັນທະ — prototype `listV`: search, stage tabs, a four-column list. */
 export function ObligationsPage() {
   const { t } = useTranslation()
-  const [q, setQ] = useState('')
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.obligations',
+  })
+  const list = useListControls<ObligationSortField>('due_date', 'asc')
   const [stage, setStage] = useState<Stage | 'all'>('all')
   const { data, isLoading, isError, refetch } = useObligationsQuery({
-    q: q.trim() || undefined,
+    ...list.query,
     stage: stage === 'all' ? undefined : stage,
     limit: 100,
   })
@@ -30,13 +44,23 @@ export function ObligationsPage() {
         description={t('modules.obligations.description')}
       />
 
-      <Input
-        type="search"
-        placeholder={t('modules.obligations.search')}
-        aria-label={t('modules.obligations.search')}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
+      <ListToolbar>
+        <SearchInput
+          value={list.search}
+          onChange={list.setSearch}
+          placeholder={k('search')}
+        />
+        <SortSelect
+          sort={list.sort}
+          order={list.order}
+          options={OBLIGATION_SORT_FIELDS.map((f) => ({
+            value: f,
+            label: k(`sort.${f}`),
+          }))}
+          onSort={list.setSort}
+          onOrder={list.setOrder}
+        />
+      </ListToolbar>
 
       <div className="flex flex-wrap gap-1.5">
         {(['all', ...STAGES] as const).map((s) => (

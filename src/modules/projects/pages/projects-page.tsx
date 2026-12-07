@@ -5,7 +5,13 @@ import { toast } from 'sonner'
 
 import { useCan } from '@/core/permissions/permission-hooks'
 import { errorText } from '@/modules/common/api/errors'
+import {
+  ListToolbar,
+  SearchInput,
+  SortSelect,
+} from '@/modules/common/components/list-toolbar'
 import { Chip } from '@/modules/common/components/status-chip'
+import { useListControls } from '@/modules/common/hooks/use-list-controls'
 import {
   daysUntil,
   dmy,
@@ -18,7 +24,14 @@ import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
 import { useProjectsQuery } from '../api/queries'
 import { ProjectStatusChip } from '../components/project-status-chip'
-import type { ProjectListItem } from '../model/types'
+import type { ProjectListItem, ProjectSortField } from '../model/types'
+
+const SORT_FIELDS: ProjectSortField[] = [
+  'updated_at',
+  'created_at',
+  'company_name',
+  'code',
+]
 
 /**
  * ຂຶ້ນທະບຽນ — prototype `regList`: the registered companies/projects, each with its business
@@ -26,8 +39,19 @@ import type { ProjectListItem } from '../model/types'
  */
 export function ProjectsPage() {
   const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.list',
+  })
   const canManage = useCan('projects.manage')
-  const { data, isLoading, isError, refetch } = useProjectsQuery({ limit: 100 })
+  const list = useListControls<ProjectSortField>('updated_at')
+  const { data, isLoading, isError, refetch } = useProjectsQuery({
+    ...list.query,
+    limit: 100,
+  })
+  const sortOptions = SORT_FIELDS.map((f) => ({
+    value: f,
+    label: k(`sort.${f}`),
+  }))
 
   return (
     <div className="space-y-6">
@@ -48,6 +72,21 @@ export function ProjectsPage() {
         }
       />
 
+      <ListToolbar>
+        <SearchInput
+          value={list.search}
+          onChange={list.setSearch}
+          placeholder={k('search')}
+        />
+        <SortSelect
+          sort={list.sort}
+          order={list.order}
+          options={sortOptions}
+          onSort={list.setSort}
+          onOrder={list.setOrder}
+        />
+      </ListToolbar>
+
       {isLoading ? (
         <LoadingState />
       ) : isError ? (
@@ -60,7 +99,7 @@ export function ProjectsPage() {
           }
         />
       ) : !data?.items.length ? (
-        <EmptyState title={t('modules.projects.list.empty')} />
+        <EmptyState title={list.isFiltered ? k('emptyFiltered') : k('empty')} />
       ) : (
         <div>
           {data.items.map((p) => (

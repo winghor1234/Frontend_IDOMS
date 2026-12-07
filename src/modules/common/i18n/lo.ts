@@ -31,6 +31,11 @@ export const lo = {
       tin: 'ເລກ TIN',
       expires: 'ໃບອະນຸຍາດໝົດ {{date}}',
       noExpiry: 'ບໍ່ມີວັນໝົດອາຍຸ',
+      search: 'ຄົ້ນຫາ',
+      clearSearch: 'ລ້າງຄຳຄົ້ນຫາ',
+      sortBy: 'ຮຽງຕາມ',
+      sortAsc: 'ນ້ອຍ → ໃຫຍ່ (ກົດເພື່ອປີ້ນ)',
+      sortDesc: 'ໃຫຍ່ → ນ້ອຍ (ກົດເພື່ອປີ້ນ)',
     },
   },
 }

@@ -19,6 +19,14 @@ export const en = {
       viewObligation: 'View obligation',
       back: 'Back',
       print: 'Print',
+      search: 'Search company or number',
+      sort: {
+        created_at: 'Prepared on',
+        signed_at: 'Signed on',
+        amount: 'Amount',
+        code: 'Number',
+        company_name: 'Company name',
+      },
       exportExcel: 'Export Excel',
       exportFailed: 'Export failed',
       export: {

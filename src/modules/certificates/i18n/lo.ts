@@ -19,6 +19,14 @@ export const lo = {
       viewObligation: 'ເບິ່ງພັນທະ',
       back: 'ກັບຄືນ',
       print: 'ພິມ',
+      search: 'ຄົ້ນຫາຊື່ໜ່ວຍທຸລະກິດ ຫຼືເລກທີ',
+      sort: {
+        created_at: 'ວັນທີກະກຽມ',
+        signed_at: 'ວັນທີລົງນາມ',
+        amount: 'ຍອດເງິນ',
+        code: 'ເລກທີ',
+        company_name: 'ຊື່ໜ່ວຍທຸລະກິດ',
+      },
       exportExcel: 'ສົ່ງອອກ Excel',
       exportFailed: 'ສົ່ງອອກບໍ່ສຳເລັດ',
       export: {

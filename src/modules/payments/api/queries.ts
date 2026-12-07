@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { moduleKey } from '@/core/api/query-keys'
 import type { PaymentListParams } from '../model/types'
 import { paymentsApi } from './client'
@@ -14,6 +19,7 @@ export function usePaymentsQuery(params: PaymentListParams, enabled = true) {
   return useQuery({
     queryKey: paymentsKeys.list(params),
     queryFn: () => paymentsApi.list(params),
+    placeholderData: keepPreviousData,
     staleTime: 10_000,
     enabled,
   })

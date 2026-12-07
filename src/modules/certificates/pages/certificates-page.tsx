@@ -6,6 +6,15 @@ import { toast } from 'sonner'
 
 import { useCan } from '@/core/permissions/permission-hooks'
 import { errorText } from '@/modules/common/api/errors'
+import {
+  ListToolbar,
+  SearchInput,
+  SortSelect,
+} from '@/modules/common/components/list-toolbar'
+import {
+  filterAndSort,
+  useListControls,
+} from '@/modules/common/hooks/use-list-controls'
 import { dmy, kip } from '@/modules/common/model/constants'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { Button } from '@/shared/components/ui/button'
@@ -16,7 +25,11 @@ import {
 } from '../api/queries'
 import { CertificateStatusChip } from '../components/certificate-doc'
 import { exportCertificates } from '../model/export'
-import type { Certificate } from '../model/types'
+import {
+  CERTIFICATE_SORT_FIELDS,
+  type Certificate,
+  type CertificateSortField,
+} from '../model/types'
 
 const row =
   'grid grid-cols-1 items-center gap-2 border-b px-4 py-3 last:border-b-0 sm:grid-cols-[1fr_auto_auto]'
@@ -29,10 +42,37 @@ export function CertificatesPage() {
   })
   const canIssue = useCan('certificates.issue')
   const navigate = useNavigate()
+  const list = useListControls<CertificateSortField>('created_at')
   const ready = useCertificatesReadyQuery()
-  const pending = useCertificatesQuery({ status: 'PENDING_SIGN', limit: 100 })
-  const issued = useCertificatesQuery({ status: 'ISSUED', limit: 100 })
-  const revoked = useCertificatesQuery({ status: 'REVOKED', limit: 20 })
+  const pending = useCertificatesQuery({
+    ...list.query,
+    status: 'PENDING_SIGN',
+    limit: 100,
+  })
+  const issued = useCertificatesQuery({
+    ...list.query,
+    status: 'ISSUED',
+    limit: 100,
+  })
+  const revoked = useCertificatesQuery({
+    ...list.query,
+    status: 'REVOKED',
+    limit: 20,
+  })
+  // The ready list has no search/sort API: filter it here. A ready item has no certificate
+  // dates yet, so both date sorts use the day the obligation closed.
+  const readyItems = filterAndSort(
+    ready.data?.items ?? [],
+    list.query,
+    (o) => `${o.company.name} ${o.code} ${o.project.code}`,
+    {
+      created_at: (o) => o.closed_at ?? '',
+      signed_at: (o) => o.closed_at ?? '',
+      amount: (o) => Number(o.amount),
+      code: (o) => o.code,
+      company_name: (o) => o.company.name,
+    }
+  )
   const act = useCertificateAction()
   const [exporting, setExporting] = useState(false)
 
@@ -83,9 +123,29 @@ export function CertificatesPage() {
         }
       />
 
-      <Section title={k('ready')} count={ready.data?.items.length}>
-        {ready.data?.items.length ? (
-          ready.data.items.map((o) => (
+      <div className="print:hidden">
+        <ListToolbar>
+          <SearchInput
+            value={list.search}
+            onChange={list.setSearch}
+            placeholder={k('search')}
+          />
+          <SortSelect
+            sort={list.sort}
+            order={list.order}
+            options={CERTIFICATE_SORT_FIELDS.map((f) => ({
+              value: f,
+              label: k(`sort.${f}`),
+            }))}
+            onSort={list.setSort}
+            onOrder={list.setOrder}
+          />
+        </ListToolbar>
+      </div>
+
+      <Section title={k('ready')} count={readyItems.length}>
+        {readyItems.length ? (
+          readyItems.map((o) => (
             <div key={o.id} className={row}>
               <div>
                 <b>{o.company.name}</b>

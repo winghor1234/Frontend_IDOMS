@@ -1,3 +1,4 @@
+import type { SortOrder } from '@/modules/common/hooks/use-list-controls'
 import type { Company, CompanyFields } from '@/modules/companies/model/types'
 
 export const SECTORS = [
@@ -207,11 +208,20 @@ export interface LicensePayload {
   expiry_date: string | null
 }
 
+/** Must match backend `PROJECT_SORT_FIELDS`. */
+export type ProjectSortField =
+  | 'updated_at'
+  | 'created_at'
+  | 'company_name'
+  | 'code'
+
 export interface ProjectListParams {
   q?: string
   status?: ProjectStatus
   sector?: Sector
   expiring_within_days?: number
+  sort?: ProjectSortField
+  order?: SortOrder
   limit?: number
   offset?: number
 }

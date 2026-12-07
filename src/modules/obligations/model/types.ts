@@ -1,4 +1,5 @@
 import type { ApprovalRequest } from '@/modules/approvals/model/types'
+import type { SortOrder } from '@/modules/common/hooks/use-list-controls'
 import type { ObligationPayment } from '@/modules/payments/model/types'
 import type { Sector } from '@/modules/projects/model/types'
 
@@ -133,9 +134,22 @@ export interface ObligationListParams {
   project_id?: string
   /** Only open obligations past their due date. */
   overdue?: boolean
+  sort?: ObligationSortField
+  order?: SortOrder
   limit?: number
   offset?: number
 }
+
+/** Must match backend `OBLIGATION_SORT_FIELDS`. */
+export const OBLIGATION_SORT_FIELDS = [
+  'due_date',
+  'amount',
+  'balance',
+  'code',
+  'company_name',
+  'created_at',
+] as const
+export type ObligationSortField = (typeof OBLIGATION_SORT_FIELDS)[number]
 
 export interface ObligationStats {
   by_status: Partial<Record<ObligationStatus, number>>

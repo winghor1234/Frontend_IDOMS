@@ -1,3 +1,4 @@
+import type { SortOrder } from '@/modules/common/hooks/use-list-controls'
 import type { BANKS } from '@/modules/projects/model/types'
 
 export const PAYMENT_CHANNELS = [
@@ -61,9 +62,22 @@ export interface FinanceSummary {
 export interface PaymentListParams {
   status?: PaymentStatus
   q?: string
+  sort?: PaymentSortField
+  order?: SortOrder
   limit?: number
   offset?: number
 }
+
+/** Must match backend `PAYMENT_SORT_FIELDS`. */
+export const PAYMENT_SORT_FIELDS = [
+  'created_at',
+  'paid_date',
+  'verified_at',
+  'amount',
+  'code',
+  'company_name',
+] as const
+export type PaymentSortField = (typeof PAYMENT_SORT_FIELDS)[number]
 
 export interface RecordPaymentPayload {
   amount?: number

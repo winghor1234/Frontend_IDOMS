@@ -3,7 +3,15 @@ export const en = {
     obligations: {
       title: 'Obligations',
       description: 'Search and filter by stage',
-      search: 'Search company name or number',
+      search: 'Search company, project or number',
+      sort: {
+        due_date: 'Due date',
+        amount: 'Amount',
+        balance: 'Balance',
+        code: 'Number',
+        company_name: 'Company name',
+        created_at: 'Created on',
+      },
       all: 'All',
       empty: 'Nothing found — try another search or filter',
       view: 'View obligation',

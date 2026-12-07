@@ -129,10 +129,10 @@ export function CertificateDoc({ c }: { c: Certificate }) {
         {k('attest')}
       </p>
 
-      <div className="mt-10 grid grid-cols-[1fr_auto_1fr] items-end gap-4 text-sm">
+      <div className=" mt-10 grid grid-cols-[1fr_auto_1fr] items-end gap-4 text-sm">
         <div>
           {k('officer')}
-          <div className="mt-8 border-neutral-400 border-t border-dotted pt-1">
+          <div className="mt-8 border-neutral-400 border-b border-dotted pt-1">
             {c.prepared_by?.name ?? ''}
           </div>
         </div>
@@ -142,7 +142,7 @@ export function CertificateDoc({ c }: { c: Certificate }) {
         </div>
         <div>
           {k('head')}
-          <div className="mt-8 border-neutral-400 border-t border-dotted pt-1">
+          <div className="mt-8 border-neutral-400 border-b border-dotted pt-1">
             {c.status === 'ISSUED' ? c.signed_by?.name : ''}
           </div>
         </div>

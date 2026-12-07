@@ -39,6 +39,12 @@ export const en = {
         expiring: 'License expiring (90 days)',
         empty: 'No projects yet',
         emptyFiltered: 'Nothing found — try another search or filter',
+        sort: {
+          updated_at: 'Last updated',
+          created_at: 'Registration date',
+          company_name: 'Company name',
+          code: 'Project code',
+        },
         open: 'Open',
         kpi: {
           total: 'All projects',

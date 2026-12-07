@@ -31,6 +31,11 @@ export const en = {
       tin: 'TIN',
       expires: 'License expires {{date}}',
       noExpiry: 'No expiry date',
+      search: 'Search',
+      clearSearch: 'Clear search',
+      sortBy: 'Sort by',
+      sortAsc: 'Ascending (click to reverse)',
+      sortDesc: 'Descending (click to reverse)',
     },
   },
 }

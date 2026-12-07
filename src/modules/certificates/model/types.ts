@@ -1,3 +1,5 @@
+import type { SortOrder } from '@/modules/common/hooks/use-list-controls'
+
 export const CERTIFICATE_STATUSES = [
   'DRAFT',
   'PENDING_SIGN',
@@ -45,9 +47,21 @@ export interface CertificateSummary {
 export interface CertificateListParams {
   status?: CertificateStatus
   q?: string
+  sort?: CertificateSortField
+  order?: SortOrder
   limit?: number
   offset?: number
 }
+
+/** Must match backend `CERTIFICATE_SORT_FIELDS`. */
+export const CERTIFICATE_SORT_FIELDS = [
+  'created_at',
+  'signed_at',
+  'amount',
+  'code',
+  'company_name',
+] as const
+export type CertificateSortField = (typeof CERTIFICATE_SORT_FIELDS)[number]
 
 export interface PublicCertificate {
   code: string

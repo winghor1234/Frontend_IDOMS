@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { moduleKey } from '@/core/api/query-keys'
 import type { CertificateListParams } from '../model/types'
 import { certificatesApi } from './client'
@@ -19,6 +24,7 @@ export function useCertificatesQuery(
   return useQuery({
     queryKey: certificatesKeys.list(params),
     queryFn: () => certificatesApi.list(params),
+    placeholderData: keepPreviousData,
     staleTime: 10_000,
     enabled,
   })

@@ -7,6 +7,13 @@ export const en = {
       history: 'Decision history',
       empty: 'Nothing waiting',
       emptyHistory: 'None yet',
+      notFound: 'Nothing found — try another search',
+      search: 'Search name, number or type',
+      sort: {
+        date: 'Date',
+        title: 'Name',
+        type: 'Type',
+      },
       view: 'View project',
       step: 'Step {{step}}/{{total}}',
       role: {

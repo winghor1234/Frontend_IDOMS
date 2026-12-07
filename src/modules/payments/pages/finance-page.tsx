@@ -3,6 +3,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { KpiCard } from '@/modules/common/components/kpi-card'
+import {
+  ListToolbar,
+  SearchInput,
+  SortSelect,
+} from '@/modules/common/components/list-toolbar'
+import { useListControls } from '@/modules/common/hooks/use-list-controls'
 import { dmy, kip } from '@/modules/common/model/constants'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { EmptyState } from '@/shared/components/states/empty-state'
@@ -15,15 +21,30 @@ import {
   PaymentActions,
   VerifiedDialog,
 } from '../components/payment-actions'
-import type { Payment } from '../model/types'
+import {
+  PAYMENT_SORT_FIELDS,
+  type Payment,
+  type PaymentSortField,
+} from '../model/types'
 
 /** ການເງິນ — prototype `finV0`: KPIs, the verify queue, the receipts. */
 export function FinancePage() {
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
   const summary = useFinanceSummaryQuery()
-  const queue = usePaymentsQuery({ status: 'PENDING_VERIFY', limit: 100 })
-  const receipts = usePaymentsQuery({ status: 'VERIFIED', limit: 50 })
+  // The verify queue reads oldest first (fair order); receipts newest first.
+  const queueList = useListControls<PaymentSortField>('created_at', 'asc')
+  const receiptList = useListControls<PaymentSortField>('verified_at', 'desc')
+  const queue = usePaymentsQuery({
+    ...queueList.query,
+    status: 'PENDING_VERIFY',
+    limit: 100,
+  })
+  const receipts = usePaymentsQuery({
+    ...receiptList.query,
+    status: 'VERIFIED',
+    limit: 50,
+  })
   const [verified, setVerified] = useState<Payment | null>(null)
 
   if (queue.isLoading) return <LoadingState />
@@ -68,6 +89,7 @@ export function FinancePage() {
 
       <section className="space-y-3">
         <h2 className="m-0 font-bold text-lg">{k('queue')}</h2>
+        <PaymentToolbar list={queueList} />
         {queue.data?.items.length ? (
           queue.data.items.map((p) => {
             const o = p.obligations[0]
@@ -120,13 +142,14 @@ export function FinancePage() {
           })
         ) : (
           <div className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">
-            {k('queueEmpty')}
+            {queueList.isFiltered ? k('notFound') : k('queueEmpty')}
           </div>
         )}
       </section>
 
       <section className="space-y-3">
         <h2 className="m-0 font-bold text-lg">{k('receipts')}</h2>
+        <PaymentToolbar list={receiptList} />
         <div className="overflow-hidden rounded-xl border">
           {receipts.data?.items.length ? (
             receipts.data.items.map((p) => (
@@ -145,7 +168,7 @@ export function FinancePage() {
             ))
           ) : (
             <div className="p-6 text-center text-muted-foreground">
-              {k('receiptsEmpty')}
+              {receiptList.isFiltered ? k('notFound') : k('receiptsEmpty')}
             </div>
           )}
         </div>
@@ -153,5 +176,32 @@ export function FinancePage() {
 
       <VerifiedDialog payment={verified} onClose={() => setVerified(null)} />
     </div>
+  )
+}
+
+function PaymentToolbar({
+  list,
+}: {
+  list: ReturnType<typeof useListControls<PaymentSortField>>
+}) {
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
+  return (
+    <ListToolbar>
+      <SearchInput
+        value={list.search}
+        onChange={list.setSearch}
+        placeholder={k('search')}
+      />
+      <SortSelect
+        sort={list.sort}
+        order={list.order}
+        options={PAYMENT_SORT_FIELDS.map((f) => ({
+          value: f,
+          label: k(`sort.${f}`),
+        }))}
+        onSort={list.setSort}
+        onOrder={list.setOrder}
+      />
+    </ListToolbar>
   )
 }
