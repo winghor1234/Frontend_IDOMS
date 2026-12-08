@@ -249,6 +249,11 @@ export const en = {
         },
         months: '{{count}} months',
         payMethod: 'Payment method',
+        lockedBy: {
+          BANK_TRANSFER:
+            'Section 5 is set to bank transfer, so only online payment is possible',
+          CASH: 'Section 5 is set to cash, so only cash payment is possible',
+        },
         method: {
           CASH: 'Cash',
           ONLINE: 'Online',

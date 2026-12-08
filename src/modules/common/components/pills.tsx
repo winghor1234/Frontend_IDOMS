@@ -2,10 +2,12 @@
 export function PillButton({
   pressed,
   onClick,
+  disabled,
   children,
 }: {
   pressed: boolean
   onClick: () => void
+  disabled?: boolean
   children: React.ReactNode
 }) {
   return (
@@ -13,7 +15,8 @@ export function PillButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className="rounded-full border bg-background px-3.5 py-1.5 text-muted-foreground text-sm aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+      disabled={disabled}
+      className="rounded-full border bg-background px-3.5 py-1.5 text-muted-foreground text-sm disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
     >
       {children}
     </button>
@@ -29,11 +32,16 @@ export function Pills<T extends string | number>({
   value,
   onChange,
   label,
+  disabled,
+  hint,
 }: {
   options: ReadonlyArray<{ value: T; label: string }>
   value: T | null | readonly T[]
   onChange: (v: T) => void
   label: string
+  disabled?: boolean
+  /** Shown under the row, e.g. why it is locked. */
+  hint?: string
 }) {
   const pressed = (v: T) =>
     Array.isArray(value) ? value.includes(v) : value === v
@@ -46,11 +54,13 @@ export function Pills<T extends string | number>({
             key={String(o.value)}
             pressed={pressed(o.value)}
             onClick={() => onChange(o.value)}
+            disabled={disabled}
           >
             {o.label}
           </PillButton>
         ))}
       </div>
+      {hint && <p className="m-0 text-muted-foreground text-xs">{hint}</p>}
     </fieldset>
   )
 }

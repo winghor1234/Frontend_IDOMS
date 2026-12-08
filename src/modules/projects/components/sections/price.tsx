@@ -9,7 +9,12 @@ import { Pills } from '@/modules/common/components/pills'
 import { kip } from '@/modules/common/model/constants'
 import { Input } from '@/shared/components/ui/input'
 import { usePutSchedule } from '../../api/queries'
-import { BANKS, PAY_METHODS, PLAN_MONTHS } from '../../model/types'
+import {
+  BANKS,
+  LOCKED_METHOD,
+  PAY_METHODS,
+  PLAN_MONTHS,
+} from '../../model/types'
 import { Actions, type SectionProps } from './shared'
 
 /** Section 7 — ລາຄາ ແລະວິທີຊຳລະ (prototype `priceCard`: monthly amount, 1/6/12-month plan, cash/online + bank). */
@@ -20,7 +25,10 @@ export function PriceSection({ project, onDone }: SectionProps) {
     s && s.amount !== '0' ? s.amount : '5000000'
   )
   const [plan, setPlan] = useState(s?.plan_months ?? 1)
-  const [method, setMethod] = useState(s?.pay_method ?? 'CASH')
+  // Section 5 fixes the method: bank transfer → online, cash → cash; TaxRIS leaves it free.
+  const locked = s?.pay_channel ? LOCKED_METHOD[s.pay_channel] : undefined
+  const [chosen, setMethod] = useState(s?.pay_method ?? 'CASH')
+  const method = locked ?? chosen
   const [bank, setBank] = useState(s?.bank ?? 'BCEL')
   const [error, setError] = useState<string>()
   const put = usePutSchedule(project.id)
@@ -83,6 +91,8 @@ export function PriceSection({ project, onDone }: SectionProps) {
           label={k('payMethod')}
           value={method}
           onChange={setMethod}
+          disabled={Boolean(locked)}
+          hint={locked ? k(`lockedBy.${s?.pay_channel}`) : undefined}
           options={PAY_METHODS.map((v) => ({
             value: v,
             label: k(`method.${v}`),

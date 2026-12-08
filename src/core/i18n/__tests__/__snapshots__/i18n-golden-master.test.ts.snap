@@ -1579,6 +1579,10 @@ exports[`i18n effective (fallback-resolved) golden master > locale en effective 
           "YEARLY": "Yearly",
         },
         "frequency": "Collection cycle",
+        "lockedBy": {
+          "BANK_TRANSFER": "Section 5 is set to bank transfer, so only online payment is possible",
+          "CASH": "Section 5 is set to cash, so only cash payment is possible",
+        },
         "method": {
           "CASH": "Cash",
           "ONLINE": "Online",
@@ -4492,6 +4496,10 @@ exports[`i18n effective (fallback-resolved) golden master > locale lo effective 
           "YEARLY": "ທຸກປີ",
         },
         "frequency": "ຮອບວຽນການເກັບ",
+        "lockedBy": {
+          "BANK_TRANSFER": "ພາກ 5 ເລືອກ "ໂອນທະນາຄານ" ຈຶ່ງຈ່າຍອອນໄລນໄດ້ຢ່າງດຽວ",
+          "CASH": "ພາກ 5 ເລືອກ "ເງິນສົດ" ຈຶ່ງຈ່າຍສົດໄດ້ຢ່າງດຽວ",
+        },
         "method": {
           "CASH": "ຈ່າຍສົດ",
           "ONLINE": "ຈ່າຍອອນໄລນ",

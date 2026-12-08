@@ -121,6 +121,11 @@ export const PLAN_MONTHS = [1, 6, 12] as const
 
 export const PAY_METHODS = ['CASH', 'ONLINE'] as const
 
+/** The section-7 method a section-5 channel forces (mirrors backend `alignPayMethod`). */
+export const LOCKED_METHOD: Partial<
+  Record<(typeof PAY_CHANNELS)[number], (typeof PAY_METHODS)[number]>
+> = { BANK_TRANSFER: 'ONLINE', CASH: 'CASH' }
+
 export const BANKS = ['BCEL', 'LDB', 'ST_BANK', 'JDB'] as const
 
 /** Sections 5 + 7 — the project's registration obligation schedule. */
