@@ -1,0 +1,34 @@
+import type { LucideIcon } from 'lucide-react'
+
+import { cn } from '@/core/utils/cn'
+
+const TONE = {
+  bad: 'border-(--tone-bad-line) bg-(--tone-bad-bg) text-(--tone-bad)',
+  warn: 'border-(--tone-warn-line) bg-(--tone-warn-bg) text-(--tone-warn)',
+  ok: 'border-(--tone-ok-line) bg-(--tone-ok-bg) text-(--tone-ok)',
+  info: 'border-(--tone-info-line) bg-(--tone-info-bg) text-(--tone-info)',
+} as const
+
+/** Redesign message box: icon + text in a status tone, for things that need attention. */
+export function Banner({
+  tone,
+  icon: Icon,
+  children,
+}: {
+  tone: keyof typeof TONE
+  icon: LucideIcon
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      role={tone === 'bad' ? 'alert' : 'status'}
+      className={cn(
+        'flex items-start gap-2 rounded-lg border px-3 py-2 text-sm',
+        TONE[tone]
+      )}
+    >
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span>{children}</span>
+    </div>
+  )
+}

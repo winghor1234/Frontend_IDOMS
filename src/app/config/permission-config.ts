@@ -1,4 +1,8 @@
+import type { ComponentType } from 'react'
 import { PERMISSIONS } from '@/core/constants/permissions'
+import { GeoNoAccess } from '@/modules/geo/components/geo-no-access'
+import { RolesNoAccess } from '@/modules/roles/components/roles-no-access'
+import { UsersNoAccess } from '@/modules/users/components/users-no-access'
 
 /**
  * Route path → required permission, enforced by `RoutePermissionGate`.
@@ -17,12 +21,14 @@ import { PERMISSIONS } from '@/core/constants/permissions'
  */
 export const routePermissions: Record<string, string> = {
   // ── Platform ──────────────────────────────────────────────────────────────
-  '/platform/users': PERMISSIONS.USERS_READ,
+  // Admin-only like the design; every role still reads members through the API (pickers).
+  '/platform/users': PERMISSIONS.USERS_MANAGE,
   // Longest-prefix wins, so this is stricter than its parent on purpose: the page's whole
   // purpose is to create members, and `platform.users.read` would let someone who cannot
   // invite reach a wizard that 403s on commit. Matches the guard on the two backend routes.
   '/platform/users/import': PERMISSIONS.USERS_INVITE,
-  '/platform/roles': PERMISSIONS.ROLES_READ,
+  // Admin-only like the design; the users pages still read roles through the API with ROLES_READ.
+  '/platform/roles': PERMISSIONS.ROLES_MANAGE,
   // The merged Settings page (organization identity, regional defaults, tax & billing details,
   // account facts, language) — every section PATCHes through `platform.organizations.manage`,
   // the same gate `/api/v1/organizations/me` and the whole `/api/v1/languages` router enforce.
@@ -48,4 +54,12 @@ export const routePermissions: Record<string, string> = {
   '/finance': PERMISSIONS.PAYMENTS_READ,
   '/certificates': PERMISSIONS.CERTIFICATES_READ,
   '/reports': PERMISSIONS.REPORTS_READ,
+  '/geo': PERMISSIONS.GEO_MANAGE,
+}
+
+/** Route path → the page's own "no access" view, shown by the gate instead of the generic one. */
+export const routeNoAccess: Record<string, ComponentType> = {
+  '/geo': GeoNoAccess,
+  '/platform/roles': RolesNoAccess,
+  '/platform/users': UsersNoAccess,
 }

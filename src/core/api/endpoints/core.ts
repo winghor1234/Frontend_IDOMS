@@ -69,6 +69,9 @@ export const coreEndpoints = {
     /** The staff badge (barcode + QR scan credential). */
     badge: (id: string) => `/users/${id}/badge`,
     badgeRegenerate: (id: string) => `/users/${id}/badge/regenerate`,
+    /** Devices a member is signed in on (security tab), and signing one out. */
+    sessions: (id: string) => `/users/${id}/sessions`,
+    session: (id: string, sessionId: string) => `/users/${id}/sessions/${sessionId}`,
   },
 
   roles: {
@@ -76,6 +79,7 @@ export const coreEndpoints = {
     detail: (id: string) => `/roles/${id}`,
     create: '/roles',
     permissions: '/roles/permissions',
+    members: (id: string) => `/roles/${id}/members`,
   },
 
   organizations: {
@@ -103,6 +107,14 @@ export const coreEndpoints = {
   },
 
   // ── Obligation tracking (ລະບົບຕິດຕາມພັນທະ) ──────────────────────────────
+  geo: {
+    options: '/geo/options',
+    areas: '/geo/areas',
+    summary: '/geo/areas/summary',
+    check: '/geo/areas/check',
+    area: (id: string) => `/geo/areas/${id}`,
+  },
+
   companies: {
     list: '/companies',
     duplicates: '/companies/duplicates',

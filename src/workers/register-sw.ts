@@ -3,20 +3,7 @@ import { registerSW } from 'virtual:pwa-register'
 /** How often an open tab asks the server whether a newer build exists. */
 const SW_UPDATE_INTERVAL_MS = 15 * 60 * 1000
 
-/**
- * At most ONE automatic update per tab session.
- *
- * This app used to register with `registerType: 'autoUpdate'`, which reloads unconditionally
- * every time a waiting worker is detected. A module-level "already updating" flag cannot bound
- * that, because the reload resets it — so whenever the update failed to settle (a precache the
- * reload immediately re-detects, a `sw.js` that keeps changing, two instances serving different
- * builds) the page looped: detect → reload → detect → reload, many times a second. That is the
- * reload loop this flag exists to stop.
- *
- * `sessionStorage` survives the reload and is scoped to this tab, so the second detection in a
- * session takes the no-op path below instead. Storage being unavailable refuses the automatic
- * path outright rather than risking the loop.
- */
+
 const AUTO_UPDATE_FLAG = 'nafri:sw:auto-updated'
 
 function autoUpdateAlreadyUsed(): boolean {
@@ -51,14 +38,6 @@ export function initServiceWorker(): void {
   let autoUpdating = false
 
   const updateSW = registerSW({
-    /**
-     * A new build is downloaded and waiting. Clear stale caches and reload into it — once.
-     *
-     * A second waiting worker in the same tab session means the first automatic update did
-     * not settle. Reloading again is exactly the loop, so this stops instead: the waiting
-     * worker simply activates on the next natural navigation or when the tab is reopened,
-     * and the operator keeps working on the build they already have.
-     */
     onNeedRefresh() {
       if (autoUpdating) return
       if (autoUpdateAlreadyUsed()) {

@@ -19,7 +19,11 @@ export const ROUTES = {
   PROJECTS_REGISTER: '/projects/register',
   APPROVALS: '/approvals',
   OBLIGATIONS: '/obligations',
+  OBLIGATIONS_TRACK: '/obligations/track',
   FINANCE: '/finance',
+  FINANCE_PAYMENTS: '/finance/payments',
+  FINANCE_RECEIPTS: '/finance/receipts',
   CERTIFICATES: '/certificates',
   REPORTS: '/reports',
+  GEO: '/geo',
 } as const

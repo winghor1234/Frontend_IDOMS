@@ -5,12 +5,13 @@ export type KpiTone = 'accent' | 'ink' | 'bad' | 'warn' | 'info'
 const TONE: Record<KpiTone, string> = {
   accent: 'text-primary',
   ink: 'text-foreground',
-  bad: 'text-red-700 dark:text-red-400',
-  warn: 'text-amber-600',
-  info: 'text-blue-700 dark:text-blue-400',
+  bad: 'text-(--tone-bad)',
+  warn: 'text-(--tone-warn)',
+  info: 'text-(--tone-info)',
 }
 
-/** The prototype's `.kpi`: label, a big number and a note; `highlight` = the first, tinted one. */
+/** The redesign's KPI tile: label, a 28px bold number and a note; flat card, 10px corners.
+ *  `highlight` = the first, tinted one. */
 export function KpiCard({
   label,
   value,
@@ -27,12 +28,17 @@ export function KpiCard({
   return (
     <div
       className={cn(
-        'flex flex-col rounded-2xl border bg-card px-4 py-3.5 shadow-(--e2)',
+        'flex flex-col rounded-lg border bg-card px-4 py-3.5',
         highlight && 'bg-linear-to-b from-(--brand-soft) to-card'
       )}
     >
       <small className="font-medium text-muted-foreground">{label}</small>
-      <strong className={cn('font-bold text-2xl tabular-nums', TONE[tone])}>
+      <strong
+        className={cn(
+          'font-bold text-[28px] tabular-nums leading-tight',
+          TONE[tone]
+        )}
+      >
         {value}
       </strong>
       {note && <span className="text-muted-foreground text-sm">{note}</span>}

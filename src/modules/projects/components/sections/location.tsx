@@ -3,34 +3,28 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { errorText } from '@/modules/common/api/errors'
+import { Field, FormGrid } from '@/modules/common/components/field'
 import {
-  Field,
-  FormGrid,
-  SimpleSelect,
-} from '@/modules/common/components/field'
-import { PROVINCES } from '@/modules/common/model/constants'
-import { districtsOf, villagesOf } from '@/modules/common/model/locations'
+  PlacePicker,
+  type PlaceValue,
+} from '@/modules/geo/components/place-picker'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { useUpdateProject } from '../../api/queries'
 import { LocationPicker } from '../location-picker'
 import { Actions, nul, num, type SectionProps } from './shared'
 
-/** Options from a list, keeping a saved value that the list no longer has (older records). */
-const withCurrent = (items: string[], current: string) =>
-  (current && !items.includes(current) ? [current, ...items] : items).map(
-    (v) => ({
-      value: v,
-      label: v,
-    })
-  )
-
 export function LocationSection({ project, onDone }: SectionProps) {
   const { t } = useTranslation()
+  const [place, setPlace] = useState<PlaceValue>({
+    province_id: project.province_id,
+    district_id: project.district_id,
+    village_id: project.village_id,
+    province: project.province,
+    district: project.district,
+    village: project.village,
+  })
   const [f, setF] = useState({
-    province: project.province ?? '',
-    district: project.district ?? '',
-    village: project.village ?? '',
     address: project.address ?? '',
     lat: project.latitude ?? '',
     lng: project.longitude ?? '',
@@ -55,14 +49,15 @@ export function LocationSection({ project, onDone }: SectionProps) {
   }
 
   async function save() {
-    if (!f.province || !f.district.trim())
+    if (!place.province_id || !place.district_id)
       return setError(t('modules.projects.form.provinceRequired'))
     setError(undefined)
     try {
       await update.mutateAsync({
-        province: f.province,
-        district: nul(f.district),
-        village: nul(f.village),
+        province_id: place.province_id,
+        district_id: place.district_id,
+        village_id: place.village_id,
+        village: place.village_id ? null : nul(place.village ?? ''),
         address: nul(f.address),
         latitude: num(f.lat),
         longitude: num(f.lng),
@@ -77,39 +72,7 @@ export function LocationSection({ project, onDone }: SectionProps) {
   return (
     <>
       <FormGrid>
-        <Field label={t('modules.projects.form.province')} htmlFor="l-prov">
-          <SimpleSelect
-            id="l-prov"
-            value={f.province}
-            onChange={(v) =>
-              setF({ ...f, province: v, district: '', village: '' })
-            }
-            options={withCurrent([...PROVINCES], f.province)}
-          />
-        </Field>
-        <Field label={t('modules.projects.form.district')} htmlFor="l-dist">
-          <SimpleSelect
-            id="l-dist"
-            value={f.district}
-            onChange={(v) => setF({ ...f, district: v, village: '' })}
-            options={withCurrent(districtsOf(f.province), f.district)}
-          />
-        </Field>
-        <Field label={t('modules.projects.form.village')} htmlFor="l-vil">
-          <Input
-            id="l-vil"
-            list="l-vil-options"
-            autoComplete="off"
-            disabled={!f.district}
-            value={f.village}
-            onChange={set('village')}
-          />
-          <datalist id="l-vil-options">
-            {villagesOf(f.province, f.district).map((v) => (
-              <option key={v} value={v} />
-            ))}
-          </datalist>
-        </Field>
+        <PlacePicker value={place} onChange={setPlace} />
         <Field label={t('modules.projects.form.address')} htmlFor="l-addr">
           <Input id="l-addr" value={f.address} onChange={set('address')} />
         </Field>

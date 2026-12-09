@@ -27,6 +27,9 @@ export interface Company {
   name: string
   name_en: string | null
   address: string | null
+  province_id: string | null
+  district_id: string | null
+  village_id: string | null
   province: string | null
   district: string | null
   village: string | null

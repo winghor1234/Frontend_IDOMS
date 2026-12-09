@@ -156,11 +156,12 @@ function NavSectionGroup({
         <CollapsibleTrigger
           className={cn(
             'flex h-7 w-full shrink-0 items-center gap-1.5 rounded-md px-2',
-            'font-medium text-[11px] text-sidebar-foreground/60 uppercase tracking-wider',
+            // Redesign: 12px semibold muted, no uppercase / letter-spacing (they break Lao).
+            'font-semibold text-muted-foreground text-xs',
             'outline-hidden ring-sidebar-ring transition-colors hover:text-sidebar-foreground focus-visible:ring-2'
           )}
         >
-          <SectionIcon className="size-3.5 shrink-0" />
+          {section.icon ? <SectionIcon className="size-3.5 shrink-0" /> : null}
           <span className="truncate">{label}</span>
           <ChevronRight className="ml-auto size-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]/section:rotate-90" />
         </CollapsibleTrigger>
@@ -269,9 +270,12 @@ export function AppSidebar() {
               tooltip={collapsed ? t('sidebar.brand') : undefined}
             >
               <Link to={ROUTES.DASHBOARD}>
-                <BrandMark className="size-5" />
-                <span className="truncate font-semibold">
-                  {t('sidebar.brand')}
+                <BrandMark className={collapsed ? 'size-5' : 'size-8'} />
+                <span className="grid min-w-0 leading-tight">
+                  <span className="truncate font-bold">{t('sidebar.brand')}</span>
+                  <span className="truncate text-muted-foreground text-xs">
+                    {t('sidebar.brandSub')}
+                  </span>
                 </span>
               </Link>
             </SidebarMenuButton>

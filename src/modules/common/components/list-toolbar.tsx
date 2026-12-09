@@ -6,7 +6,11 @@ import type { SortOrder } from '../hooks/use-list-controls'
 import { SimpleSelect } from './field'
 
 /** Search box with an icon and a clear button. */
-export function SearchInput({ value, onChange, placeholder,}: {
+export function SearchInput({
+  value,
+  onChange,
+  placeholder,
+}: {
   value: string
   onChange: (v: string) => void
   placeholder?: string

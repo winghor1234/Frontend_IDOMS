@@ -22,7 +22,7 @@ import { usePaymentDecision } from '../api/queries'
 import type { Payment, PaymentStatus } from '../model/types'
 
 const TONE: Record<PaymentStatus, Tone> = {
-  PENDING_VERIFY: 'info',
+  PENDING_VERIFY: 'violet',
   NEED_EVIDENCE: 'warn',
   VERIFIED: 'ok',
   REJECTED: 'bad',

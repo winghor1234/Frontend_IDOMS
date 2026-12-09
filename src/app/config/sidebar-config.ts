@@ -47,13 +47,11 @@ export interface NavGroup {
  * footer and the bell in the top bar own them, next to the identity they belong to.
  */
 export const navGroups: readonly NavGroup[] = [
-  // ລະບົບຕິດຕາມພັນທະ — the prototype's main menu, same order, no header (flat).
+  // ລະບົບຕິດຕາມພັນທະ — the UX/UI redesign's menu groups (Doc_IA), limited to the pages that
+  // exist. Group headers carry no icon, as in the design.
   {
-    id: 'inspection',
-    label: 'sidebar.group.inspection',
-    icon: 'ClipboardList',
-    defaultOpen: true,
-    flat: true,
+    id: 'overview',
+    label: 'sidebar.group.overview',
     items: [
       {
         label: 'sidebar.moduleNav.overview',
@@ -61,28 +59,79 @@ export const navGroups: readonly NavGroup[] = [
         icon: 'LayoutDashboard',
         matchExact: true,
       },
+    ],
+  },
+  {
+    id: 'business',
+    label: 'sidebar.group.business',
+    items: [
       {
         label: 'sidebar.moduleNav.projects',
         path: ROUTES.PROJECTS,
-        icon: 'ClipboardList',
+        icon: 'Building2',
         permission: PERMISSIONS.PROJECTS_READ,
+        excludePaths: [ROUTES.PROJECTS_REGISTER],
       },
+      {
+        label: 'sidebar.moduleNav.register',
+        path: ROUTES.PROJECTS_REGISTER,
+        icon: 'PlusCircle',
+        permission: PERMISSIONS.PROJECTS_MANAGE,
+      },
+    ],
+  },
+  {
+    id: 'obligations',
+    label: 'sidebar.group.obligations',
+    items: [
       {
         label: 'sidebar.moduleNav.obligations',
         path: ROUTES.OBLIGATIONS,
         icon: 'FileText',
         permission: PERMISSIONS.OBLIGATIONS_READ,
+        excludePaths: [ROUTES.OBLIGATIONS_TRACK],
       },
+      {
+        label: 'sidebar.moduleNav.track',
+        path: ROUTES.OBLIGATIONS_TRACK,
+        icon: 'Megaphone',
+        permission: PERMISSIONS.OBLIGATIONS_READ,
+      },
+    ],
+  },
+  {
+    id: 'approvals',
+    label: 'sidebar.group.approvals',
+    items: [
       {
         label: 'sidebar.moduleNav.approvals',
         path: ROUTES.APPROVALS,
         icon: 'ClipboardCheck',
         permission: PERMISSIONS.APPROVALS_READ,
       },
+    ],
+  },
+  {
+    id: 'finance',
+    label: 'sidebar.group.finance',
+    items: [
       {
         label: 'sidebar.moduleNav.finance',
         path: ROUTES.FINANCE,
         icon: 'HandCoins',
+        permission: PERMISSIONS.PAYMENTS_READ,
+        matchExact: true,
+      },
+      {
+        label: 'sidebar.moduleNav.payments',
+        path: ROUTES.FINANCE_PAYMENTS,
+        icon: 'CreditCard',
+        permission: PERMISSIONS.PAYMENTS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.receipts',
+        path: ROUTES.FINANCE_RECEIPTS,
+        icon: 'ReceiptText',
         permission: PERMISSIONS.PAYMENTS_READ,
       },
       {
@@ -91,11 +140,41 @@ export const navGroups: readonly NavGroup[] = [
         icon: 'BadgeCheck',
         permission: PERMISSIONS.CERTIFICATES_READ,
       },
+    ],
+  },
+  {
+    id: 'reports',
+    label: 'sidebar.group.reports',
+    items: [
       {
         label: 'sidebar.moduleNav.reports',
         path: ROUTES.REPORTS,
         icon: 'BarChart3',
         permission: PERMISSIONS.REPORTS_READ,
+      },
+    ],
+  },
+  {
+    id: 'admin',
+    label: 'sidebar.group.admin',
+    items: [
+      {
+        label: 'sidebar.moduleNav.geo',
+        path: ROUTES.GEO,
+        icon: 'MapPin',
+        permission: PERMISSIONS.GEO_MANAGE,
+      },
+      {
+        label: 'sidebar.moduleNav.users',
+        path: ROUTES.USERS,
+        icon: 'Users',
+        permission: PERMISSIONS.USERS_MANAGE,
+      },
+      {
+        label: 'sidebar.moduleNav.roles',
+        path: ROUTES.ROLES,
+        icon: 'ShieldCheck',
+        permission: PERMISSIONS.ROLES_MANAGE,
       },
     ],
   },

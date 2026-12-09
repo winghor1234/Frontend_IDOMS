@@ -78,10 +78,13 @@ export function NextStepCard({
     ['NOTIFIED', 'COLLECTING', 'ESCALATED'].includes(o.status)
 
   return (
-    <Card className="border-2 border-primary">
+    <Card className="border-primary border-l-4">
       <CardHeader>
-        <CardTitle className="text-base">
+        <span className="text-muted-foreground text-xs">
           {t('modules.obligations.next.title')}
+        </span>
+        <CardTitle className="text-base">
+          {t(`modules.obligations.status.${o.status}`)}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">

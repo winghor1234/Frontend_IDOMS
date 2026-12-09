@@ -5,7 +5,7 @@ export interface ApiErrorMeta {
   current?: number
   plan_name?: string | null
   translation_count?: number
-  field?: 'email' | 'username'
+  field?: 'email' | 'username' | 'code' | 'name_lo' | 'parent_id'
   reason?: 'taken' | 'account_exists' | 'username_mismatch' | (string & {})
   suggestion?: string | null
   /** `duplicate_tin` (409): the company that already owns the TIN — offer "link" to it. */
@@ -13,6 +13,12 @@ export interface ApiErrorMeta {
   deleted?: boolean
   /** `incomplete_sections` (400): registration sections that block a submit. */
   missing_sections?: string[]
+  /** `geo_conflict` (409): the area that already has this code / name. */
+  existing_id?: string
+  /** `geo_in_use` (409): what still refers to the area. */
+  projects?: number
+  companies?: number
+  children?: number
 }
 
 export interface ApiErrorIssue {

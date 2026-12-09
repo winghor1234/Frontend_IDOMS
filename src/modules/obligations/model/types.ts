@@ -134,6 +134,8 @@ export interface ObligationListParams {
   project_id?: string
   /** Only open obligations past their due date. */
   overdue?: boolean
+  /** Only the chase list: notified, collecting, escalated (backend `TRACKED`). */
+  track?: boolean
   sort?: ObligationSortField
   order?: SortOrder
   limit?: number

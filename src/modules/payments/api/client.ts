@@ -11,6 +11,7 @@ export const paymentsApi = {
       `${endpoints.payments.list}${toQuery(params)}`
     ),
   summary: () => apiClient.get<FinanceSummary>(endpoints.payments.summary),
+  get: (id: string) => apiClient.get<Payment>(endpoints.payments.detail(id)),
   verify: (id: string, note?: string) =>
     apiClient.post<Payment>(endpoints.payments.verify(id), { note }),
   needEvidence: (id: string, reason: string) =>

@@ -160,6 +160,9 @@ export interface ProjectDetail {
   status: ProjectStatus
   capacity_value: string | null
   capacity_unit: CapacityUnit | null
+  province_id: string | null
+  district_id: string | null
+  village_id: string | null
   province: string | null
   district: string | null
   village: string | null
@@ -197,8 +200,10 @@ export type UpdateProjectPayload = Partial<{
   sector: Sector
   capacity_value: number | null
   capacity_unit: CapacityUnit | null
-  province: string | null
-  district: string | null
+  province_id: string | null
+  district_id: string | null
+  village_id: string | null
+  /** Typed village name, used only when no village is picked. */
   village: string | null
   address: string | null
   latitude: number | null

@@ -10,7 +10,6 @@ export interface ListQuery<F extends string> {
   order: SortOrder
 }
 
-
 export function filterAndSort<T, F extends string>(
   items: readonly T[],
   query: ListQuery<F>,

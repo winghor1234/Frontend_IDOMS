@@ -1,28 +1,3 @@
-/**
- * The 18 provinces of Lao PDR, as stored in `province` (Lao text). The order follows the
- * official north → south listing, with the capital first as in the prototype.
- */
-export const PROVINCES = [
-  'ນະຄອນຫຼວງວຽງຈັນ',
-  'ຜົ້ງສາລີ',
-  'ຫຼວງນ້ຳທາ',
-  'ອຸດົມໄຊ',
-  'ບໍ່ແກ້ວ',
-  'ຫຼວງພະບາງ',
-  'ຫົວພັນ',
-  'ໄຊຍະບູລີ',
-  'ຊຽງຂວາງ',
-  'ແຂວງວຽງຈັນ',
-  'ບໍລິຄຳໄຊ',
-  'ຄຳມ່ວນ',
-  'ສະຫວັນນະເຂດ',
-  'ສາລະວັນ',
-  'ເຊກອງ',
-  'ຈຳປາສັກ',
-  'ອັດຕະປື',
-  'ໄຊສົມບູນ',
-] as const
-
 /** Days ahead at which a business license counts as "expiring" (prototype: 90). */
 export const EXPIRY_WARN_DAYS = 90
 

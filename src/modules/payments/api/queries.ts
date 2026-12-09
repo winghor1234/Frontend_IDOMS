@@ -13,6 +13,14 @@ export const paymentsKeys = {
   list: (params: PaymentListParams) =>
     [...paymentsKeys.all, 'list', params] as const,
   summary: () => [...paymentsKeys.all, 'summary'] as const,
+  detail: (id: string) => [...paymentsKeys.all, 'detail', id] as const,
+}
+
+export function usePaymentQuery(id: string) {
+  return useQuery({
+    queryKey: paymentsKeys.detail(id),
+    queryFn: () => paymentsApi.get(id),
+  })
 }
 
 export function usePaymentsQuery(params: PaymentListParams, enabled = true) {

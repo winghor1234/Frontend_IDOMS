@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { Chip, type Tone } from '@/modules/common/components/status-chip'
 import type { ObligationStatus } from '../model/types'
 
-/** Prototype chip colours: `.c-draft`, `.c-review`, `.c-returned`, `.c-notified` … */
+/** Redesign rule: a chip takes its stage's tone, except the exceptions (returned,
+ *  escalated) which are red. */
 const TONE: Record<ObligationStatus, Tone> = {
   DRAFT: 'muted',
   REVIEW: 'info',
@@ -11,19 +12,20 @@ const TONE: Record<ObligationStatus, Tone> = {
   COLLECTING: 'warn',
   ESCALATED: 'bad',
   OBJECTION: 'warn',
-  VERIFYING: 'info',
+  VERIFYING: 'violet',
   CLOSED: 'ok',
   CANCELLED: 'muted',
 }
 
-/** Prototype stage colours (`COL`), one per pipeline stage 0–5. */
+/** Redesign stage colours, one per pipeline stage 0–5 (neutral, info, brand, warning,
+ *  violet, success) — for the pipeline bar and charts only. */
 export const STAGE_COLOR = [
-  '#98a2b3',
-  '#175cd3',
+  '#868f9f',
+  '#0f5c9e',
   '#0b6e5f',
-  '#e08a2e',
-  '#7a5af8',
-  '#067647',
+  '#92400e',
+  '#4b2ea8',
+  '#166534',
 ] as const
 
 export function ObligationStatusChip({ status }: { status: ObligationStatus }) {

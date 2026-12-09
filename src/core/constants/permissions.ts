@@ -12,6 +12,8 @@ export const PERMISSIONS = {
   USERS_MANAGE: 'platform.users.manage',
   ORGS_MANAGE: 'platform.organizations.manage',
   ROLES_READ: 'platform.roles.read',
+  /** ບົດບາດ ແລະສິດ pages — administrators only (the role pickers only need ROLES_READ). */
+  ROLES_MANAGE: 'platform.roles.manage',
   AUDIT_READ: 'platform.audit.read',
   // Org-wide tools that sit outside the `platform.*` family
   ACTIVITY_READ: 'system.activity.read',
@@ -30,4 +32,6 @@ export const PERMISSIONS = {
   CERTIFICATES_SIGN: 'certificates.sign',
   REPORTS_READ: 'reports.read',
   APPROVALS_READ: 'approvals.read',
+  /** ພູມສາດ admin pages; the pickers are open to every member. */
+  GEO_MANAGE: 'geo.manage',
 } as const

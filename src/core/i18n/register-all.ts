@@ -45,6 +45,12 @@ import { en as paymentsEn } from '@/modules/payments/i18n/en'
 import { lo as paymentsLo } from '@/modules/payments/i18n/lo'
 import { en as certificatesEn } from '@/modules/certificates/i18n/en'
 import { lo as certificatesLo } from '@/modules/certificates/i18n/lo'
+import { en as geoAreasEn } from '@/modules/geo/i18n/en'
+import { en as rolesAdminEn } from '@/modules/roles/i18n/en'
+import { en as staffEn } from '@/modules/users/i18n/en'
+import { lo as staffLo } from '@/modules/users/i18n/lo'
+import { lo as rolesAdminLo } from '@/modules/roles/i18n/lo'
+import { lo as geoAreasLo } from '@/modules/geo/i18n/lo'
 import { en as reportsEn } from '@/modules/reports/i18n/en'
 import { lo as reportsLo } from '@/modules/reports/i18n/lo'
 import { en as remindersEn } from '@/modules/reminders/i18n/en'
@@ -129,4 +135,7 @@ register({ en: obligationsEn, lo: obligationsLo })
 register({ en: paymentsEn, lo: paymentsLo })
 register({ en: certificatesEn, lo: certificatesLo })
 register({ en: reportsEn, lo: reportsLo })
+register({ en: geoAreasEn, lo: geoAreasLo })
+register({ en: rolesAdminEn, lo: rolesAdminLo })
+register({ en: staffEn, lo: staffLo })
 register({ en: remindersEn, lo: remindersLo })
