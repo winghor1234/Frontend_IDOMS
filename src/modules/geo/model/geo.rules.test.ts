@@ -32,7 +32,9 @@ describe('geo rules', () => {
   })
 
   it('lists only the non-zero usage', () => {
-    expect(usageParts({ projects: 2, companies: 0, children: 5 })).toEqual([
+    expect(
+      usageParts({ projects: 2, companies: 0, branches: 0, children: 5 })
+    ).toEqual([
       { key: 'projects', n: 2 },
       { key: 'children', n: 5 },
     ])

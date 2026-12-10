@@ -58,6 +58,7 @@ export const en = {
       usage: {
         projects: '{{n}} businesses',
         companies: '{{n}} companies',
+        branches: '{{n}} branches',
         children: '{{n}} sub-areas',
       },
       cantDelete:
@@ -76,6 +77,7 @@ export const en = {
       usageTitle: 'Where this is used',
       projects: 'Businesses',
       companies: 'Companies',
+      branches: 'Branches',
       subAreas: 'Sub-areas',
       displayTitle: 'Display',
       inPicker: 'In pickers',

@@ -1,3 +1,4 @@
+import { oneOf } from '@/modules/common/model/search-params'
 import type {
   ObligationDetail,
   ObligationHistoryEntry,
@@ -18,7 +19,8 @@ export const STAGE_STATUSES: readonly (readonly ObligationStatus[])[] = [
 export type Holder = 'tracking' | 'inspection' | 'finance' | 'none'
 
 export function holderOf(
-  o: Pick<ObligationDetail, 'status' | 'approval' | 'certificate'>
+  o: Pick<ObligationDetail, 'status'> &
+    Partial<Pick<ObligationDetail, 'approval' | 'certificate'>>
 ): Holder {
   // Every approval chain ends with inspection / the head, whatever the status says.
   if (o.approval) return 'inspection'
@@ -29,6 +31,8 @@ export function holderOf(
     case 'VERIFYING':
       return 'finance'
     case 'CLOSED':
+      // A list row does not carry the certificate: nothing is known to be pending.
+      if (o.certificate === undefined) return 'none'
       if (!o.certificate) return 'tracking' // prepares the certificate
       return o.certificate.status === 'PENDING_SIGN' ? 'inspection' : 'none'
     case 'CANCELLED':
@@ -94,4 +98,22 @@ export function returnEntry(
 ): ObligationHistoryEntry | null {
   if (o.status !== 'RETURNED') return null
   return o.history.find((h) => h.to_status === 'RETURNED') ?? null
+}
+
+/** `?act=` — open the payment or objection form right away (from the list's row menu). */
+export type DetailAct = 'payment' | 'objection'
+
+export function parseOblDetailSearch(raw: Record<string, unknown>): {
+  act?: DetailAct
+} {
+  return { act: oneOf(['payment', 'objection'] as const, raw.act) }
+}
+
+/** What stops "ສົ່ງກວດກາ" of a draft (same rule as the server): an amount, then evidence. */
+export function submitGap(
+  o: Pick<ObligationDetail, 'amount' | 'documents'>
+): 'amountRequired' | 'evidenceRequired' | null {
+  if (Number(o.amount) <= 0) return 'amountRequired'
+  if (!o.documents.length) return 'evidenceRequired'
+  return null
 }

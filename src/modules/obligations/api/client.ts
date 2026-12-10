@@ -1,17 +1,23 @@
 import { apiClient } from '@/core/api/api-client'
 import { endpoints } from '@/core/api/endpoints'
 import { toQuery } from '@/core/api/query-string'
+import { downloadFile } from '@/modules/common/api/download'
 import type { Paginated } from '@/modules/common/model/types'
 import type { RecordPaymentPayload } from '@/modules/payments/model/types'
 import type {
+  CreateObligationPayload,
   ObjectionPayload,
   ObligationDetail,
+  ObligationFilters,
   ObligationListItem,
   ObligationListParams,
   ObligationStats,
+  ObligationSummary,
   ObligationType,
   UpdateObligationPayload,
 } from '../model/types'
+
+const ep = endpoints.obligations
 
 export const obligationsApi = {
   list: (params: ObligationListParams = {}) =>
@@ -21,9 +27,17 @@ export const obligationsApi = {
   types: () =>
     apiClient.get<{ items: ObligationType[] }>(endpoints.obligations.types),
   stats: () => apiClient.get<ObligationStats>(endpoints.obligations.stats),
+  summary: (filters: ObligationFilters) =>
+    apiClient.get<ObligationSummary>(`${ep.summary}${toQuery(filters)}`),
+  /** The list's filters (every row), or only the ticked `ids`. */
+  exportXlsx: (params: ObligationListParams, ids?: string[]) => {
+    const { limit: _l, offset: _o, ...filters } = params
+    const query = toQuery({ ...filters, ids: ids?.join(',') })
+    return downloadFile(`${ep.exportXlsx}${query}`, 'obligations.xlsx')
+  },
   get: (id: string) =>
     apiClient.get<ObligationDetail>(endpoints.obligations.detail(id)),
-  create: (body: { project_id: string }) =>
+  create: (body: CreateObligationPayload) =>
     apiClient.post<ObligationDetail>(endpoints.obligations.create, body),
   update: (id: string, body: UpdateObligationPayload) =>
     apiClient.patch<ObligationDetail>(endpoints.obligations.detail(id), body),
@@ -35,6 +49,10 @@ export const obligationsApi = {
     }),
   return: (id: string, comment: string) =>
     apiClient.post<ObligationDetail>(endpoints.obligations.return(id), {
+      comment,
+    }),
+  reject: (id: string, comment: string) =>
+    apiClient.post<ObligationDetail>(endpoints.obligations.reject(id), {
       comment,
     }),
   collect: (id: string) =>
@@ -52,4 +70,11 @@ export const obligationsApi = {
     apiClient.post<ObligationDetail>(endpoints.obligations.cancel(id), {
       reason,
     }),
+  /** "ດຶງກັບມາແກ້ໄຂ" — a request under review back to draft. */
+  withdraw: (id: string, reason: string) =>
+    apiClient.post<ObligationDetail>(ep.withdraw(id), { reason }),
+  addDocument: (id: string, body: { file_id: string; title?: string }) =>
+    apiClient.post<ObligationDetail>(ep.documents(id), body),
+  removeDocument: (id: string, docId: string) =>
+    apiClient.delete<ObligationDetail>(ep.document(id, docId)),
 }

@@ -1,3 +1,9 @@
+import {
+  oneOf,
+  searchId,
+  searchPage,
+  searchText,
+} from '@/modules/common/model/search-params'
 export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'PENDING'
 
 /** Work units (ໜ່ວຍງານ) — a label on the account; permissions come from the role. */
@@ -32,6 +38,8 @@ export interface Member {
   staff_title: string | null
   staff_note: string | null
   unit: Unit | null
+  /** ສາຂາ the member belongs to. */
+  branch: { id: string; name: string } | null
   status_reason: string | null
 }
 
@@ -110,23 +118,16 @@ export interface UserDetailSearch {
   tab?: DetailTab
 }
 
-const text = (v: unknown) =>
-  typeof v === 'string' && v.trim() ? v.trim() : undefined
-
-const oneOf = <T extends string>(list: readonly T[], v: unknown) =>
-  list.find((x) => x === v)
-
 export function parseUserListSearch(
   raw: Record<string, unknown>
 ): UserListSearch {
   const tab = oneOf(USER_TABS, raw.tab)
-  const page = Number(raw.page)
   return {
     tab: tab === 'all' ? undefined : tab,
-    q: text(raw.q),
-    role: text(raw.role),
+    q: searchText(raw.q),
+    role: searchId(raw.role),
     attention: oneOf(ATTENTION, raw.attention),
-    page: Number.isInteger(page) && page > 0 ? page : undefined,
+    page: searchPage(raw.page),
   }
 }
 

@@ -87,6 +87,19 @@ export interface ObligationDetail extends ObligationListItem {
   } | null
   approval: ApprovalRequest | null
   approval_history: ApprovalRequest[]
+  /** ຫຼັກຖານປະກອບ — needed before the draft can be submitted. */
+  documents: ObligationDocument[]
+}
+
+export interface ObligationDocument {
+  id: string
+  kind: string
+  title: string | null
+  file_id: string
+  filename: string | null
+  content_type: string | null
+  size_bytes: number | null
+  created_at: string
 }
 
 export const OBJECTION_TYPES = [
@@ -127,8 +140,15 @@ export interface ObligationType {
   default_due_day: number
 }
 
-export interface ObligationListParams {
+/** The list's filters — shared by the list, its summary and the export. */
+export interface ObligationFilters {
   q?: string
+  province?: string
+  sector?: Sector
+  obligation_type_id?: string
+  /** Due date range (YYYY-MM-DD), inclusive. */
+  due_from?: string
+  due_to?: string
   stage?: Stage
   status?: ObligationStatus
   project_id?: string
@@ -136,6 +156,9 @@ export interface ObligationListParams {
   overdue?: boolean
   /** Only the chase list: notified, collecting, escalated (backend `TRACKED`). */
   track?: boolean
+}
+
+export interface ObligationListParams extends ObligationFilters {
   sort?: ObligationSortField
   order?: SortOrder
   limit?: number
@@ -159,6 +182,27 @@ export interface ObligationStats {
   by_stage: number[]
   open: { count: number; amount: string }
   overdue: { count: number; amount: string }
+}
+
+/** GET /obligations/summary — the figures of the list page for the current filters. */
+export interface ObligationSummary {
+  /** Count per stage 0–5 (the tabs ignore the stage filter). */
+  by_stage: number[]
+  count: number
+  amount: string
+  /** What every open obligation still owes. */
+  outstanding: string
+}
+
+/** "ສ້າງພັນທະ" — omitted fields get the type's defaults. */
+export interface CreateObligationPayload {
+  project_id: string
+  obligation_type_id?: string
+  amount?: number
+  due_date?: string
+  note?: string
+  /** Evidence uploaded first (`POST /files`). */
+  file_ids?: string[]
 }
 
 export interface UpdateObligationPayload {

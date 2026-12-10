@@ -1,3 +1,9 @@
+import {
+  oneOf,
+  searchId,
+  searchPage,
+  searchText,
+} from '@/modules/common/model/search-params'
 export type GeoLevel = 'PROVINCE' | 'DISTRICT' | 'VILLAGE'
 export const GEO_LEVELS: readonly GeoLevel[] = [
   'PROVINCE',
@@ -8,6 +14,7 @@ export const GEO_LEVELS: readonly GeoLevel[] = [
 export interface GeoUsage {
   projects: number
   companies: number
+  branches: number
   children: number
 }
 
@@ -100,30 +107,21 @@ export interface GeoNewSearch {
   parent?: string
 }
 
-const oneOf = <T extends string>(
-  values: readonly T[],
-  v: unknown
-): T | undefined => (values.includes(v as T) ? (v as T) : undefined)
-
 export function parseGeoListSearch(
   raw: Record<string, unknown>
 ): GeoListSearch {
-  const page = Number(raw.page)
   return {
     level: oneOf(GEO_LEVELS, raw.level),
-    q: typeof raw.q === 'string' && raw.q ? raw.q : undefined,
+    q: searchText(raw.q),
     status: oneOf(['active', 'inactive'] as const, raw.status),
     use: oneOf(['used', 'unused'] as const, raw.use),
-    page: Number.isInteger(page) && page > 0 ? page : undefined,
+    page: searchPage(raw.page),
   }
 }
 
 export function parseGeoNewSearch(raw: Record<string, unknown>): GeoNewSearch {
   return {
     level: oneOf(GEO_LEVELS, raw.level),
-    parent:
-      typeof raw.parent === 'string' && /^\d+$/.test(raw.parent)
-        ? raw.parent
-        : undefined,
+    parent: searchId(raw.parent),
   }
 }

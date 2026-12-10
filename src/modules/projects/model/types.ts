@@ -1,4 +1,10 @@
 import type { SortOrder } from '@/modules/common/hooks/use-list-controls'
+import {
+  oneOf,
+  searchFlag,
+  searchPage,
+  searchText,
+} from '@/modules/common/model/search-params'
 import type { Company, CompanyFields } from '@/modules/companies/model/types'
 
 export const SECTORS = [
@@ -22,12 +28,8 @@ export const PROJECT_STATUSES = [
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number]
 
-/** Mirrors the backend `SUBMITTABLE`: still being registered — "ບັນທຶກ" activates it. */
-export const SUBMITTABLE: readonly ProjectStatus[] = [
-  'DRAFT',
-  'PENDING_REVIEW',
-  'RETURNED',
-]
+/** Mirrors the backend `SUBMITTABLE`: still being registered — "ສົ່ງຂໍອະນຸມັດ" sends it. */
+export const SUBMITTABLE: readonly ProjectStatus[] = ['DRAFT', 'RETURNED']
 
 export const CAPACITY_UNITS = ['MW', 'HA', 'TON_YEAR'] as const
 
@@ -46,31 +48,35 @@ export const DOCUMENT_TYPES = [
 
 export type DocumentType = (typeof DOCUMENT_TYPES)[number]
 
-/** The registration stepper: ຄົ້ນຫາ → ກວດຂໍ້ມູນຊ້ຳ → ໂປຣໄຟລ໌ → ສຳເລັດ. */
+/** The registration stepper (design `Biz`): ຄົ້ນຫາ → ກວດຂໍ້ມູນຊ້ຳ → ໂປຣໄຟລ໌ → ກວດທວນ → ສຳເລັດ. */
 export const REGISTER_STEPS = [
   'search',
   'duplicates',
   'profile',
+  'review',
   'done',
 ] as const
 
+/** The 7 profile sections in the design's order (mirrors backend `SECTION_KEYS`). */
 export const SECTION_KEYS = [
   'basic',
   'location',
   'contact',
   'legal',
-  'obligation',
+  'payment',
+  'notify',
   'documents',
-  'price',
 ] as const
 
 export type SectionKey = (typeof SECTION_KEYS)[number]
 
+/** Sections 1–5 must be complete before "ບັນທຶກ" (backend `REQUIRED_SECTIONS`). */
 export const REQUIRED_SECTIONS: readonly SectionKey[] = [
   'basic',
   'location',
   'contact',
   'legal',
+  'payment',
 ]
 
 export interface ProjectListItem {
@@ -80,11 +86,40 @@ export interface ProjectListItem {
   sector: Sector
   status: ProjectStatus
   province: string | null
+  district: string | null
+  latitude: string | null
+  longitude: string | null
   capacity_value: string | null
   capacity_unit: CapacityUnit | null
   company: { id: string; name: string; tin: string }
   license_expiry_date: string | null
+  /** ຍອດຄ້າງ: what the open obligations still owe (whole kip). */
+  owed: string
   updated_at: string
+}
+
+/** Tab counts of the list (`GET /projects/summary`). */
+export interface ProjectSummary {
+  all: number
+  active: number
+  expiring: number
+  suspended: number
+  /** PENDING_REVIEW — waiting for the registration approval. */
+  pending: number
+  /** DRAFT + RETURNED. */
+  draft: number
+}
+
+/** One line of the "ປະຫວັດ" tab: an audited change of the project or its company. */
+export interface ProjectHistoryItem {
+  id: string
+  entity: 'project' | 'company'
+  action: string
+  summary_key: string | null
+  fields: string[]
+  reason: string | null
+  actor_name: string | null
+  at: string
 }
 
 export interface ProjectLicense {
@@ -121,14 +156,9 @@ export const PLAN_MONTHS = [1, 6, 12] as const
 
 export const PAY_METHODS = ['CASH', 'ONLINE'] as const
 
-/** The section-7 method a section-5 channel forces (mirrors backend `alignPayMethod`). */
-export const LOCKED_METHOD: Partial<
-  Record<(typeof PAY_CHANNELS)[number], (typeof PAY_METHODS)[number]>
-> = { BANK_TRANSFER: 'ONLINE', CASH: 'CASH' }
-
 export const BANKS = ['BCEL', 'LDB', 'ST_BANK', 'JDB'] as const
 
-/** Sections 5 + 7 — the project's registration obligation schedule. */
+/** Sections 5 + 6 — the project's registration obligation schedule. */
 export interface ProjectSchedule {
   id: string
   frequency: (typeof FREQUENCIES)[number]
@@ -181,9 +211,19 @@ export interface ProjectDetail {
   licenses: ProjectLicense[]
   documents: ProjectDocument[]
   schedule: ProjectSchedule | null
+  owed: string
+  suspended_reason: string | null
+  suspended_at: string | null
   sections: Record<SectionKey, boolean>
   missing_sections: SectionKey[]
   editable: boolean
+  /** The latest registration request (null = never submitted). */
+  approval: {
+    request_id: string
+    status: 'PENDING' | 'APPROVED' | 'RETURNED' | 'REJECTED' | 'CANCELLED'
+    /** The return / reject reason. */
+    comment: string | null
+  } | null
 }
 
 export interface CreateProjectPayload {
@@ -227,11 +267,83 @@ export type ProjectSortField =
 
 export interface ProjectListParams {
   q?: string
-  status?: ProjectStatus
+  /** One status or several, comma-separated (e.g. `DRAFT,RETURNED`). */
+  status?: string
   sector?: Sector
+  province?: string
+  company_id?: string
   expiring_within_days?: number
   sort?: ProjectSortField
   order?: SortOrder
   limit?: number
   offset?: number
+}
+
+/** The list's status tabs; `all` is the default (no URL value). */
+export const BIZ_TABS = [
+  'all',
+  'active',
+  'pending',
+  'expiring',
+  'suspended',
+  'draft',
+] as const
+
+export type BizTab = (typeof BIZ_TABS)[number]
+
+export const BIZ_PAGE_SIZE = 20
+
+/** URL state of `/projects`. */
+export interface BizListSearch {
+  tab?: Exclude<BizTab, 'all'>
+  q?: string
+  province?: string
+  sector?: Sector
+  view?: 'map'
+  page?: number
+  desc?: true
+}
+
+export function parseBizListSearch(
+  raw: Record<string, unknown>
+): BizListSearch {
+  const tab = oneOf(BIZ_TABS, raw.tab)
+  return {
+    tab: tab === 'all' ? undefined : tab,
+    q: searchText(raw.q),
+    province: searchText(raw.province),
+    sector: oneOf(SECTORS, raw.sector),
+    view: raw.view === 'map' ? 'map' : undefined,
+    page: searchPage(raw.page),
+    desc: searchFlag(raw.desc),
+  }
+}
+
+/** URL state of the profile editor: the open section. */
+export interface ProfileSearch {
+  sec?: SectionKey
+}
+
+/** URL state of `/projects/register`: the draft being filled and the step after the profile. */
+export interface RegisterSearch extends ProfileSearch {
+  project?: string
+  step?: 'review' | 'done'
+}
+
+export function parseProfileSearch(
+  raw: Record<string, unknown>
+): ProfileSearch {
+  return { sec: oneOf(SECTION_KEYS, raw.sec) }
+}
+
+export function parseRegisterSearch(
+  raw: Record<string, unknown>
+): RegisterSearch {
+  // The router parses `?project=4` as a number.
+  const project = String(raw.project ?? '')
+  return {
+    ...parseProfileSearch(raw),
+    project: /^\d+$/.test(project) ? project : undefined,
+    step: raw.step === 'review' || raw.step === 'done' ? raw.step : undefined,
+  }
 }

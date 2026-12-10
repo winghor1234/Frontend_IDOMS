@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ApprovalsPage } from '../pages/approvals-page'
+import { parseQueueSearch } from '../model/types'
+import { QueuePage } from '../pages/queue-page'
 
 export const Route = createFileRoute('/_app/approvals/')({
-  component: ApprovalsPage,
+  validateSearch: parseQueueSearch,
+  component: QueuePage,
 })

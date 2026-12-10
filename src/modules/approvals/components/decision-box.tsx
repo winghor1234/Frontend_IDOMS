@@ -8,11 +8,15 @@ import { errorText } from '@/modules/common/api/errors'
 import { useDecideObligation } from '@/modules/obligations/api/queries'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
-import type { ApprovalRequest } from '../model/types'
+import type { ApprovalRequest, ApprovalStep } from '../model/types'
 
 /** Mirrors the backend `STEP_PERMISSIONS`: which code decides a step, per request type. */
 const STEP_PERMISSION: Record<string, { REVIEWER: string; APPROVER: string }> =
   {
+    PROJECT_REGISTER: {
+      REVIEWER: 'obligations.review',
+      APPROVER: 'obligations.approve',
+    },
     OBLIGATION_ISSUE: {
       REVIEWER: 'obligations.review',
       APPROVER: 'obligations.approve',
@@ -31,7 +35,20 @@ const STEP_PERMISSION: Record<string, { REVIEWER: string; APPROVER: string }> =
  * Why the signed-in user may NOT decide the open step, or `null` when they may.
  * `'closed'` = nothing to decide (not pending / no open step) — the UI says nothing then.
  */
-export type DecideBlock = 'closed' | 'noPermission' | 'ownRequest' | 'otherStep'
+export type DecideBlock =
+  | 'closed'
+  | 'noPermission'
+  | 'notAssigned'
+  | 'ownRequest'
+  | 'otherStep'
+
+/** The step waiting for a decision, if any. */
+export function openStep(
+  request: ApprovalRequest | null | undefined
+): ApprovalStep | undefined {
+  if (request?.status !== 'PENDING') return undefined
+  return request.steps.find((s) => s.step_no === request.current_step)
+}
 
 export function useDecideBlock(
   request: ApprovalRequest | null | undefined
@@ -47,11 +64,15 @@ export function decideBlockFor(
   userId: string | undefined,
   permissions: readonly string[]
 ): DecideBlock | null {
-  if (request?.status !== 'PENDING' || !userId) return 'closed'
-  const step = request.steps.find((s) => s.step_no === request.current_step)
-  if (!step || step.role === 'PROPOSER') return 'closed'
-  const needed = STEP_PERMISSION[request.type]?.[step.role]
-  if (!needed || !permissions.includes(needed)) return 'noPermission'
+  const step = openStep(request)
+  if (!request || !step || !userId || step.role === 'PROPOSER') return 'closed'
+  // A workflow step is decided by its assignees; the built-in chain by permission.
+  if (step.assignee_ids.length > 0) {
+    if (!step.assignee_ids.includes(userId)) return 'notAssigned'
+  } else {
+    const needed = STEP_PERMISSION[request.type]?.[step.role]
+    if (!needed || !permissions.includes(needed)) return 'noPermission'
+  }
   if (request.submitted_by === userId) return 'ownRequest'
   if (
     request.steps.some(
@@ -76,21 +97,30 @@ export function DecideBlockNote({ block }: { block: DecideBlock | null }) {
 /**
  * Reason input + approve / return of an obligation's open request (prototype approvals card:
  * `.acts` with a reason field). Every request type with a decision is an obligation's.
+ * A workflow `step` may forbid sending back (acknowledgements) or need a comment to approve.
  */
 export function DecisionBox({
   entityId,
+  step,
   onDecided,
 }: {
   entityId: string
+  step?: ApprovalStep
   onDecided?: () => void
 }) {
   const { t } = useTranslation()
   const [comment, setComment] = useState('')
   const decide = useDecideObligation()
+  const canReturn = step?.allow_return ?? true
+  const needsComment = step?.require_comment ?? false
 
   async function run(decision: 'approve' | 'return') {
     if (decision === 'return' && !comment.trim()) {
       toast.error(t('modules.approvals.reasonRequired'))
+      return
+    }
+    if (decision === 'approve' && needsComment && !comment.trim()) {
+      toast.error(t('modules.approvals.commentRequired'))
       return
     }
     try {
@@ -115,21 +145,31 @@ export function DecisionBox({
     <div className="flex flex-wrap items-center gap-2">
       <Input
         className="min-w-[180px] flex-1"
-        placeholder={t('modules.approvals.reason')}
+        placeholder={t(
+          needsComment
+            ? 'modules.approvals.comment'
+            : 'modules.approvals.reason'
+        )}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
       />
       <Button disabled={decide.isPending} onClick={() => run('approve')}>
         {decide.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {t('modules.approvals.approve')}
+        {t(
+          step?.kind === 'ACKNOWLEDGE'
+            ? 'modules.approvals.acknowledge'
+            : 'modules.approvals.approve'
+        )}
       </Button>
-      <Button
-        variant="outline"
-        disabled={decide.isPending}
-        onClick={() => run('return')}
-      >
-        {t('modules.approvals.return')}
-      </Button>
+      {canReturn && (
+        <Button
+          variant="outline"
+          disabled={decide.isPending}
+          onClick={() => run('return')}
+        >
+          {t('modules.approvals.return')}
+        </Button>
+      )}
     </div>
   )
 }

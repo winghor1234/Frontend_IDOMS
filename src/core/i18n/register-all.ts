@@ -13,6 +13,24 @@
 import i18n from '@/core/i18n/index'
 import { en as activityEn } from '@/modules/activity/i18n/en'
 import { lo as activityLo } from '@/modules/activity/i18n/lo'
+import { en as approvalWorkflowsEn } from '@/modules/approval-workflows/i18n/en'
+import { lo as approvalWorkflowsLo } from '@/modules/approval-workflows/i18n/lo'
+import { en as approvalsEn } from '@/modules/approvals/i18n/en'
+import { lo as approvalsLo } from '@/modules/approvals/i18n/lo'
+import { en as branchesEn } from '@/modules/branches/i18n/en'
+import { lo as branchesLo } from '@/modules/branches/i18n/lo'
+import { en as certificatesEn } from '@/modules/certificates/i18n/en'
+import { lo as certificatesLo } from '@/modules/certificates/i18n/lo'
+import { en as commonEn } from '@/modules/common/i18n/en'
+import { lo as commonLo } from '@/modules/common/i18n/lo'
+import { en as geoAreasEn } from '@/modules/geo/i18n/en'
+import { lo as geoAreasLo } from '@/modules/geo/i18n/lo'
+import { en as obligationsEn } from '@/modules/obligations/i18n/en'
+import { lo as obligationsLo } from '@/modules/obligations/i18n/lo'
+import { en as overviewEn } from '@/modules/overview/i18n/en'
+import { lo as overviewLo } from '@/modules/overview/i18n/lo'
+import { en as paymentsEn } from '@/modules/payments/i18n/en'
+import { lo as paymentsLo } from '@/modules/payments/i18n/lo'
 import { en as auditLogsEn } from '@/modules/platform/audit-logs/i18n/en'
 import { lo as auditLogsLo } from '@/modules/platform/audit-logs/i18n/lo'
 import { en as authEn } from '@/modules/platform/auth/i18n/en'
@@ -31,30 +49,16 @@ import { lo as usersImportLo } from '@/modules/platform/users/i18n/import/lo'
 import { lo as usersLo } from '@/modules/platform/users/i18n/lo'
 import { en as usersSignInEn } from '@/modules/platform/users/i18n/sign-in/en'
 import { lo as usersSignInLo } from '@/modules/platform/users/i18n/sign-in/lo'
-import { en as commonEn } from '@/modules/common/i18n/en'
-import { lo as commonLo } from '@/modules/common/i18n/lo'
 import { en as projectsEn } from '@/modules/projects/i18n/en'
 import { lo as projectsLo } from '@/modules/projects/i18n/lo'
-import { en as overviewEn } from '@/modules/overview/i18n/en'
-import { lo as overviewLo } from '@/modules/overview/i18n/lo'
-import { en as approvalsEn } from '@/modules/approvals/i18n/en'
-import { lo as approvalsLo } from '@/modules/approvals/i18n/lo'
-import { en as obligationsEn } from '@/modules/obligations/i18n/en'
-import { lo as obligationsLo } from '@/modules/obligations/i18n/lo'
-import { en as paymentsEn } from '@/modules/payments/i18n/en'
-import { lo as paymentsLo } from '@/modules/payments/i18n/lo'
-import { en as certificatesEn } from '@/modules/certificates/i18n/en'
-import { lo as certificatesLo } from '@/modules/certificates/i18n/lo'
-import { en as geoAreasEn } from '@/modules/geo/i18n/en'
-import { en as rolesAdminEn } from '@/modules/roles/i18n/en'
-import { en as staffEn } from '@/modules/users/i18n/en'
-import { lo as staffLo } from '@/modules/users/i18n/lo'
-import { lo as rolesAdminLo } from '@/modules/roles/i18n/lo'
-import { lo as geoAreasLo } from '@/modules/geo/i18n/lo'
-import { en as reportsEn } from '@/modules/reports/i18n/en'
-import { lo as reportsLo } from '@/modules/reports/i18n/lo'
 import { en as remindersEn } from '@/modules/reminders/i18n/en'
 import { lo as remindersLo } from '@/modules/reminders/i18n/lo'
+import { en as reportsEn } from '@/modules/reports/i18n/en'
+import { lo as reportsLo } from '@/modules/reports/i18n/lo'
+import { en as rolesAdminEn } from '@/modules/roles/i18n/en'
+import { lo as rolesAdminLo } from '@/modules/roles/i18n/lo'
+import { en as staffEn } from '@/modules/users/i18n/en'
+import { lo as staffLo } from '@/modules/users/i18n/lo'
 import { en as barcodeEn } from '@/shared/i18n/barcode/en'
 import { lo as barcodeLo } from '@/shared/i18n/barcode/lo'
 import { en as barcodeExportEn } from '@/shared/i18n/barcode-export/en'
@@ -131,11 +135,13 @@ register({ en: commonEn, lo: commonLo })
 register({ en: projectsEn, lo: projectsLo })
 register({ en: overviewEn, lo: overviewLo })
 register({ en: approvalsEn, lo: approvalsLo })
+register({ en: approvalWorkflowsEn, lo: approvalWorkflowsLo })
 register({ en: obligationsEn, lo: obligationsLo })
 register({ en: paymentsEn, lo: paymentsLo })
 register({ en: certificatesEn, lo: certificatesLo })
 register({ en: reportsEn, lo: reportsLo })
 register({ en: geoAreasEn, lo: geoAreasLo })
+register({ en: branchesEn, lo: branchesLo })
 register({ en: rolesAdminEn, lo: rolesAdminLo })
 register({ en: staffEn, lo: staffLo })
 register({ en: remindersEn, lo: remindersLo })

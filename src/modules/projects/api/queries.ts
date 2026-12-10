@@ -6,6 +6,8 @@ import {
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { moduleKey } from '@/core/api/query-keys'
+import { approvalsKeys } from '@/modules/approvals/api/queries'
+import { type DecisionInput, sendDecision } from '@/modules/common/api/decision'
 import type {
   CreateProjectPayload,
   LicensePayload,
@@ -22,6 +24,24 @@ export const projectsKeys = {
   list: (params: ProjectListParams) =>
     [...projectsKeys.lists(), params] as const,
   detail: (id: string) => [...projectsKeys.all, 'detail', id] as const,
+  summary: () => [...projectsKeys.all, 'summary'] as const,
+  history: (id: string) => [...projectsKeys.all, 'history', id] as const,
+}
+
+export function useProjectSummary() {
+  return useQuery({
+    queryKey: projectsKeys.summary(),
+    queryFn: projectsApi.summary,
+    staleTime: 15_000,
+  })
+}
+
+export function useProjectHistory(id: string, enabled = true) {
+  return useQuery({
+    queryKey: projectsKeys.history(id),
+    queryFn: () => projectsApi.history(id),
+    enabled,
+  })
 }
 
 export function useProjectsQuery(
@@ -56,6 +76,9 @@ function useProjectWrite<V>(
     onSuccess: (detail) => {
       qc.setQueryData(projectsKeys.detail(detail.id), detail)
       qc.invalidateQueries({ queryKey: projectsKeys.lists() })
+      qc.invalidateQueries({ queryKey: projectsKeys.summary() })
+      qc.invalidateQueries({ queryKey: projectsKeys.history(detail.id) })
+      qc.invalidateQueries({ queryKey: approvalsKeys.all })
       if (successMsg) toast.success(successMsg)
     },
   })
@@ -65,7 +88,7 @@ export function useDeleteProject() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => projectsApi.remove(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: projectsKeys.lists() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: projectsKeys.all }),
   })
 }
 
@@ -108,4 +131,20 @@ export function useRemoveDocument(id: string) {
 
 export function useSubmitProject(id: string) {
   return useProjectWrite(() => projectsApi.submit(id))
+}
+
+/** ປິດໃຊ້ງານ (with a reason) — no new obligations until reactivated. */
+export function useSuspendProject() {
+  return useProjectWrite((v: { id: string; reason: string }) =>
+    projectsApi.suspend(v.id, v.reason)
+  )
+}
+
+/** A decision on the open registration step (from the approval desk). */
+export function useDecideProject() {
+  return useProjectWrite((v: DecisionInput) => sendDecision(projectsApi, v))
+}
+
+export function useReactivateProject() {
+  return useProjectWrite((id: string) => projectsApi.reactivate(id))
 }

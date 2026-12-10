@@ -1,9 +1,8 @@
-import { MapPin } from 'lucide-react'
+import { ArrowLeftRight, MapPin, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { errorText } from '@/modules/common/api/errors'
-import { Field, FormGrid } from '@/modules/common/components/field'
+import { Banner } from '@/modules/common/components/banner'
+import { Field } from '@/modules/common/components/field'
 import {
   PlacePicker,
   type PlaceValue,
@@ -11,11 +10,21 @@ import {
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { useUpdateProject } from '../../api/queries'
+import { looksSwapped } from '../../model/biz.rules'
 import { LocationPicker } from '../location-picker'
-import { Actions, nul, num, type SectionProps } from './shared'
+import {
+  nul,
+  num,
+  SectionForm,
+  type SectionProps,
+  useSectionSave,
+} from './shared'
 
-export function LocationSection({ project, onDone }: SectionProps) {
-  const { t } = useTranslation()
+/** 2. ທີ່ຕັ້ງ ແລະພິກັດ GPS — place chain, address and the pin (GPS, map or typed). */
+export function LocationSection({ project, formId, onSaved }: SectionProps) {
+  const { t: f } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.form',
+  })
   const [place, setPlace] = useState<PlaceValue>({
     province_id: project.province_id,
     district_id: project.district_id,
@@ -24,98 +33,93 @@ export function LocationSection({ project, onDone }: SectionProps) {
     district: project.district,
     village: project.village,
   })
-  const [f, setF] = useState({
+  const [v, setV] = useState({
     address: project.address ?? '',
     lat: project.latitude ?? '',
     lng: project.longitude ?? '',
   })
-  const [error, setError] = useState<string>()
   const update = useUpdateProject(project.id)
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setF({ ...f, [k]: e.target.value })
+  const { error, fail, run } = useSectionSave(onSaved)
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setV({ ...v, [k]: e.target.value })
+  const setPin = (lat: string, lng: string) => setV((s) => ({ ...s, lat, lng }))
 
-  function fillFromGps() {
-    if (!navigator.geolocation)
-      return setError(t('modules.projects.form.geoError'))
+  function pinCurrentPosition() {
+    if (!navigator.geolocation) return fail(f('geoError'))
     navigator.geolocation.getCurrentPosition(
       (p) =>
-        setF((s) => ({
-          ...s,
-          lat: p.coords.latitude.toFixed(6),
-          lng: p.coords.longitude.toFixed(6),
-        })),
-      () => setError(t('modules.projects.form.geoError'))
+        setPin(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6)),
+      () => fail(f('geoError'))
     )
   }
 
-  async function save() {
+  function save() {
     if (!place.province_id || !place.district_id)
-      return setError(t('modules.projects.form.provinceRequired'))
-    setError(undefined)
-    try {
-      await update.mutateAsync({
+      return fail(f('provinceRequired'))
+    if (looksSwapped(v.lat, v.lng)) return fail(f('swapped'))
+    return run(() =>
+      update.mutateAsync({
         province_id: place.province_id,
         district_id: place.district_id,
         village_id: place.village_id,
         village: place.village_id ? null : nul(place.village ?? ''),
-        address: nul(f.address),
-        latitude: num(f.lat),
-        longitude: num(f.lng),
+        address: nul(v.address),
+        latitude: num(v.lat),
+        longitude: num(v.lng),
       })
-      toast.success(t('modules.common.saved'))
-      onDone()
-    } catch (e) {
-      setError(errorText(e, t('modules.common.loadError')))
-    }
+    )
   }
 
   return (
-    <>
-      <FormGrid>
-        <PlacePicker value={place} onChange={setPlace} />
-        <Field label={t('modules.projects.form.address')} htmlFor="l-addr">
-          <Input id="l-addr" value={f.address} onChange={set('address')} />
-        </Field>
-        <Field label={t('modules.projects.form.lat')} htmlFor="l-lat">
-          <Input
-            id="l-lat"
-            inputMode="decimal"
-            value={f.lat}
-            onChange={set('lat')}
-          />
-        </Field>
-        <Field label={t('modules.projects.form.lng')} htmlFor="l-lng">
-          <Input
-            id="l-lng"
-            inputMode="decimal"
-            value={f.lng}
-            onChange={set('lng')}
-          />
-        </Field>
-        <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <LocationPicker
-            lat={f.lat}
-            lng={f.lng}
-            onChange={(lat, lng) => setF((s) => ({ ...s, lat, lng }))}
-          />
-          <Button type="button" variant="outline" onClick={fillFromGps}>
-            <MapPin className="mr-2 h-4 w-4" />
-            {t('modules.projects.form.useLocation')}
+    <SectionForm id={formId} onSubmit={save} error={error}>
+      <PlacePicker value={place} onChange={setPlace} />
+      <Field label={f('address')} full htmlFor="l-addr">
+        <Input id="l-addr" value={v.address} onChange={set('address')} />
+      </Field>
+      <div className="flex flex-wrap gap-2 sm:col-span-2">
+        <Button type="button" variant="outline" onClick={pinCurrentPosition}>
+          <MapPin className="mr-2 size-4" />
+          {f('useLocation')}
+        </Button>
+        <LocationPicker lat={v.lat} lng={v.lng} onChange={setPin} />
+        {(v.lat || v.lng) && (
+          <Button type="button" variant="ghost" onClick={() => setPin('', '')}>
+            <X className="mr-2 size-4" />
+            {f('clearPin')}
           </Button>
-          {f.lat && f.lng && (
-            <Button asChild variant="outline">
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href={`https://www.google.com/maps?q=${f.lat},${f.lng}`}
-              >
-                {t('modules.projects.form.viewMap')}
-              </a>
-            </Button>
-          )}
+        )}
+      </div>
+      <Field label={f('lat')} htmlFor="l-lat">
+        <Input
+          id="l-lat"
+          inputMode="decimal"
+          value={v.lat}
+          onChange={set('lat')}
+        />
+      </Field>
+      <Field label={f('lng')} htmlFor="l-lng">
+        <Input
+          id="l-lng"
+          inputMode="decimal"
+          value={v.lng}
+          onChange={set('lng')}
+        />
+      </Field>
+      {looksSwapped(v.lat, v.lng) && (
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+          <Banner tone="warn" icon={ArrowLeftRight}>
+            {f('swapped')}
+          </Banner>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setPin(v.lng, v.lat)}
+          >
+            {f('swap')}
+          </Button>
         </div>
-      </FormGrid>
-      <Actions busy={update.isPending} onSave={save} error={error} />
-    </>
+      )}
+    </SectionForm>
   )
 }

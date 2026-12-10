@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { authStore } from '@/core/auth/auth-store'
+import { useBranchOptions } from '@/modules/branches/api/queries'
 import { errorText } from '@/modules/common/api/errors'
 import { Banner } from '@/modules/common/components/banner'
 import { DetailTitle } from '@/modules/common/components/detail-title'
@@ -60,6 +61,7 @@ function UserForm({
   const navigate = useNavigate()
   const selfId = authStore((s) => s.user?.id)
   const roles = useRoles().data ?? []
+  const branchOptions = useBranchOptions().data ?? []
   const [d, setD] = useState<UserDraft>(base)
   const [tried, setTried] = useState(false)
   const set = (patch: Partial<UserDraft>) => setD({ ...d, ...patch })
@@ -84,6 +86,9 @@ function UserForm({
   const changes = changedFields(base, d).length
   const title = k(editing ? 'form.editTitle' : 'form.createTitle')
   const roleName = roles.find((r) => r.id === d.role_id)?.name
+  const branchName =
+    branchOptions.find((b) => b.id === d.branch_id)?.name ??
+    (editing?.branch?.id === d.branch_id ? editing.branch.name : undefined)
   const problemText = problems.map((p) => k(`problem.${p}`)).join(', ')
 
   async function saveCreate() {
@@ -96,12 +101,13 @@ function UserForm({
   async function saveEdit(m: Member) {
     const patch = accountPatch(base, d)
     if (Object.keys(patch).length) await usersApi.update(m.id, patch)
-    if (d.unit !== base.unit)
+    if (d.unit !== base.unit || d.branch_id !== base.branch_id)
       await usersApi.profile(m.id, {
         staff_id: m.staff_id,
         staff_title: m.staff_title,
         staff_note: m.staff_note,
         unit: d.unit || null,
+        branch_id: d.branch_id || null,
       })
     if (d.role_id !== base.role_id) await usersApi.assignRole(m.id, d.role_id)
   }
@@ -163,6 +169,7 @@ function UserForm({
             tried={tried}
             username={usernameState}
             lockIdentity={Boolean(editing && !editing.can_manage_credentials)}
+            savedBranch={editing?.branch}
           />
           <RoleSection
             d={d}
@@ -196,6 +203,8 @@ function UserForm({
             <dd className="m-0 mb-2">{roleName ?? '—'}</dd>
             <dt className="text-muted-foreground">{k('field.unit')}</dt>
             <dd className="m-0 mb-2">{d.unit ? k(`unit.${d.unit}`) : '—'}</dd>
+            <dt className="text-muted-foreground">{k('field.branch')}</dt>
+            <dd className="m-0 mb-2">{branchName ?? '—'}</dd>
             <dt className="text-muted-foreground">{k('form.firstSignIn')}</dt>
             <dd className="m-0">
               {editing

@@ -1,49 +1,45 @@
-import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '@/core/api/api-error'
 import { errorText } from '@/modules/common/api/errors'
-import {
-  Field,
-  FormGrid,
-  SimpleSelect,
-} from '@/modules/common/components/field'
+import { Field, SimpleSelect } from '@/modules/common/components/field'
 import type { DuplicateHit } from '@/modules/companies/model/types'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/components/ui/card'
 import { Input } from '@/shared/components/ui/input'
 import { useCreateProject } from '../api/queries'
 import {
   CAPACITY_UNITS,
   type CapacityUnit,
+  type ProjectDetail,
   SECTORS,
   type Sector,
 } from '../model/types'
-import { Actions, num } from './sections/shared'
+import { num, req, SectionForm } from './sections/shared'
 
-/**
- * Step 3 of registration, "1. ຂໍ້ມູນພື້ນຖານ": a new company + project, or a new project of
- * `link` (an existing company). Saving opens the profile hub.
- */
-export function NewProjectForm({
-  link,
-  initialName,
-  initialTin,
-  onTinTaken,
-}: {
+export interface NewProjectProps {
   link: DuplicateHit | null
   initialName: string
   initialTin: string
   /** The TIN was registered meanwhile — go back to the duplicate check. */
   onTinTaken: (name: string, tin: string) => void
+}
+
+/**
+ * Step 3 of registration before the draft exists, "1. ຂໍ້ມູນພື້ນຖານ": a new company + project,
+ * or a new project of `link` (an existing company). The editor's save bar submits it.
+ */
+export function NewProjectForm({
+  formId,
+  link,
+  initialName,
+  initialTin,
+  onTinTaken,
+  onCreated,
+}: NewProjectProps & {
+  formId: string
+  onCreated: (p: ProjectDetail) => void
 }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const create = useCreateProject()
   const [name, setName] = useState(initialName)
   const [nameEn, setNameEn] = useState('')
@@ -58,7 +54,7 @@ export function NewProjectForm({
 
   async function save() {
     if (!link && (!name.trim() || !tin.trim()))
-      return setError(t('modules.projects.register.nameTinRequired'))
+      return setError(f('nameTinRequired'))
     setError(undefined)
     const project = {
       sector,
@@ -78,10 +74,7 @@ export function NewProjectForm({
               ...project,
             }
       )
-      navigate({
-        to: '/projects/$projectId',
-        params: { projectId: created.id },
-      })
+      onCreated(created)
     } catch (e) {
       if (e instanceof ApiError && e.code === 'duplicate_tin')
         onTinTaken(name, tin)
@@ -90,79 +83,69 @@ export function NewProjectForm({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          1. {t('modules.projects.sections.basic.title')}
-        </CardTitle>
-        {link && (
-          <p className="m-0 text-muted-foreground text-sm">
-            {t('modules.projects.register.linkTitle', { name: link.name })}
-          </p>
-        )}
-      </CardHeader>
-      <CardContent>
-        <FormGrid>
-          {!link && (
-            <>
-              <Field label={f('nameLo')} full htmlFor="n-name">
-                <Input
-                  id="n-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </Field>
-              <Field label={f('nameEn')} full htmlFor="n-name-en">
-                <Input
-                  id="n-name-en"
-                  value={nameEn}
-                  onChange={(e) => setNameEn(e.target.value)}
-                />
-              </Field>
-              <Field label={f('tin')} htmlFor="n-tin">
-                <Input
-                  id="n-tin"
-                  value={tin}
-                  onChange={(e) => setTin(e.target.value)}
-                />
-              </Field>
-            </>
-          )}
-          <Field label={f('sector')} htmlFor="n-sector">
-            <SimpleSelect
-              id="n-sector"
-              value={sector}
-              onChange={setSector}
-              options={SECTORS.map((s) => ({
-                value: s,
-                label: t(`modules.projects.sector.${s}`),
-              }))}
-            />
-          </Field>
-          <Field label={f('capacity')} htmlFor="n-cap">
+    <SectionForm id={formId} onSubmit={save} error={error}>
+      {link && (
+        <p className="m-0 text-muted-foreground text-sm sm:col-span-2">
+          {t('modules.projects.register.linkTitle', { name: link.name })}
+        </p>
+      )}
+      {!link && (
+        <>
+          <Field label={req(f('nameLo'))} full htmlFor="n-name">
             <Input
-              id="n-cap"
-              type="number"
-              min={0}
-              step="any"
-              value={capacity}
-              onChange={(e) => setCapacity(e.target.value)}
+              id="n-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
           </Field>
-          <Field label={f('unit')} htmlFor="n-unit">
-            <SimpleSelect
-              id="n-unit"
-              value={unit}
-              onChange={setUnit}
-              options={CAPACITY_UNITS.map((u) => ({
-                value: u,
-                label: t(`modules.projects.unit.${u}`),
-              }))}
+          <Field label={f('nameEn')} full htmlFor="n-name-en">
+            <Input
+              id="n-name-en"
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
             />
           </Field>
-        </FormGrid>
-        <Actions busy={create.isPending} onSave={save} error={error} />
-      </CardContent>
-    </Card>
+          <Field label={req(f('tin'))} htmlFor="n-tin">
+            <Input
+              id="n-tin"
+              value={tin}
+              onChange={(e) => setTin(e.target.value)}
+            />
+          </Field>
+        </>
+      )}
+      <Field label={req(f('sector'))} htmlFor="n-sector">
+        <SimpleSelect
+          id="n-sector"
+          value={sector}
+          onChange={setSector}
+          options={SECTORS.map((s) => ({
+            value: s,
+            label: t(`modules.projects.sector.${s}`),
+          }))}
+        />
+      </Field>
+      <Field label={f('capacity')} htmlFor="n-cap">
+        <Input
+          id="n-cap"
+          type="number"
+          min={0}
+          step="any"
+          value={capacity}
+          onChange={(e) => setCapacity(e.target.value)}
+        />
+      </Field>
+      <Field label={f('unit')} htmlFor="n-unit">
+        <SimpleSelect
+          id="n-unit"
+          value={unit}
+          onChange={setUnit}
+          options={CAPACITY_UNITS.map((u) => ({
+            value: u,
+            label: t(`modules.projects.unit.${u}`),
+          }))}
+        />
+      </Field>
+    </SectionForm>
   )
 }

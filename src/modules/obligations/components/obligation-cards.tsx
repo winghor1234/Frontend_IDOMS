@@ -5,6 +5,7 @@ import { ApprovalTimeline } from '@/modules/approvals/components/approval-timeli
 import {
   DecideBlockNote,
   DecisionBox,
+  openStep,
   useDecideBlock,
 } from '@/modules/approvals/components/decision-box'
 import { dmy, kip } from '@/modules/common/model/constants'
@@ -128,7 +129,9 @@ export function ApprovalCard({ o }: { o: ObligationDetail }) {
       <CardContent className="space-y-4">
         <ApprovalTimeline request={o.approval_history[0]} />
         <DecideBlockNote block={block} />
-        {block === null && o.approval && <DecisionBox entityId={o.id} />}
+        {block === null && o.approval && (
+          <DecisionBox entityId={o.id} step={openStep(o.approval)} />
+        )}
       </CardContent>
     </Card>
   )

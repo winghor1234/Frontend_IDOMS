@@ -1,131 +1,238 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { ArrowLeft, Loader2, Lock, Trash2 } from 'lucide-react'
+import {
+  AlertTriangle,
+  Ban,
+  Clock,
+  FilePlus2,
+  Info,
+  Pencil,
+  Power,
+  Trash2,
+  XCircle,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { ApiError } from '@/core/api/api-error'
 import { useCan } from '@/core/permissions/permission-hooks'
 import { errorText } from '@/modules/common/api/errors'
-import { Stepper } from '@/modules/common/components/stepper'
+import { Banner } from '@/modules/common/components/banner'
+import { DetailTitle } from '@/modules/common/components/detail-title'
+import { SummaryStrip } from '@/modules/common/components/summary-strip'
+import { dmy, kip } from '@/modules/common/model/constants'
+import { useObligationsQuery } from '@/modules/obligations/api/queries'
 import { ConfirmDialog } from '@/shared/components/feedback/confirm-dialog'
-import { EmptyState } from '@/shared/components/states/empty-state'
-import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/components/ui/card'
-import { Progress } from '@/shared/components/ui/progress'
-import {
-  useDeleteProject,
-  useProjectQuery,
-  useSubmitProject,
-} from '../api/queries'
+import { useDeleteProject } from '../api/queries'
 import { AutoGenerateCard } from '../components/auto-generate-card'
-import { DetailsCard, SubmittedCard } from '../components/project-cards'
-import { ProjectStatusChip } from '../components/project-status-chip'
-import { SectionRow } from '../components/section-row'
+import { ContactCard, UpcomingCard } from '../components/biz-detail-aside'
+import { BizDetailTabs } from '../components/biz-detail-tabs'
+import { ProjectLoader } from '../components/project-loader'
 import {
-  BasicSection,
-  ContactSection,
-  DocumentsSection,
-  LegalSection,
-  LocationSection,
-  ObligationSection,
-  PriceSection,
-} from '../components/sections/index'
-import {
-  type ProjectDetail,
-  REGISTER_STEPS,
-  REQUIRED_SECTIONS,
-  SECTION_KEYS,
-  type SectionKey,
-  SUBMITTABLE,
-} from '../model/types'
+  ComplianceChip,
+  ProjectStatusChip,
+} from '../components/project-status-chip'
+import { useBizActions } from '../hooks/use-biz-actions'
+import { daysLeft, isExpiring } from '../model/biz.rules'
+import { type ProjectDetail, SUBMITTABLE } from '../model/types'
 
-/** The form of one registration section (shown inline in place of the hub). */
-function SectionForm({
-  section,
-  project,
-  onDone,
-}: {
-  section: SectionKey
-  project: ProjectDetail
-  onDone: () => void
-}) {
-  const props = { project, onDone }
-  switch (section) {
-    case 'basic':
-      return <BasicSection {...props} />
-    case 'location':
-      return <LocationSection {...props} />
-    case 'contact':
-      return <ContactSection {...props} />
-    case 'legal':
-      return <LegalSection {...props} />
-    case 'obligation':
-      return <ObligationSection {...props} />
-    case 'documents':
-      return <DocumentsSection {...props} />
-    case 'price':
-      return <PriceSection {...props} />
-  }
+/** ລາຍລະອຽດໜ່ວຍທຸລະກິດ (design `Biz` detail): header, banners, key facts, tabs, aside. */
+export function ProjectDetailPage() {
+  const { projectId } = useParams({ from: '/_app/projects/$projectId' })
+  return (
+    <ProjectLoader id={projectId}>{(p) => <DetailView p={p} />}</ProjectLoader>
+  )
 }
 
-/**
- * The registration hub (prototype `regHub`) + project details. "ບັນທຶກ" activates the
- * project directly — registration needs no approval.
- */
-export function ProjectDetailPage() {
+function DetailView({ p }: { p: ProjectDetail }) {
   const { t } = useTranslation()
-  const { projectId } = useParams({ from: '/_app/projects/$projectId' })
-  const navigate = useNavigate()
-  const { data: p, isLoading, isError, refetch } = useProjectQuery(projectId)
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.detail',
+  })
   const canManage = useCan('projects.manage')
-  const submit = useSubmitProject(projectId)
-  const remove = useDeleteProject()
-  const [open, setOpen] = useState<SectionKey | null>(null)
-  const [error, setError] = useState<string>()
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const obligations =
+    useObligationsQuery({
+      project_id: p.id,
+      sort: 'due_date',
+      order: 'desc',
+      limit: 100,
+    }).data?.items ?? []
+  const licenseEnd =
+    p.licenses.find((l) => l.type === 'BUSINESS_LICENSE')?.expiry_date ?? null
+  const days = daysLeft(licenseEnd)
+  const s = p.schedule
+  const facts = [
+    {
+      label: k('owed'),
+      value: kip(p.owed),
+      className: Number(p.owed) > 0 ? 'text-(--tone-bad)' : undefined,
+    },
+    { label: k('score'), value: k('notScored') },
+    {
+      label: k('licenseEnd'),
+      value: dmy(licenseEnd),
+      className: isExpiring(days) ? 'text-(--tone-warn)' : undefined,
+    },
+    {
+      label: k('cycle'),
+      value: s
+        ? `${t(`modules.projects.schedule.freq.${s.frequency}`)} · ${kip(s.amount)}`
+        : '—',
+    },
+    { label: k('branch'), value: p.company.branch?.name ?? '—' },
+  ]
 
-  if (isLoading) return <LoadingState />
-  if (isError || !p)
-    return (
-      <EmptyState
-        title={t('modules.common.notFound')}
-        action={
-          <Button onClick={() => refetch()}>{t('modules.common.retry')}</Button>
+  return (
+    <div className="space-y-5">
+      <DetailTitle
+        listTo="/projects"
+        listLabel={t('modules.projects.list.title')}
+        current={p.company.name}
+        backLabel={t('modules.common.back')}
+        title={
+          <>
+            {p.company.name}
+            <ComplianceChip />
+            {p.status !== 'ACTIVE' && <ProjectStatusChip status={p.status} />}
+          </>
         }
+        sub={[
+          p.company.name_en,
+          `${t('modules.common.tin')} ${p.company.tin}`,
+          t(`modules.projects.sector.${p.sector}`),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        actions={<HeaderActions p={p} />}
       />
+
+      <StatusBanners p={p} days={days} canManage={canManage} />
+      <SummaryStrip cells={facts} />
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <BizDetailTabs p={p} obligations={obligations} />
+        <aside className="space-y-4">
+          <ContactCard p={p} />
+          <UpcomingCard items={obligations} />
+          {s && (
+            <AutoGenerateCard p={p} s={s} canManage={canManage && p.editable} />
+          )}
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+/** Unfinished registration, switched off, licence running out. */
+function StatusBanners({
+  p,
+  days,
+  canManage,
+}: {
+  p: ProjectDetail
+  days: number | null
+  canManage: boolean
+}) {
+  const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.detail',
+  })
+  const draft = SUBMITTABLE.includes(p.status)
+  return (
+    <>
+      <ApprovalBanner p={p} />
+      {draft && (
+        <Banner tone="info" icon={Info}>
+          {k('draftBanner')}{' '}
+          {p.missing_sections.length > 0 &&
+            k('draftMissing', {
+              list: p.missing_sections
+                .map((m) => t(`modules.projects.sections.${m}.title`))
+                .join(', '),
+            })}{' '}
+          {canManage && (
+            <Link
+              to="/projects/register"
+              search={{ project: p.id }}
+              className="font-semibold underline"
+            >
+              {k('continue')}
+            </Link>
+          )}
+        </Banner>
+      )}
+      {p.status === 'SUSPENDED' && (
+        <Banner tone="warn" icon={Ban}>
+          {k('suspendedBanner', {
+            date: dmy(p.suspended_at),
+            reason: p.suspended_reason ?? '—',
+          })}
+        </Banner>
+      )}
+      {!draft && isExpiring(days) && (
+        <Banner tone="warn" icon={AlertTriangle}>
+          {days !== null && days < 0
+            ? k('licenseExpired', { count: -days })
+            : k('licenseExpiring', { count: days ?? 0 })}
+        </Banner>
+      )}
+    </>
+  )
+}
+
+/** Where the registration request stands: waiting, sent back (why) or rejected (why). */
+function ApprovalBanner({ p }: { p: ProjectDetail }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.detail',
+  })
+  const a = p.approval
+  if (!a) return null
+  if (p.status === 'PENDING_REVIEW')
+    return (
+      <Banner tone="info" icon={Clock}>
+        {k('pendingBanner')}{' '}
+        <Link
+          to="/approvals/$requestId"
+          params={{ requestId: a.request_id }}
+          className="font-semibold underline"
+        >
+          {k('viewRequest')}
+        </Link>
+      </Banner>
     )
+  if (p.status === 'RETURNED')
+    return (
+      <Banner tone="warn" icon={AlertTriangle}>
+        {k('returnedBanner', { reason: a.comment ?? '—' })}
+      </Banner>
+    )
+  if (p.status === 'CLOSED' && a.status === 'REJECTED')
+    return (
+      <Banner tone="bad" icon={XCircle}>
+        {k('rejectedBanner', { reason: a.comment ?? '—' })}
+      </Banner>
+    )
+  return null
+}
 
-  const editable = p.editable && canManage
-  const inProgress = SUBMITTABLE.includes(p.status)
-  const canSubmit = editable && inProgress
-  const done = SECTION_KEYS.filter((k) => p.sections[k]).length
-  const steps = REGISTER_STEPS.map((s) => t(`modules.projects.steps.${s}`))
-
-  async function onSubmit() {
-    setError(undefined)
-    try {
-      await submit.mutateAsync(undefined)
-      setSubmitted(true)
-      document.getElementById('app-scroll')?.scrollTo({ top: 0 })
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'incomplete_sections')
-        setError(t('modules.projects.hub.incomplete'))
-      else setError(errorText(e, t('modules.common.loadError')))
-    }
-  }
+function HeaderActions({ p }: { p: ProjectDetail }) {
+  const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.detail',
+  })
+  const navigate = useNavigate()
+  const canManage = useCan('projects.manage')
+  const canCreate = useCan('obligations.manage')
+  const actions = useBizActions()
+  const remove = useDeleteProject()
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const target = { id: p.id, name: p.company.name }
+  const draft = SUBMITTABLE.includes(p.status)
 
   async function onDelete() {
     try {
-      await remove.mutateAsync(projectId)
-      toast.success(t('modules.projects.hub.deleted'))
+      await remove.mutateAsync(p.id)
+      toast.success(k('deleted'))
       navigate({ to: '/projects' })
     } catch (e) {
       toast.error(errorText(e, t('modules.common.loadError')))
@@ -133,155 +240,52 @@ export function ProjectDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/projects">
-          <ArrowLeft className="mr-2 h-4 w-4" /> {t('modules.common.back')}
-        </Link>
-      </Button>
-
-      <div>
-        <h1 className="m-0 font-bold text-2xl leading-snug">
-          {p.company.name}
-        </h1>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground">
-          <span>
-            {p.code} · {p.name} · {t(`modules.projects.sector.${p.sector}`)}
-          </span>
-          <ProjectStatusChip status={p.status} />
-        </div>
-      </div>
-
-      <Stepper steps={steps} current={inProgress ? 2 : 3} />
-
-      {submitted ? (
-        <SubmittedCard
-          name={p.company.name}
-          onView={() => setSubmitted(false)}
-        />
-      ) : (
-        <>
-          <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-            {/* ── Hub — or, while a section is open, that section's form in its place (prototype `regSec`) ── */}
-            {open ? (
-              <Card>
-                <CardHeader>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="-ml-2 w-fit"
-                    onClick={() => setOpen(null)}
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    {t('modules.common.back')}
-                  </Button>
-                  <CardTitle className="text-base">
-                    {SECTION_KEYS.indexOf(open) + 1}.{' '}
-                    {t(`modules.projects.sections.${open}.title`)}
-                  </CardTitle>
-                  <p className="m-0 text-muted-foreground text-sm">
-                    {t(`modules.projects.sections.${open}.hint`)}
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <SectionForm
-                    section={open}
-                    project={p}
-                    onDone={() => setOpen(null)}
-                  />
-                </CardContent>
-              </Card>
-            ) : (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    {t('modules.projects.steps.profile')}
-                  </CardTitle>
-                  <p className="m-0 text-muted-foreground text-sm">
-                    {t('modules.projects.hub.filled', {
-                      done,
-                      total: SECTION_KEYS.length,
-                    })}
-                  </p>
-                  <Progress
-                    value={(done / SECTION_KEYS.length) * 100}
-                    className="mt-2"
-                  />
-                </CardHeader>
-                <CardContent>
-                  {!editable && (
-                    <div className="mb-3 flex items-center gap-2 rounded-lg bg-muted p-3 text-muted-foreground text-sm">
-                      <Lock className="h-4 w-4" />{' '}
-                      {t('modules.projects.hub.locked')}
-                    </div>
-                  )}
-                  {SECTION_KEYS.map((key, i) => {
-                    // Documents may be added in any status; everything else only while editable.
-                    const canOpen =
-                      canManage && (editable || key === 'documents')
-                    return (
-                      <SectionRow
-                        key={key}
-                        index={i + 1}
-                        title={t(`modules.projects.sections.${key}.title`)}
-                        hint={t(`modules.projects.sections.${key}.hint`)}
-                        complete={p.sections[key]}
-                        required={REQUIRED_SECTIONS.includes(key)}
-                        disabled={!canOpen}
-                        onOpen={() => {
-                          setOpen(key)
-                          document
-                            .getElementById('app-scroll')
-                            ?.scrollTo({ top: 0 })
-                        }}
-                      />
-                    )
-                  })}
-                  {error && (
-                    <p className="mt-2 mb-0 text-red-600 text-sm">{error}</p>
-                  )}
-                  {canSubmit && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button onClick={onSubmit} disabled={submit.isPending}>
-                        {submit.isPending && (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        )}
-                        {t('modules.projects.hub.submit')}
-                      </Button>
-                      {p.status === 'DRAFT' && (
-                        <Button
-                          variant="outline"
-                          className="text-red-600"
-                          onClick={() => setConfirmDelete(true)}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />{' '}
-                          {t('modules.projects.hub.delete')}
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="space-y-6">
-              {p.schedule && (
-                <AutoGenerateCard p={p} s={p.schedule} canManage={editable} />
-              )}
-              <DetailsCard p={p} />
-            </div>
-          </div>
-        </>
+    <>
+      {canManage && p.editable && !draft && (
+        <Button asChild variant="outline">
+          <Link to="/projects/$projectId/edit" params={{ projectId: p.id }}>
+            <Pencil className="mr-2 size-4" />
+            {k('edit')}
+          </Link>
+        </Button>
       )}
-
+      {canManage && p.status === 'DRAFT' && (
+        <Button variant="outline" onClick={() => setConfirmDelete(true)}>
+          <Trash2 className="mr-2 size-4" />
+          {k('deleteDraft')}
+        </Button>
+      )}
+      {canManage && p.status === 'ACTIVE' && (
+        <Button variant="outline" onClick={() => actions.askSuspend(target)}>
+          <Ban className="mr-2 size-4" />
+          {k('suspend')}
+        </Button>
+      )}
+      {canManage && p.status === 'SUSPENDED' && (
+        <Button
+          variant="outline"
+          disabled={actions.reactivating}
+          onClick={() => actions.reactivate(target)}
+        >
+          <Power className="mr-2 size-4" />
+          {k('reactivate')}
+        </Button>
+      )}
+      {canCreate && p.status === 'ACTIVE' && (
+        <Button onClick={() => actions.createObligation(p.id)}>
+          <FilePlus2 className="mr-2 size-4" />
+          {k('createObligation')}
+        </Button>
+      )}
+      {actions.dialog}
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        title={t('modules.projects.hub.deleteConfirm')}
-        description={`${p.code} · ${p.name}`}
+        title={k('deleteConfirm')}
+        description={`${p.code} · ${p.company.name}`}
         onConfirm={onDelete}
         isLoading={remove.isPending}
       />
-    </div>
+    </>
   )
 }

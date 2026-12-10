@@ -39,6 +39,7 @@ const member = (over: Partial<Member> = {}): Member => ({
   staff_title: null,
   staff_note: null,
   unit: null,
+  branch: null,
   status_reason: null,
   ...over,
 })

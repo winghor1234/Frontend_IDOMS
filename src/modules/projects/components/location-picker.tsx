@@ -1,4 +1,3 @@
-import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { Map as MapIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -11,10 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog'
+import { LAOS_CENTER, osmMap } from './osm-map'
 
 type Point = { lat: number; lng: number }
-
-const LAOS_CENTER: Point = { lat: 18.2, lng: 103.9 }
 
 /** Click the map to drop a pin; the chosen point is returned with 6 decimals. */
 function PickMap({
@@ -28,11 +26,7 @@ function PickMap({
 
   useEffect(() => {
     if (!box.current) return
-    const map = L.map(box.current).setView(start ?? LAOS_CENTER, start ? 14 : 6)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap',
-    }).addTo(map)
+    const map = osmMap(box.current, start ?? LAOS_CENTER, start ? 14 : 6)
     const pin = L.circleMarker(start ?? LAOS_CENTER, {
       radius: 9,
       color: '#dc2626',

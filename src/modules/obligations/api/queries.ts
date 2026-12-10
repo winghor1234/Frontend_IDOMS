@@ -6,13 +6,15 @@ import {
 } from '@tanstack/react-query'
 import { moduleKey } from '@/core/api/query-keys'
 import { approvalsKeys } from '@/modules/approvals/api/queries'
+import { type DecisionInput, sendDecision } from '@/modules/common/api/decision'
 import { paymentsKeys } from '@/modules/payments/api/queries'
 import type { RecordPaymentPayload } from '@/modules/payments/model/types'
 import type {
+  CreateObligationPayload,
   ObjectionPayload,
   ObligationDetail,
+  ObligationFilters,
   ObligationListParams,
-  UpdateObligationPayload,
 } from '../model/types'
 import { obligationsApi } from './client'
 
@@ -23,6 +25,8 @@ export const obligationsKeys = {
     [...obligationsKeys.lists(), params] as const,
   detail: (id: string) => [...obligationsKeys.all, 'detail', id] as const,
   types: () => [...obligationsKeys.all, 'types'] as const,
+  summary: (filters: ObligationFilters) =>
+    [...obligationsKeys.lists(), 'summary', filters] as const,
 }
 
 export function useObligationsQuery(
@@ -55,6 +59,16 @@ export function useObligationStatsQuery(enabled = true) {
   })
 }
 
+/** Stage-tab counts and the found total of the list page. */
+export function useObligationSummary(filters: ObligationFilters) {
+  return useQuery({
+    queryKey: obligationsKeys.summary(filters),
+    queryFn: () => obligationsApi.summary(filters),
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
+  })
+}
+
 export function useObligationTypesQuery() {
   return useQuery({
     queryKey: obligationsKeys.types(),
@@ -77,16 +91,20 @@ function useObligationWrite<V>(fn: (vars: V) => Promise<ObligationDetail>) {
   })
 }
 
-export function useCreateObligation() {
-  return useObligationWrite((projectId: string) =>
-    obligationsApi.create({ project_id: projectId })
+/** The form's save: a new draft (with its evidence), or the fields of an existing one. */
+export function useSaveObligation() {
+  return useObligationWrite(
+    (v: { id?: string; create: CreateObligationPayload }) => {
+      if (!v.id) return obligationsApi.create(v.create)
+      const { project_id: _p, file_ids: _f, ...fields } = v.create
+      return obligationsApi.update(v.id, fields)
+    }
   )
 }
 
-export function useUpdateObligation(id: string) {
-  return useObligationWrite((body: UpdateObligationPayload) =>
-    obligationsApi.update(id, body)
-  )
+/** "ສົ່ງກວດກາ" of a saved draft (the id is known only after the save). */
+export function useSubmitObligation() {
+  return useObligationWrite((id: string) => obligationsApi.submit(id))
 }
 
 export function useObligationAction(id: string) {
@@ -99,6 +117,7 @@ export function useObligationAction(id: string) {
         | { kind: 'objection'; body: ObjectionPayload }
         | { kind: 'payment'; body: RecordPaymentPayload }
         | { kind: 'cancel'; reason: string }
+        | { kind: 'withdraw'; reason: string }
     ) => {
       switch (v.kind) {
         case 'submit':
@@ -113,16 +132,44 @@ export function useObligationAction(id: string) {
           return obligationsApi.recordPayment(id, v.body)
         case 'cancel':
           return obligationsApi.cancel(id, v.reason)
+        case 'withdraw':
+          return obligationsApi.withdraw(id, v.reason)
       }
     }
   )
 }
 
-export function useDecideObligation() {
-  return useObligationWrite(
-    (v: { id: string; decision: 'approve' | 'return'; comment?: string }) =>
-      v.decision === 'approve'
-        ? obligationsApi.approve(v.id, v.comment)
-        : obligationsApi.return(v.id, v.comment ?? '')
+/** ຫຼັກຖານປະກອບ: attach an uploaded file, or remove one while the draft can be edited. */
+export function useObligationDocuments(id: string) {
+  const add = useObligationWrite((v: { file_id: string; title?: string }) =>
+    obligationsApi.addDocument(id, v)
   )
+  const remove = useObligationWrite((docId: string) =>
+    obligationsApi.removeDocument(id, docId)
+  )
+  return { add, remove }
+}
+
+export type { DecisionKind } from '@/modules/common/api/decision'
+
+export function useDecideObligation() {
+  return useObligationWrite((v: DecisionInput) =>
+    sendDecision(obligationsApi, v)
+  )
+}
+
+/** "ສົ່ງກວດກາ" for ticked drafts: one request each, so one bad row does not stop the rest. */
+export function useBulkSubmit() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (ids: readonly string[]) => {
+      const results = await Promise.allSettled(ids.map(obligationsApi.submit))
+      const sent = results.filter((r) => r.status === 'fulfilled').length
+      return { sent, failed: ids.length - sent }
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: obligationsKeys.lists() })
+      qc.invalidateQueries({ queryKey: approvalsKeys.all })
+    },
+  })
 }

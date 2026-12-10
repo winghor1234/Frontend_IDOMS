@@ -24,15 +24,20 @@ import {
 } from '@/shared/components/ui/card'
 import { Input } from '@/shared/components/ui/input'
 import { useObligationAction } from '../api/queries'
+import { type DetailAct, submitGap } from '../model/detail.rules'
 import type { ObligationDetail } from '../model/types'
 import { ObjectionForm, ObjectionSummary } from './objection-form'
+import { ReasonDialog } from './reason-dialog'
 
 /** The prototype's `.card.next`: what happens now, and the buttons that move it on. */
 export function NextStepCard({
   o,
+  open,
   onVerified,
 }: {
   o: ObligationDetail
+  /** Open this form right away (`?act=` from the list's row menu). */
+  open?: DetailAct
   onVerified: (p: Payment) => void
 }) {
   const { t } = useTranslation()
@@ -40,20 +45,23 @@ export function NextStepCard({
   const canRecord = useCan('payments.record')
   const act = useObligationAction(o.id)
   const [cancelling, setCancelling] = useState(false)
-  const [paying, setPaying] = useState(false)
-  const [objecting, setObjecting] = useState(false)
+  const [paying, setPaying] = useState(open === 'payment')
+  const [objecting, setObjecting] = useState(open === 'objection')
+  const [withdrawing, setWithdrawing] = useState(false)
   const pending = o.payments.find((p) => p.status === 'PENDING_VERIFY')
   const [reason, setReason] = useState('')
 
   async function run(v: Parameters<typeof act.mutateAsync>[0]) {
-    if (v.kind === 'submit' && Number(o.amount) <= 0) {
-      toast.error(t('modules.obligations.details.amountRequired'))
+    const missing = v.kind === 'submit' && submitGap(o)
+    if (missing) {
+      toast.error(t(`modules.obligations.details.${missing}`))
       return
     }
     try {
       await act.mutateAsync(v)
       toast.success(t('modules.obligations.action.done'))
       setCancelling(false)
+      setWithdrawing(false)
       setReason('')
     } catch (e) {
       toast.error(errorText(e, t('modules.common.loadError')))
@@ -103,6 +111,14 @@ export function NextStepCard({
                   ? t('modules.obligations.action.submit')
                   : t('modules.obligations.action.resubmit')}
               </Button>
+              <Button asChild variant="outline">
+                <Link
+                  to="/obligations/$obligationId/edit"
+                  params={{ obligationId: o.id }}
+                >
+                  {t('modules.obligations.details.edit')}
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 onClick={() => setCancelling((v) => !v)}
@@ -110,6 +126,11 @@ export function NextStepCard({
                 {t('modules.obligations.action.cancel')}
               </Button>
             </>
+          )}
+          {canManage && o.status === 'REVIEW' && (
+            <Button variant="outline" onClick={() => setWithdrawing(true)}>
+              {t('modules.obligations.withdraw.button')}
+            </Button>
           )}
           {(o.status === 'REVIEW' ||
             o.status === 'OBJECTION' ||
@@ -197,6 +218,16 @@ export function NextStepCard({
             </Button>
           </div>
         )}
+        <ReasonDialog
+          open={withdrawing}
+          title={t('modules.obligations.withdraw.title')}
+          text={t('modules.obligations.withdraw.text')}
+          label={t('modules.obligations.withdraw.reason')}
+          confirm={t('modules.obligations.withdraw.confirm')}
+          busy={act.isPending}
+          onCancel={() => setWithdrawing(false)}
+          onConfirm={(r) => run({ kind: 'withdraw', reason: r })}
+        />
         {escalationPending && (
           <p className="m-0 text-amber-700 text-xs">
             {t('modules.obligations.next.escalationPending')}

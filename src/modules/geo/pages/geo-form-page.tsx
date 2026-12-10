@@ -108,9 +108,9 @@ function GeoForm({
   const provinces = useGeoOptions('PROVINCE')
   const districts = useGeoOptions('DISTRICT', undefined, f.level === 'VILLAGE')
   const editing = Boolean(area)
-  // Projects / companies point at it: moving it would silently move them too.
+  // Projects / companies / branches point at it: moving it would silently move them too.
   const parentLocked = Boolean(
-    area && area.usage.projects + area.usage.companies > 0
+    area && area.usage.projects + area.usage.companies + area.usage.branches > 0
   )
   const check = useGeoCheck({
     level: f.level,

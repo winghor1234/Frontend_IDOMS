@@ -190,6 +190,8 @@ export const en: typeof lo = {
         badge: 'User badge / barcode',
         roles: 'Roles & permissions',
         geo: 'Provinces / districts / villages',
+        branches: 'Branches and branch heads',
+        approvalWorkflows: 'Approval workflows (edit and publish)',
         organization: 'Organization profile',
         branding: 'Logo & branding',
         policies: 'Access policies',

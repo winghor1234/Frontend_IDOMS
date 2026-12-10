@@ -1,4 +1,3 @@
-
 export const coreEndpoints = {
   auth: {
     login: '/auth/login',
@@ -71,7 +70,8 @@ export const coreEndpoints = {
     badgeRegenerate: (id: string) => `/users/${id}/badge/regenerate`,
     /** Devices a member is signed in on (security tab), and signing one out. */
     sessions: (id: string) => `/users/${id}/sessions`,
-    session: (id: string, sessionId: string) => `/users/${id}/sessions/${sessionId}`,
+    session: (id: string, sessionId: string) =>
+      `/users/${id}/sessions/${sessionId}`,
   },
 
   roles: {
@@ -90,7 +90,6 @@ export const coreEndpoints = {
     logo: '/organizations/me/logo',
   },
 
-
   languages: {
     /** Every language the platform knows, flagged with whether this org already has it. */
     catalog: '/languages/catalog',
@@ -99,7 +98,6 @@ export const coreEndpoints = {
     create: '/languages',
     detail: (code: string) => `/languages/${code}`,
   },
-
 
   countries: {
     /** `?shape=grouped|flat` and `?search=` — compose with `toQuery`, never inline. */
@@ -113,6 +111,15 @@ export const coreEndpoints = {
     summary: '/geo/areas/summary',
     check: '/geo/areas/check',
     area: (id: string) => `/geo/areas/${id}`,
+  },
+  branches: {
+    list: '/branches',
+    options: '/branches/options',
+    check: '/branches/check',
+    one: (id: string) => `/branches/${id}`,
+    managers: (id: string) => `/branches/${id}/managers`,
+    manager: (id: string, userId: string) =>
+      `/branches/${id}/managers/${userId}`,
   },
 
   companies: {
@@ -132,6 +139,14 @@ export const coreEndpoints = {
     document: (id: string, docId: string) =>
       `/projects/${id}/documents/${docId}`,
     submit: (id: string) => `/projects/${id}/submit`,
+    summary: '/projects/summary',
+    exportXlsx: '/projects/export.xlsx',
+    history: (id: string) => `/projects/${id}/history`,
+    suspend: (id: string) => `/projects/${id}/suspend`,
+    reactivate: (id: string) => `/projects/${id}/reactivate`,
+    approve: (id: string) => `/projects/${id}/approve`,
+    return: (id: string) => `/projects/${id}/return`,
+    reject: (id: string) => `/projects/${id}/reject`,
   },
 
   obligations: {
@@ -139,15 +154,22 @@ export const coreEndpoints = {
     create: '/obligations',
     types: '/obligations/types',
     stats: '/obligations/stats',
+    summary: '/obligations/summary',
+    exportXlsx: '/obligations/export.xlsx',
     detail: (id: string) => `/obligations/${id}`,
     submit: (id: string) => `/obligations/${id}/submit`,
     approve: (id: string) => `/obligations/${id}/approve`,
     return: (id: string) => `/obligations/${id}/return`,
+    reject: (id: string) => `/obligations/${id}/reject`,
     collect: (id: string) => `/obligations/${id}/collect`,
     escalate: (id: string) => `/obligations/${id}/escalate`,
     payment: (id: string) => `/obligations/${id}/payment`,
     objections: (id: string) => `/obligations/${id}/objections`,
     cancel: (id: string) => `/obligations/${id}/cancel`,
+    withdraw: (id: string) => `/obligations/${id}/withdraw`,
+    documents: (id: string) => `/obligations/${id}/documents`,
+    document: (id: string, docId: string) =>
+      `/obligations/${id}/documents/${docId}`,
   },
   payments: {
     list: '/payments',
@@ -178,7 +200,20 @@ export const coreEndpoints = {
 
   approvals: {
     list: '/approvals',
+    queue: '/approvals/queue',
+    history: '/approvals/history',
+    historyXlsx: '/approvals/history.xlsx',
     detail: (id: string) => `/approvals/${id}`,
+    comments: (id: string) => `/approvals/${id}/comments`,
+    remind: (id: string) => `/approvals/${id}/remind`,
+    preview: '/approvals/preview',
+  },
+
+  approvalWorkflows: {
+    options: '/approval-workflows/options',
+    one: (type: string) => `/approval-workflows/${type}`,
+    draft: (type: string) => `/approval-workflows/${type}/draft`,
+    publish: (type: string) => `/approval-workflows/${type}/publish`,
   },
 
   files: {
@@ -205,7 +240,6 @@ export const coreEndpoints = {
     activityStats: '/system/activity/stats',
     history: (entity: string, id: string) => `/system/history/${entity}/${id}`,
   },
-
 
   translations: {
     detail: (entityType: string, id: string) =>

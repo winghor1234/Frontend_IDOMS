@@ -1,41 +1,34 @@
-import { Link, useNavigate } from '@tanstack/react-router'
-import { Loader2, Plus } from 'lucide-react'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Building2, Download, Plus } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-
+import { useDebounce } from '@/core/hooks/use-debounce'
 import { useCan } from '@/core/permissions/permission-hooks'
-import { errorText } from '@/modules/common/api/errors'
-import {
-  ListToolbar,
-  SearchInput,
-  SortSelect,
-} from '@/modules/common/components/list-toolbar'
-import { Chip } from '@/modules/common/components/status-chip'
-import { useListControls } from '@/modules/common/hooks/use-list-controls'
-import {
-  daysUntil,
-  dmy,
-  EXPIRY_WARN_DAYS,
-} from '@/modules/common/model/constants'
-import { useCreateObligation } from '@/modules/obligations/api/queries'
+import { ListPager } from '@/modules/common/components/list-pager'
+import { NoResults } from '@/modules/common/components/no-results'
+import { SelectionBar } from '@/modules/common/components/selection-bar'
+import { useRowSelection } from '@/modules/common/hooks/use-row-selection'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { EmptyState } from '@/shared/components/states/empty-state'
 import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
-import { useProjectsQuery } from '../api/queries'
-import { ProjectStatusChip } from '../components/project-status-chip'
-import type { ProjectListItem, ProjectSortField } from '../model/types'
-
-const SORT_FIELDS: ProjectSortField[] = [
-  'updated_at',
-  'created_at',
-  'company_name',
-  'code',
-]
+import { projectsApi } from '../api/client'
+import { useProjectSummary, useProjectsQuery } from '../api/queries'
+import { BizFilters, BizTabs } from '../components/biz-filters'
+import { BizMap } from '../components/biz-map'
+import { BizTable } from '../components/biz-table'
+import { useBizActions } from '../hooks/use-biz-actions'
+import { listParams } from '../model/biz.rules'
+import {
+  BIZ_PAGE_SIZE,
+  type BizListSearch,
+  type ProjectListItem,
+} from '../model/types'
 
 /**
- * ຂຶ້ນທະບຽນ — prototype `regList`: the registered companies/projects, each with its business
- * license expiry and "ສ້າງພັນທະ". "＋ ລົງທະບຽນ" starts the duplicate-check flow.
+ * ໜ່ວຍທຸລະກິດ (design `Biz` list): status tabs, search + province / sector filters, the table
+ * (tick rows to export them) or the map, and the row actions.
  */
 export function ProjectsPage() {
   const { t } = useTranslation()
@@ -43,144 +36,155 @@ export function ProjectsPage() {
     keyPrefix: 'modules.projects.list',
   })
   const canManage = useCan('projects.manage')
-  const list = useListControls<ProjectSortField>('updated_at')
-  const { data, isLoading, isError, refetch } = useProjectsQuery({
-    ...list.query,
-    limit: 100,
-  })
-  const sortOptions = SORT_FIELDS.map((f) => ({
-    value: f,
-    label: k(`sort.${f}`),
-  }))
+  const search = useSearch({ from: '/_app/projects/' })
+  const navigate = useNavigate({ from: '/projects/' })
+  const setSearch = (patch: Partial<BizListSearch>) =>
+    navigate({
+      search: (s) => ({ ...s, page: undefined, ...patch }),
+      replace: true,
+    })
+  const q = useDebounce(search.q ?? '', 300)
+  const params = listParams({ ...search, q })
+  const list = useProjectsQuery(params)
+  const summary = useProjectSummary().data
+  const actions = useBizActions()
+  const { selected, toggle, toggleAll, clear } = useRowSelection()
+  const [exporting, setExporting] = useState(false)
+  const rows = list.data?.items ?? []
+  const total = list.data?.total ?? 0
+  const page = search.page ?? 1
+  const filtered = Boolean(search.q || search.province || search.sector)
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title={t('modules.projects.list.title')}
-        description={t('modules.projects.list.description', {
-          count: data?.total ?? 0,
-        })}
-        actions={
-          canManage && (
-            <Button asChild variant="outline" size="sm">
-              <Link to="/projects/register">
-                <Plus className="mr-1.5 h-4 w-4" />
-                {t('modules.projects.list.register')}
-              </Link>
-            </Button>
-          )
-        }
-      />
-
-      <ListToolbar>
-        <SearchInput
-          value={list.search}
-          onChange={list.setSearch}
-          placeholder={k('search')}
-        />
-        <SortSelect
-          sort={list.sort}
-          order={list.order}
-          options={sortOptions}
-          onSort={list.setSort}
-          onOrder={list.setOrder}
-        />
-      </ListToolbar>
-
-      {isLoading ? (
-        <LoadingState />
-      ) : isError ? (
-        <EmptyState
-          title={t('modules.common.loadError')}
-          action={
-            <Button onClick={() => refetch()}>
-              {t('modules.common.retry')}
-            </Button>
-          }
-        />
-      ) : !data?.items.length ? (
-        <EmptyState title={list.isFiltered ? k('emptyFiltered') : k('empty')} />
-      ) : (
-        <div>
-          {data.items.map((p) => (
-            <ProjectRow key={p.id} p={p} />
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** One `.srow`: name · (sector · province · TIN) · license chip · action. */
-function ProjectRow({ p }: { p: ProjectListItem }) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const canCreate = useCan('obligations.manage')
-  const create = useCreateObligation()
-  const days = daysUntil(p.license_expiry_date)
-  const blockedReason =
-    p.status !== 'ACTIVE'
-      ? 'modules.obligations.createNeedsApproval'
-      : !canCreate
-        ? 'modules.obligations.createNoPermission'
-        : null
-
-  async function createObligation() {
+  async function exportXlsx(ids?: string[]) {
+    setExporting(true)
     try {
-      const o = await create.mutateAsync(p.id)
-      toast.success(t('modules.obligations.created'))
-      navigate({
-        to: '/obligations/$obligationId',
-        params: { obligationId: o.id },
-      })
-    } catch (e) {
-      toast.error(errorText(e, t('modules.common.loadError')))
+      await projectsApi.exportXlsx(params, ids)
+    } catch {
+      toast.error(t('modules.common.loadError'))
+    } finally {
+      setExporting(false)
     }
   }
 
+  const rowActions = {
+    onCreateObligation: (p: ProjectListItem) => actions.createObligation(p.id),
+    onSuspend: (p: ProjectListItem) =>
+      actions.askSuspend({ id: p.id, name: p.company.name }),
+    onReactivate: (p: ProjectListItem) =>
+      actions.reactivate({ id: p.id, name: p.company.name }),
+  }
+
   return (
-    <div className="mb-2.5 grid grid-cols-1 items-center gap-2 rounded-xl border bg-card px-4 py-3 sm:grid-cols-[1fr_auto_auto] sm:gap-3.5">
-      <Link
-        to="/projects/$projectId"
-        params={{ projectId: p.id }}
-        className="min-w-0 text-inherit no-underline hover:text-primary"
-      >
-        <b className="flex flex-wrap items-center gap-2">
-          {p.company.name}
-          {p.status !== 'ACTIVE' && <ProjectStatusChip status={p.status} />}
-        </b>
-        <small className="block text-muted-foreground text-sm">
-          {p.name !== p.company.name ? `${p.name} · ` : ''}
-          {t(`modules.projects.sector.${p.sector}`)}
-          {p.province ? ` · ${p.province}` : ''} · {t('modules.common.tin')}{' '}
-          {p.company.tin}
-        </small>
-      </Link>
-      <Chip
-        tone={days !== null && days <= EXPIRY_WARN_DAYS ? 'warn' : 'muted'}
-        className="justify-self-start"
-      >
-        {t('modules.common.expires', {
-          date: dmy(p.license_expiry_date),
+    <div className="space-y-5">
+      <PageHeader
+        title={k('title')}
+        description={k('description', {
+          total: summary?.all ?? 0,
+          expiring: summary?.expiring ?? 0,
         })}
-      </Chip>
-      {/* Always shown, as in the prototype; disabled (with the reason on hover) until the
-          registration is approved or when the user may not create obligations. */}
-      <span
-        className="justify-self-start"
-        title={blockedReason ? t(blockedReason) : undefined}
-      >
-        <Button
-          variant="outline"
-          disabled={create.isPending || blockedReason !== null}
-          onClick={createObligation}
-        >
-          {create.isPending && (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          )}
-          {t('modules.obligations.create')}
-        </Button>
-      </span>
+        actions={
+          <>
+            <Button
+              variant="outline"
+              disabled={exporting}
+              onClick={() => exportXlsx()}
+            >
+              <Download className="mr-2 size-4" />
+              {k('export')}
+            </Button>
+            {canManage && (
+              <Button asChild>
+                <Link to="/projects/register">
+                  <Plus className="mr-2 size-4" />
+                  {k('register')}
+                </Link>
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      <section className="overflow-hidden rounded-lg border bg-card">
+        <BizTabs
+          counts={summary}
+          value={search.tab ?? 'all'}
+          onChange={(tab) =>
+            setSearch({ tab: tab === 'all' ? undefined : tab })
+          }
+        />
+        <BizFilters search={search} found={total} onChange={setSearch} />
+
+        <SelectionBar count={selected.size} onClear={clear}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={exporting}
+            onClick={() => exportXlsx([...selected])}
+          >
+            <Download className="mr-2 size-4" />
+            {t('modules.common.list.exportExcel')}
+          </Button>
+        </SelectionBar>
+
+        {list.isLoading ? (
+          <LoadingState />
+        ) : list.isError ? (
+          <EmptyState
+            title={k('loadError')}
+            description={k('loadErrorText')}
+            action={
+              <Button onClick={() => list.refetch()}>
+                {t('modules.common.retry')}
+              </Button>
+            }
+          />
+        ) : !rows.length ? (
+          <NoResults
+            icon={Building2}
+            title={k('emptyTitle')}
+            text={filtered ? k('emptyFiltered') : k('empty')}
+            onClear={
+              filtered
+                ? () =>
+                    setSearch({
+                      q: undefined,
+                      province: undefined,
+                      sector: undefined,
+                      tab: undefined,
+                    })
+                : undefined
+            }
+          />
+        ) : search.view === 'map' ? (
+          <BizMap key={`${page}-${q}`} rows={rows} />
+        ) : (
+          <BizTable
+            rows={rows}
+            selected={selected}
+            onToggle={toggle}
+            onToggleAll={(on) =>
+              toggleAll(
+                rows.map((r) => r.id),
+                on
+              )
+            }
+            desc={Boolean(search.desc)}
+            onSort={() => setSearch({ desc: search.desc ? undefined : true })}
+            {...rowActions}
+          />
+        )}
+
+        {rows.length > 0 && (
+          <ListPager
+            page={page}
+            pageSize={BIZ_PAGE_SIZE}
+            shown={rows.length}
+            total={total}
+            onPage={(n) => setSearch({ page: n })}
+          />
+        )}
+      </section>
+      {actions.dialog}
     </div>
   )
 }

@@ -4,6 +4,7 @@ import {
   dueNote,
   holderOf,
   returnEntry,
+  submitGap,
   workPath,
 } from '../detail.rules'
 import type { ObligationHistoryEntry, ObligationStatus } from '../types'
@@ -29,6 +30,10 @@ describe('holderOf', () => {
     expect(holderOf({ ...base, status: 'REVIEW' })).toBe('inspection')
     expect(holderOf({ ...base, status: 'VERIFYING' })).toBe('finance')
     expect(holderOf({ ...base, status: 'CANCELLED' })).toBe('none')
+  })
+  it('a list row (no approval / certificate known) follows the status', () => {
+    expect(holderOf({ status: 'NOTIFIED' })).toBe('tracking')
+    expect(holderOf({ status: 'CLOSED' })).toBe('none')
   })
   it('a pending approval waits on inspection', () => {
     const approval = {} as never
@@ -103,5 +108,14 @@ describe('workPath', () => {
       'fix the amount'
     )
     expect(returnEntry({ status: 'NOTIFIED', history })).toBeNull()
+  })
+})
+
+describe('submitGap', () => {
+  it('needs an amount, then evidence', () => {
+    const doc = {} as never
+    expect(submitGap({ amount: '0', documents: [doc] })).toBe('amountRequired')
+    expect(submitGap({ amount: '10', documents: [] })).toBe('evidenceRequired')
+    expect(submitGap({ amount: '10', documents: [doc] })).toBeNull()
   })
 })

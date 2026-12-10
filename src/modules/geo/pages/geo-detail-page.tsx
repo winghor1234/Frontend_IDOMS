@@ -6,6 +6,7 @@ import {
   Landmark,
   Map as MapIcon,
   MapPinned,
+  Network,
   Pencil,
   Plus,
 } from 'lucide-react'
@@ -124,6 +125,13 @@ export function GeoDetailPage() {
               label={k('companies')}
               n={a.usage.companies}
             />
+            <Link to="/branches" className="block hover:bg-muted/50">
+              <UsageRow
+                icon={Network}
+                label={k('branches')}
+                n={a.usage.branches}
+              />
+            </Link>
             <UsageRow
               icon={MapIcon}
               label={k('subAreas')}

@@ -32,6 +32,9 @@ export const PERMISSIONS = {
   CERTIFICATES_SIGN: 'certificates.sign',
   REPORTS_READ: 'reports.read',
   APPROVALS_READ: 'approvals.read',
+  APPROVAL_WORKFLOWS_MANAGE: 'approvals.workflow.manage',
   /** ພູມສາດ admin pages; the pickers are open to every member. */
   GEO_MANAGE: 'geo.manage',
+  /** ສາຂາ admin pages; the branch picker is open to every member. */
+  BRANCHES_MANAGE: 'branches.manage',
 } as const

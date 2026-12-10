@@ -71,6 +71,8 @@ export interface UserDraft {
   email: string
   phone: string
   unit: Unit | ''
+  /** Branch id, '' = none. */
+  branch_id: string
   role_id: string
   method: 'link' | 'password'
   password: string
@@ -83,6 +85,7 @@ export const EMPTY_DRAFT: UserDraft = {
   email: '',
   phone: '',
   unit: '',
+  branch_id: '',
   role_id: '',
   method: 'link',
   password: '',
@@ -97,6 +100,7 @@ export function draftOf(m: Member): UserDraft {
     email: m.email ?? '',
     phone: m.phone ?? '',
     unit: m.unit ?? '',
+    branch_id: m.branch?.id ?? '',
     role_id: m.role_id ?? '',
   }
 }
@@ -144,6 +148,7 @@ const EDITABLE = [
   'email',
   'phone',
   'unit',
+  'branch_id',
   'role_id',
 ] as const
 
@@ -161,6 +166,7 @@ export function invitePayload(d: UserDraft) {
     email: orNull(d.email) ?? undefined,
     role_id: d.role_id,
     unit: d.unit || null,
+    branch_id: d.branch_id || null,
     credential: link ? ('invite' as const) : ('password' as const),
     ...(link
       ? { send_email: true }

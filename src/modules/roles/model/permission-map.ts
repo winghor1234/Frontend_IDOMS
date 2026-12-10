@@ -116,6 +116,11 @@ export const AREAS: AreaDef[] = [
         cells: { view: 'platform.roles.read', manage: 'platform.roles.manage' },
       },
       { key: 'geo', cells: { manage: 'geo.manage' } },
+      { key: 'branches', cells: { manage: 'branches.manage' } },
+      {
+        key: 'approvalWorkflows',
+        cells: { manage: 'approvals.workflow.manage' },
+      },
       {
         key: 'organization',
         cells: { manage: 'platform.organizations.manage' },

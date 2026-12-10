@@ -1,21 +1,58 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { errorText } from '@/modules/common/api/errors'
-import { Field, FormGrid } from '@/modules/common/components/field'
+import { Field } from '@/modules/common/components/field'
 import { Input } from '@/shared/components/ui/input'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { usePutLicenses, useUpdateProject } from '../../api/queries'
-import type { LicensePayload } from '../../model/types'
-import { Actions, nul, type SectionProps } from './shared'
+import type { LicensePayload, ProjectDetail } from '../../model/types'
+import {
+  nul,
+  req,
+  SectionForm,
+  type SectionProps,
+  useSectionSave,
+} from './shared'
 
-export function LegalSection({ project, onDone }: SectionProps) {
-  const { t } = useTranslation()
+const EDITED = ['CA_MOU', 'ECC', 'BUSINESS_LICENSE']
+
+/** The license kinds this form does not edit (EIA, IEE, OTHER) — kept as they are. */
+const keptLicenses = (p: ProjectDetail): LicensePayload[] =>
+  p.licenses
+    .filter((l) => !EDITED.includes(l.type))
+    .map((l) => ({
+      type: l.type as LicensePayload['type'],
+      number: l.number,
+      issued_date: l.issued_date,
+      expiry_date: l.expiry_date,
+    }))
+
+/** A CA/MOU or ECC row, only when a number was typed. */
+const optional = (
+  type: 'CA_MOU' | 'ECC',
+  number: string,
+  date: string
+): LicensePayload[] =>
+  number.trim()
+    ? [
+        {
+          type,
+          number: number.trim(),
+          issued_date: date || null,
+          expiry_date: null,
+        },
+      ]
+    : []
+
+/** 4. ນິຕິກຳ ແລະສັນຍາ — CA/MOU, ECC, the business license period, special conditions. */
+export function LegalSection({ project, formId, onSaved }: SectionProps) {
+  const { t: f } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.form',
+  })
   const find = (type: string) => project.licenses.find((l) => l.type === type)
   const ca = find('CA_MOU')
   const ecc = find('ECC')
   const lic = find('BUSINESS_LICENSE')
-  const [f, setF] = useState({
+  const [v, setV] = useState({
     caNo: ca?.number ?? '',
     caDate: ca?.issued_date ?? '',
     eccNo: ecc?.number ?? '',
@@ -25,130 +62,75 @@ export function LegalSection({ project, onDone }: SectionProps) {
     licEnd: lic?.expiry_date ?? '',
     conditions: project.special_conditions ?? '',
   })
-  const [error, setError] = useState<string>()
   const licenses = usePutLicenses(project.id)
   const update = useUpdateProject(project.id)
+  const { error, fail, run } = useSectionSave(onSaved)
   const set =
-    (k: keyof typeof f) =>
+    (k: keyof typeof v) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setF({ ...f, [k]: e.target.value })
+      setV({ ...v, [k]: e.target.value })
+  const badOrder = Boolean(v.licStart && v.licEnd && v.licEnd <= v.licStart)
 
-  async function save() {
-    if (!f.licNo.trim() || !f.licStart || !f.licEnd)
-      return setError(t('modules.projects.form.licRequired'))
-    setError(undefined)
-    // Keep the license kinds this form does not edit (EIA, IEE, OTHER).
-    const kept: LicensePayload[] = project.licenses
-      .filter((l) => !['CA_MOU', 'ECC', 'BUSINESS_LICENSE'].includes(l.type))
-      .map((l) => ({
-        type: l.type as LicensePayload['type'],
-        number: l.number,
-        issued_date: l.issued_date,
-        expiry_date: l.expiry_date,
-      }))
+  function save() {
+    if (!v.licNo.trim() || !v.licStart || !v.licEnd)
+      return fail(f('licRequired'))
+    if (badOrder) return fail(f('licOrder'))
     const rows: LicensePayload[] = [
       {
         type: 'BUSINESS_LICENSE',
-        number: f.licNo.trim(),
-        issued_date: f.licStart,
-        expiry_date: f.licEnd,
+        number: v.licNo.trim(),
+        issued_date: v.licStart,
+        expiry_date: v.licEnd,
       },
-      ...(f.caNo.trim()
-        ? [
-            {
-              type: 'CA_MOU' as const,
-              number: f.caNo.trim(),
-              issued_date: f.caDate || null,
-              expiry_date: null,
-            },
-          ]
-        : []),
-      ...(f.eccNo.trim()
-        ? [
-            {
-              type: 'ECC' as const,
-              number: f.eccNo.trim(),
-              issued_date: f.eccDate || null,
-              expiry_date: null,
-            },
-          ]
-        : []),
-      ...kept,
+      ...optional('CA_MOU', v.caNo, v.caDate),
+      ...optional('ECC', v.eccNo, v.eccDate),
+      ...keptLicenses(project),
     ]
-    try {
+    return run(async () => {
       await licenses.mutateAsync(rows)
-      if ((project.special_conditions ?? '') !== f.conditions) {
-        await update.mutateAsync({ special_conditions: nul(f.conditions) })
-      }
-      toast.success(t('modules.common.saved'))
-      onDone()
-    } catch (e) {
-      setError(errorText(e, t('modules.common.loadError')))
-    }
+      if ((project.special_conditions ?? '') !== v.conditions)
+        await update.mutateAsync({ special_conditions: nul(v.conditions) })
+    })
   }
 
+  const date = (id: string, k: keyof typeof v) => (
+    <Input id={id} type="date" value={v[k]} onChange={set(k)} />
+  )
+
   return (
-    <>
-      <FormGrid>
-        <Field label={t('modules.projects.form.caNo')} htmlFor="g-ca">
-          <Input id="g-ca" value={f.caNo} onChange={set('caNo')} />
-        </Field>
-        <Field label={t('modules.projects.form.caDate')} htmlFor="g-ca-d">
-          <Input
-            id="g-ca-d"
-            type="date"
-            value={f.caDate}
-            onChange={set('caDate')}
-          />
-        </Field>
-        <Field label={t('modules.projects.form.eccNo')} htmlFor="g-ecc">
-          <Input id="g-ecc" value={f.eccNo} onChange={set('eccNo')} />
-        </Field>
-        <Field label={t('modules.projects.form.eccDate')} htmlFor="g-ecc-d">
-          <Input
-            id="g-ecc-d"
-            type="date"
-            value={f.eccDate}
-            onChange={set('eccDate')}
-          />
-        </Field>
-        <Field label={t('modules.projects.form.licNo')} full htmlFor="g-lic">
-          <Input id="g-lic" value={f.licNo} onChange={set('licNo')} />
-        </Field>
-        <Field label={t('modules.projects.form.licStart')} htmlFor="g-lic-s">
-          <Input
-            id="g-lic-s"
-            type="date"
-            value={f.licStart}
-            onChange={set('licStart')}
-          />
-        </Field>
-        <Field label={t('modules.projects.form.licEnd')} htmlFor="g-lic-e">
-          <Input
-            id="g-lic-e"
-            type="date"
-            value={f.licEnd}
-            onChange={set('licEnd')}
-          />
-        </Field>
-        <Field
-          label={t('modules.projects.form.conditions')}
-          full
-          htmlFor="g-cond"
-        >
-          <Textarea
-            id="g-cond"
-            rows={3}
-            value={f.conditions}
-            onChange={set('conditions')}
-          />
-        </Field>
-      </FormGrid>
-      <Actions
-        busy={licenses.isPending || update.isPending}
-        onSave={save}
-        error={error}
-      />
-    </>
+    <SectionForm id={formId} onSubmit={save} error={error}>
+      <Field label={req(f('caNo'))} htmlFor="g-ca">
+        <Input id="g-ca" value={v.caNo} onChange={set('caNo')} />
+      </Field>
+      <Field label={f('caDate')} htmlFor="g-ca-d">
+        {date('g-ca-d', 'caDate')}
+      </Field>
+      <Field label={req(f('eccNo'))} htmlFor="g-ecc">
+        <Input id="g-ecc" value={v.eccNo} onChange={set('eccNo')} />
+      </Field>
+      <Field label={f('eccDate')} htmlFor="g-ecc-d">
+        {date('g-ecc-d', 'eccDate')}
+      </Field>
+      <Field label={req(f('licNo'))} full htmlFor="g-lic">
+        <Input id="g-lic" value={v.licNo} onChange={set('licNo')} />
+      </Field>
+      <Field label={req(f('licStart'))} htmlFor="g-lic-s">
+        {date('g-lic-s', 'licStart')}
+      </Field>
+      <Field label={req(f('licEnd'))} htmlFor="g-lic-e">
+        {date('g-lic-e', 'licEnd')}
+        {badOrder && (
+          <p className="m-0 text-red-600 text-xs">{f('licOrder')}</p>
+        )}
+      </Field>
+      <Field label={f('conditions')} full htmlFor="g-cond">
+        <Textarea
+          id="g-cond"
+          rows={3}
+          value={v.conditions}
+          onChange={set('conditions')}
+        />
+      </Field>
+    </SectionForm>
   )
 }

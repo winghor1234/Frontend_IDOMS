@@ -49,6 +49,7 @@ export const lo = {
       usage: {
         projects: '{{n}} ທຸລະກິດ',
         companies: '{{n}} ບໍລິສັດ',
+        branches: '{{n}} ສາຂາ',
         children: '{{n}} ພື້ນທີ່ຍ່ອຍ',
       },
       cantDelete:
@@ -66,6 +67,7 @@ export const lo = {
       usageTitle: 'ການນຳໃຊ້ຂໍ້ມູນນີ້',
       projects: 'ໜ່ວຍທຸລະກິດ',
       companies: 'ບໍລິສັດ',
+      branches: 'ສາຂາ',
       subAreas: 'ພື້ນທີ່ຍ່ອຍ',
       displayTitle: 'ການສະແດງຜົນ',
       inPicker: 'ໃນຕົວເລືອກ',

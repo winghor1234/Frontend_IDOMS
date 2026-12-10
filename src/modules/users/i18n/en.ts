@@ -37,7 +37,7 @@ export const en: typeof lo = {
       col: {
         user: 'User',
         role: 'Role',
-        unit: 'Unit',
+        unit: 'Unit / branch',
         status: 'Status',
         lastUsed: 'Last used',
         actions: 'Actions',
@@ -127,6 +127,7 @@ export const en: typeof lo = {
         email: 'Email',
         phone: 'Phone',
         unit: 'Unit',
+        branch: 'Branch',
         role: 'Role',
         created: 'Created',
       },
@@ -175,6 +176,7 @@ export const en: typeof lo = {
         emailFormat: 'Not a valid email',
         phone: 'Phone',
         unit: 'Unit',
+        branch: 'Branch',
         identityLocked:
           'You cannot change the username and email of this account (yourself, the owner, or another administrator).',
         what: 'What can they do?',

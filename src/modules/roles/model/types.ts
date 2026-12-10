@@ -1,3 +1,8 @@
+import {
+  searchFlag,
+  searchId,
+  searchText,
+} from '@/modules/common/model/search-params'
 /** A role as `/roles` returns it — system roles are global and locked, custom ones belong to the org. */
 export interface Role {
   id: string
@@ -56,24 +61,21 @@ export interface RoleDetailSearch {
   saved?: boolean
 }
 
-const text = (v: unknown) =>
-  typeof v === 'string' && v.trim() ? v.trim() : undefined
-
 export function parseRoleListSearch(
   raw: Record<string, unknown>
 ): RoleListSearch {
   const tab = ROLE_TABS.find((t) => t === raw.tab)
-  return { tab: tab === 'all' ? undefined : tab, q: text(raw.q) }
+  return { tab: tab === 'all' ? undefined : tab, q: searchText(raw.q) }
 }
 
 export function parseRoleCreateSearch(
   raw: Record<string, unknown>
 ): RoleCreateSearch {
-  return { from: text(raw.from) }
+  return { from: searchId(raw.from) }
 }
 
 export function parseRoleDetailSearch(
   raw: Record<string, unknown>
 ): RoleDetailSearch {
-  return { saved: raw.saved === true || raw.saved === 'true' || undefined }
+  return { saved: searchFlag(raw.saved) }
 }

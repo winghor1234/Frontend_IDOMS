@@ -49,6 +49,6 @@ export function missingFields(f: GeoFormValues): GeoFormField[] {
 
 /** Non-zero usage parts, for "ຖືກອ້າງອີງໂດຍ 2 ທຸລະກິດ, 5 ພື້ນທີ່ຍ່ອຍ". */
 export const usageParts = (u: GeoUsage) =>
-  (['projects', 'companies', 'children'] as const)
+  (['projects', 'companies', 'branches', 'children'] as const)
     .filter((k) => u[k] > 0)
     .map((k) => ({ key: k, n: u[k] }))

@@ -1,4 +1,4 @@
-import { useParams } from '@tanstack/react-router'
+import { useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -30,6 +30,7 @@ export function ObligationDetailPage() {
     isError,
     refetch,
   } = useObligationQuery(obligationId)
+  const { act } = useSearch({ from: '/_app/obligations/$obligationId' })
   const [verified, setVerified] = useState<Payment | null>(null)
 
   if (isLoading) return <LoadingState />
@@ -49,7 +50,7 @@ export function ObligationDetailPage() {
   return (
     <div className="space-y-5">
       <DetailHeader o={o} />
-      <NextStepCard o={o} onVerified={setVerified} />
+      <NextStepCard o={o} open={act} onVerified={setVerified} />
       <ApprovalCard o={o} />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <DetailTabs o={o} />

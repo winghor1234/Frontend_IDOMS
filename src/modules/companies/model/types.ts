@@ -37,6 +37,8 @@ export interface Company {
   email: string | null
   note: string | null
   primary_contact: CompanyContact | null
+  /** ສາຂາຮັບຜິດຊອບ (organizational only). */
+  branch: { id: string; name: string } | null
   project_count: number
 }
 
@@ -55,6 +57,7 @@ export type UpdateCompanyPayload = Partial<{
   tin: string
   name: string
   name_en: string | null
+  branch_id: string | null
 }>
 
 export interface PrimaryContactPayload {

@@ -107,6 +107,13 @@ export const navGroups: readonly NavGroup[] = [
         label: 'sidebar.moduleNav.approvals',
         path: ROUTES.APPROVALS,
         icon: 'ClipboardCheck',
+        excludePaths: [ROUTES.APPROVALS_HISTORY],
+        permission: PERMISSIONS.APPROVALS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.approvalsHistory',
+        path: ROUTES.APPROVALS_HISTORY,
+        icon: 'History',
         permission: PERMISSIONS.APPROVALS_READ,
       },
     ],
@@ -163,6 +170,18 @@ export const navGroups: readonly NavGroup[] = [
         path: ROUTES.GEO,
         icon: 'MapPin',
         permission: PERMISSIONS.GEO_MANAGE,
+      },
+      {
+        label: 'sidebar.moduleNav.branches',
+        path: ROUTES.BRANCHES,
+        icon: 'Building2',
+        permission: PERMISSIONS.BRANCHES_MANAGE,
+      },
+      {
+        label: 'sidebar.moduleNav.approvalWorkflows',
+        path: ROUTES.APPROVAL_WORKFLOWS,
+        icon: 'SlidersHorizontal',
+        permission: PERMISSIONS.APPROVALS_READ,
       },
       {
         label: 'sidebar.moduleNav.users',

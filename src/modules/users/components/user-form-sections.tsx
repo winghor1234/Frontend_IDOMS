@@ -1,6 +1,7 @@
 import { KeyRound, Lock, Mail, User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/core/utils/cn'
+import { BranchPicker } from '@/modules/branches/components/branch-picker'
 import {
   Field,
   FormGrid,
@@ -57,12 +58,15 @@ export function WhoSection({
   tried,
   username,
   lockIdentity,
+  savedBranch,
 }: {
   d: UserDraft
   set: Set
   tried: boolean
   username: 'taken' | 'free' | null
   lockIdentity: boolean
+  /** The member's saved branch (kept in the picker even when switched off). */
+  savedBranch?: { id: string; name: string } | null
 }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.users.form',
@@ -125,7 +129,7 @@ export function WhoSection({
             onChange={(e) => set({ phone: e.target.value })}
           />
         </Field>
-        <Field label={k('unit')} htmlFor="u-unit" full>
+        <Field label={k('unit')} htmlFor="u-unit">
           <SimpleSelect
             id="u-unit"
             value={d.unit || NONE}
@@ -134,6 +138,14 @@ export function WhoSection({
               { value: NONE, label: '—' },
               ...UNITS.map((x) => ({ value: x, label: u(x) })),
             ]}
+          />
+        </Field>
+        <Field label={k('branch')} htmlFor="u-branch">
+          <BranchPicker
+            id="u-branch"
+            value={d.branch_id}
+            current={savedBranch}
+            onChange={(branch_id) => set({ branch_id })}
           />
         </Field>
       </FormGrid>

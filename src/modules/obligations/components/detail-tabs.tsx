@@ -12,9 +12,10 @@ import {
 } from '@/shared/components/ui/tabs'
 import type { ObligationDetail } from '../model/types'
 import { DetailsCard } from './details-card'
+import { EvidenceCard } from './evidence-card'
 import { HistoryCard, ObjectionsCard, PaymentsCard } from './obligation-cards'
 
-/** Redesign detail tabs: details · payments · reminders · history (with counts). */
+/** Redesign detail tabs: details · payments · evidence · reminders · history (with counts). */
 export function DetailTabs({ o }: { o: ObligationDetail }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.obligations.detail.tab',
@@ -25,6 +26,9 @@ export function DetailTabs({ o }: { o: ObligationDetail }) {
         <TabsTrigger value="details">{k('details')}</TabsTrigger>
         <TabsTrigger value="payments">
           {k('payments')} <Count n={o.payments.length} />
+        </TabsTrigger>
+        <TabsTrigger value="evidence">
+          {k('evidence')} <Count n={o.documents.length} />
         </TabsTrigger>
         <TabsTrigger value="reminders">{k('reminders')}</TabsTrigger>
         <TabsTrigger value="history">
@@ -38,6 +42,9 @@ export function DetailTabs({ o }: { o: ObligationDetail }) {
       <TabsContent value="payments" className="space-y-4">
         <PaymentProgress o={o} />
         {o.payments.length > 0 && <PaymentsCard o={o} />}
+      </TabsContent>
+      <TabsContent value="evidence">
+        <EvidenceCard o={o} />
       </TabsContent>
       <TabsContent value="reminders">
         <RemindersCard o={o} />

@@ -1,32 +1,35 @@
-import { Loader2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { errorText } from '@/modules/common/api/errors'
 import { filesApi } from '@/modules/common/api/files'
+import { FilePickButton } from '@/modules/common/components/file-pick-button'
 import { Chip } from '@/modules/common/components/status-chip'
-import { Button } from '@/shared/components/ui/button'
+import { useOpenFile } from '@/modules/common/hooks/use-open-file'
 import { Input } from '@/shared/components/ui/input'
 import { useAddDocument, useRemoveDocument } from '../../api/queries'
 import { DOCUMENT_TYPES, type DocumentType } from '../../model/types'
 import type { SectionProps } from './shared'
 
-export function DocumentsSection({ project, onDone }: SectionProps) {
+/** 7. ເອກະສານແນບ — files upload at once, so submitting only moves on. */
+export function DocumentsSection({ project, formId, onSaved }: SectionProps) {
   const { t } = useTranslation()
   const add = useAddDocument(project.id)
   const remove = useRemoveDocument(project.id)
   const [busyType, setBusyType] = useState<DocumentType | null>(null)
   const [otherTitle, setOtherTitle] = useState('')
 
-  async function upload(type: DocumentType, files: FileList | null) {
-    if (!files?.length) return
+  const openFile = useOpenFile()
+
+  async function upload(type: DocumentType, files: File[]) {
     if (type === 'OTHER' && !otherTitle.trim()) {
       toast.error(t('modules.projects.docs.otherTitleRequired'))
       return
     }
     setBusyType(type)
     try {
-      for (const file of Array.from(files)) {
+      for (const file of files) {
         const uploaded = await filesApi.upload(file)
         await add.mutateAsync({
           doc_type: type,
@@ -42,17 +45,17 @@ export function DocumentsSection({ project, onDone }: SectionProps) {
     }
   }
 
-  async function openFile(fileId: string) {
-    try {
-      const f = await filesApi.get(fileId)
-      if (f.url) window.open(f.url, '_blank', 'noopener')
-    } catch (e) {
-      toast.error(errorText(e, t('modules.common.loadError')))
-    }
-  }
-
   return (
-    <div>
+    <form
+      id={formId}
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSaved()
+      }}
+    >
+      <p className="mt-0 mb-3 text-muted-foreground text-sm">
+        {t('modules.projects.docs.accept')}
+      </p>
       {DOCUMENT_TYPES.map((type) => {
         const docs = project.documents.filter((d) => d.doc_type === type)
         return (
@@ -60,15 +63,7 @@ export function DocumentsSection({ project, onDone }: SectionProps) {
             key={type}
             className="mb-2.5 space-y-2 rounded-xl border bg-card px-4 py-3"
           >
-            <b className="block">
-              {t(`modules.projects.docs.${type}`)}
-              {type !== 'OTHER' && (
-                <span className="font-normal text-muted-foreground">
-                  {' '}
-                  ({t('modules.projects.docs.accept')})
-                </span>
-              )}
-            </b>
+            <b className="block">{t(`modules.projects.docs.${type}`)}</b>
             {type === 'OTHER' && (
               <Input
                 placeholder={t('modules.projects.docs.otherTitle')}
@@ -77,33 +72,13 @@ export function DocumentsSection({ project, onDone }: SectionProps) {
               />
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
+              <FilePickButton
+                label={t('modules.projects.docs.choose')}
+                busyLabel={t('modules.projects.docs.uploading')}
+                busy={busyType === type}
                 disabled={busyType !== null}
-              >
-                <label className="cursor-pointer">
-                  {busyType === type ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {t('modules.projects.docs.uploading')}
-                    </>
-                  ) : (
-                    t('modules.projects.docs.choose')
-                  )}
-                  <input
-                    type="file"
-                    multiple
-                    hidden
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    onChange={(e) => {
-                      void upload(type, e.target.files)
-                      e.target.value = ''
-                    }}
-                  />
-                </label>
-              </Button>
+                onFiles={(files) => void upload(type, files)}
+              />
               {docs.length === 0 && (
                 <span className="text-muted-foreground text-sm">
                   {t('modules.projects.docs.none')}
@@ -139,9 +114,6 @@ export function DocumentsSection({ project, onDone }: SectionProps) {
           </div>
         )
       })}
-      <Button className="mt-2" onClick={onDone}>
-        {t('modules.projects.docs.done')}
-      </Button>
-    </div>
+    </form>
   )
 }
