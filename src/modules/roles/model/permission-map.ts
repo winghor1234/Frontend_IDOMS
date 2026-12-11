@@ -126,13 +126,6 @@ export const AREAS: AreaDef[] = [
         cells: { manage: 'platform.organizations.manage' },
       },
       { key: 'branding', cells: { manage: 'platform.branding.manage' } },
-      {
-        key: 'policies',
-        cells: {
-          view: 'platform.policies.read',
-          manage: 'platform.policies.manage',
-        },
-      },
     ],
   },
   {

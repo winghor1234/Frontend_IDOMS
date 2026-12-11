@@ -194,7 +194,6 @@ export const en: typeof lo = {
         approvalWorkflows: 'Approval workflows (edit and publish)',
         organization: 'Organization profile',
         branding: 'Logo & branding',
-        policies: 'Access policies',
         auditLog: 'Audit log',
         activity: 'Activity history',
         recordHistory: 'Record change history',

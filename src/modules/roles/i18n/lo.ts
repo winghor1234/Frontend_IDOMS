@@ -188,7 +188,6 @@ export const lo = {
         approvalWorkflows: 'ຂັ້ນຕອນອະນຸມັດ (ແກ້ໄຂ ແລະເຜີຍແຜ່)',
         organization: 'ຂໍ້ມູນອົງກອນ',
         branding: 'ໂລໂກ້ ແລະຮູບແບບ',
-        policies: 'ນະໂຍບາຍການເຂົ້າເຖິງ',
         auditLog: 'ບັນທຶກການກວດສອບ',
         activity: 'ປະຫວັດກິດຈະກຳ',
         recordHistory: 'ປະຫວັດການແກ້ໄຂລາຍການ',
