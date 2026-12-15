@@ -17,3 +17,36 @@ export interface ReminderRunResult {
   skipped: number
   failed: number
 }
+
+/** Must match backend `RULE_OFFSETS` / `TEMPLATE_CODES` / `RULE_CHANNELS`. */
+export const RULE_OFFSETS = [30, 15, 7, -1, -7] as const
+export type RuleOffset = (typeof RULE_OFFSETS)[number]
+export const TEMPLATE_CODES = [
+  'BEFORE_DUE',
+  'NEAR_DUE',
+  'OVERDUE',
+  'SECOND_NOTICE',
+] as const
+export type TemplateCode = (typeof TEMPLATE_CODES)[number]
+export const RULE_CHANNELS = ['SMS', 'EMAIL'] as const
+export type RuleChannel = (typeof RULE_CHANNELS)[number]
+
+/** One reminder point of the department (ຕັ້ງຄ່າການເຕືອນ). */
+export interface ReminderRule {
+  offset_days: RuleOffset
+  is_active: boolean
+  channels: RuleChannel[]
+  template_code: TemplateCode
+}
+
+export interface ReminderSettings {
+  rules: ReminderRule[]
+  /** False = nothing saved yet: the defaults are in use. */
+  saved: boolean
+  templates: { code: TemplateCode; name: string }[]
+  /** Each wording at each point (key = offset), filled with a sample obligation. */
+  previews: Record<
+    TemplateCode,
+    Record<string, { short: string; subject: string }>
+  >
+}

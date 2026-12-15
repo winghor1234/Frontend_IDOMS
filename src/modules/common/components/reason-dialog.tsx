@@ -12,14 +12,20 @@ import {
 } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { PillButton } from './pills'
 
-/** A confirm dialog that needs a written reason (e.g. "ດຶງກັບມາແກ້ໄຂ"). */
+/**
+ * A confirm dialog that needs a written reason ("ດຶງກັບມາແກ້ໄຂ", "ປະຕິເສດການຊຳລະ"). `quick` = ready
+ * reasons the user can tap to fill the box.
+ */
 export function ReasonDialog({
   open,
   title,
   text,
   label,
   confirm,
+  quick,
+  danger,
   busy,
   onCancel,
   onConfirm,
@@ -29,6 +35,8 @@ export function ReasonDialog({
   text: string
   label: string
   confirm: string
+  quick?: string[]
+  danger?: boolean
   busy: boolean
   onCancel: () => void
   onConfirm: (reason: string) => void
@@ -50,6 +58,19 @@ export function ReasonDialog({
           <Label htmlFor="reason-text" className="font-semibold">
             {label}
           </Label>
+          {quick && (
+            <div className="flex flex-wrap gap-1.5 pb-1">
+              {quick.map((q) => (
+                <PillButton
+                  key={q}
+                  pressed={reason === q}
+                  onClick={() => setReason(q)}
+                >
+                  {q}
+                </PillButton>
+              ))}
+            </div>
+          )}
           <Textarea
             id="reason-text"
             rows={3}
@@ -63,6 +84,7 @@ export function ReasonDialog({
             {t('modules.common.cancel')}
           </Button>
           <Button
+            variant={danger ? 'destructive' : 'default'}
             disabled={!reason.trim() || busy}
             onClick={() => onConfirm(reason.trim())}
           >

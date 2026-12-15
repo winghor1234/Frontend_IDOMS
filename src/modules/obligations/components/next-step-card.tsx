@@ -8,12 +8,10 @@ import { useCan } from '@/core/permissions/permission-hooks'
 import { useCertificateAction } from '@/modules/certificates/api/queries'
 import { CertificateStatusChip } from '@/modules/certificates/components/certificate-doc'
 import { errorText } from '@/modules/common/api/errors'
+import { ReasonDialog } from '@/modules/common/components/reason-dialog'
 import { dmy, kip } from '@/modules/common/model/constants'
-import {
-  methodLabel,
-  PaymentActions,
-} from '@/modules/payments/components/payment-actions'
-import { RecordPaymentForm } from '@/modules/payments/components/record-payment-form'
+import { PaymentActions } from '@/modules/payments/components/payment-actions'
+import { methodLabel } from '@/modules/payments/components/payment-status-chip'
 import type { Payment } from '@/modules/payments/model/types'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -25,9 +23,10 @@ import {
 import { Input } from '@/shared/components/ui/input'
 import { useObligationAction } from '../api/queries'
 import { type DetailAct, submitGap } from '../model/detail.rules'
+import { canFollowUp } from '../model/follow-up.rules'
 import type { ObligationDetail } from '../model/types'
+import { ChaseActions } from './chase-actions'
 import { ObjectionForm, ObjectionSummary } from './objection-form'
-import { ReasonDialog } from './reason-dialog'
 
 /** The prototype's `.card.next`: what happens now, and the buttons that move it on. */
 export function NextStepCard({
@@ -45,7 +44,6 @@ export function NextStepCard({
   const canRecord = useCan('payments.record')
   const act = useObligationAction(o.id)
   const [cancelling, setCancelling] = useState(false)
-  const [paying, setPaying] = useState(open === 'payment')
   const [objecting, setObjecting] = useState(open === 'objection')
   const [withdrawing, setWithdrawing] = useState(false)
   const pending = o.payments.find((p) => p.status === 'PENDING_VERIFY')
@@ -141,9 +139,11 @@ export function NextStepCard({
               </Link>
             </Button>
           )}
-          {payable && !paying && (
-            <Button onClick={() => setPaying(true)}>
-              {t('modules.obligations.action.recordPayment')}
+          {payable && (
+            <Button asChild>
+              <Link to="/finance/record" search={{ obligation: o.id }}>
+                {t('modules.obligations.action.recordPayment')}
+              </Link>
             </Button>
           )}
           {canManage && o.status === 'NOTIFIED' && (
@@ -155,15 +155,7 @@ export function NextStepCard({
               {t('modules.obligations.action.collect')}
             </Button>
           )}
-          {payable && o.status === 'COLLECTING' && (
-            <Button
-              variant="outline"
-              disabled={act.isPending}
-              onClick={() => run({ kind: 'escalate' })}
-            >
-              {t('modules.obligations.action.escalate')}
-            </Button>
-          )}
+          <ChaseActions o={o} requestOpen={!!o.approval} />
           {objectable && !objecting && (
             <Button variant="outline" onClick={() => setObjecting(true)}>
               {t('modules.objections.file')}
@@ -177,9 +169,6 @@ export function NextStepCard({
           <div className="rounded-lg border bg-muted/30 p-3">
             <ObjectionSummary x={pendingObjection} />
           </div>
-        )}
-        {payable && paying && (
-          <RecordPaymentForm o={o} onDone={() => setPaying(false)} />
         )}
         {o.status === 'VERIFYING' && pending && (
           <>
@@ -228,6 +217,11 @@ export function NextStepCard({
           onCancel={() => setWithdrawing(false)}
           onConfirm={(r) => run({ kind: 'withdraw', reason: r })}
         />
+        {!canManage && !canRecord && canFollowUp(o.status) && (
+          <p className="m-0 text-muted-foreground text-xs">
+            {t('modules.obligations.next.readOnly')}
+          </p>
+        )}
         {escalationPending && (
           <p className="m-0 text-amber-700 text-xs">
             {t('modules.obligations.next.escalationPending')}

@@ -8,9 +8,9 @@ import { moduleKey } from '@/core/api/query-keys'
 import { approvalsKeys } from '@/modules/approvals/api/queries'
 import { type DecisionInput, sendDecision } from '@/modules/common/api/decision'
 import { paymentsKeys } from '@/modules/payments/api/queries'
-import type { RecordPaymentPayload } from '@/modules/payments/model/types'
 import type {
   CreateObligationPayload,
+  FollowUpPayload,
   ObjectionPayload,
   ObligationDetail,
   ObligationFilters,
@@ -25,6 +25,8 @@ export const obligationsKeys = {
     [...obligationsKeys.lists(), params] as const,
   detail: (id: string) => [...obligationsKeys.all, 'detail', id] as const,
   types: () => [...obligationsKeys.all, 'types'] as const,
+  terms: (projectId: string, typeId?: string) =>
+    [...obligationsKeys.all, 'terms', projectId, typeId ?? null] as const,
   summary: (filters: ObligationFilters) =>
     [...obligationsKeys.lists(), 'summary', filters] as const,
 }
@@ -66,6 +68,15 @@ export function useObligationSummary(filters: ObligationFilters) {
     queryFn: () => obligationsApi.summary(filters),
     placeholderData: keepPreviousData,
     staleTime: 15_000,
+  })
+}
+
+/** The form's defaults for a business (and a type): cycle, amount, due date — from a period when one applies. */
+export function useDefaultTerms(projectId?: string, typeId?: string) {
+  return useQuery({
+    queryKey: obligationsKeys.terms(projectId ?? '', typeId),
+    queryFn: () => obligationsApi.defaultTerms(projectId ?? '', typeId),
+    enabled: Boolean(projectId),
   })
 }
 
@@ -113,9 +124,9 @@ export function useObligationAction(id: string) {
       v:
         | { kind: 'submit' }
         | { kind: 'collect' }
-        | { kind: 'escalate' }
+        | { kind: 'escalate'; reason: string }
+        | { kind: 'followUp'; body: FollowUpPayload }
         | { kind: 'objection'; body: ObjectionPayload }
-        | { kind: 'payment'; body: RecordPaymentPayload }
         | { kind: 'cancel'; reason: string }
         | { kind: 'withdraw'; reason: string }
     ) => {
@@ -125,11 +136,11 @@ export function useObligationAction(id: string) {
         case 'collect':
           return obligationsApi.collect(id)
         case 'escalate':
-          return obligationsApi.escalate(id)
+          return obligationsApi.escalate(id, v.reason)
+        case 'followUp':
+          return obligationsApi.followUp(id, v.body)
         case 'objection':
           return obligationsApi.fileObjection(id, v.body)
-        case 'payment':
-          return obligationsApi.recordPayment(id, v.body)
         case 'cancel':
           return obligationsApi.cancel(id, v.reason)
         case 'withdraw':

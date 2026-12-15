@@ -67,8 +67,7 @@ function UserForm({
   const set = (patch: Partial<UserDraft>) => setD({ ...d, ...patch })
   const save = useUserWrite(async () => {
     if (!editing) return saveCreate()
-    await saveEdit(editing)
-    return null
+    return saveEdit(editing)
   })
 
   const sameName = d.username.trim() === base.username.trim()
@@ -122,7 +121,7 @@ function UserForm({
           to: '/platform/users/$userId',
           params: { userId: editing.id },
         })
-      } else if (r) {
+      } else if (r && typeof r === 'object') {
         onCreated?.({
           id: r.user.id,
           name: d.name.trim(),

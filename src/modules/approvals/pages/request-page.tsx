@@ -84,7 +84,7 @@ function RequestView({ detail }: { detail: ApprovalDetail }) {
           name: r.submitted_by_name ?? '—',
           date: formatDate(r.submitted_at),
         })}
-        actions={<RecordLink request={r} />}
+        actions={<RecordLink detail={detail} />}
       />
 
       {sla?.bucket === 'late' && (
@@ -149,8 +149,9 @@ function RequestView({ detail }: { detail: ApprovalDetail }) {
 }
 
 /** "ເບິ່ງ…" — opens the record the request decides. */
-function RecordLink({ request: r }: { request: ApprovalDetail['request'] }) {
+function RecordLink({ detail }: { detail: ApprovalDetail }) {
   const { t } = useTranslation()
+  const r = detail.request
   if (r.entity_type === 'project')
     return (
       <Button asChild variant="outline">

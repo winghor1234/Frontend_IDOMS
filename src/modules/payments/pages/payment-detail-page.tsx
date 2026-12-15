@@ -1,10 +1,14 @@
 import { Link, useParams } from '@tanstack/react-router'
-import { FileQuestion } from 'lucide-react'
+import {
+  Award,
+  CheckCircle2,
+  FileQuestion,
+  Receipt,
+  XCircle,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useCan } from '@/core/permissions/permission-hooks'
-import { formatDate } from '@/core/utils/date'
 import { Banner } from '@/modules/common/components/banner'
 import { DetailTitle } from '@/modules/common/components/detail-title'
 import { SummaryStrip } from '@/modules/common/components/summary-strip'
@@ -19,24 +23,23 @@ import {
   CardTitle,
 } from '@/shared/components/ui/card'
 import { usePaymentQuery } from '../api/queries'
+import { EvidenceCard } from '../components/evidence-card'
+import { MatchCard } from '../components/match-card'
+import { PaymentLog } from '../components/payment-log'
+import { PaymentNextStep } from '../components/payment-next-step'
 import {
   methodLabel,
-  PaymentActions,
   PaymentStatusChip,
-  VerifiedDialog,
-} from '../components/payment-actions'
-import type { Payment } from '../model/types'
+} from '../components/payment-status-chip'
+import type { Payment, PaymentDetail } from '../model/types'
 
-/** One payment — redesign `detail`: summary, what it pays for, and the next step aside. */
+/** One payment (design `Fin` detail): slip + amount check | next step + history. */
 export function PaymentDetailPage() {
   const { t } = useTranslation()
-  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
   const { paymentId } = useParams({ from: '/_app/finance/payments/$paymentId' })
-  const { data: p, isLoading, isError, refetch } = usePaymentQuery(paymentId)
-  const [verified, setVerified] = useState<Payment | null>(null)
-
+  const { data: p, isLoading, refetch } = usePaymentQuery(paymentId)
   if (isLoading) return <LoadingState />
-  if (isError || !p)
+  if (!p)
     return (
       <EmptyState
         title={t('modules.common.loadError')}
@@ -45,7 +48,13 @@ export function PaymentDetailPage() {
         }
       />
     )
+  return <PaymentView key={p.id} p={p} />
+}
 
+function PaymentView({ p }: { p: PaymentDetail }) {
+  const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
+  const [verified, setVerified] = useState<Payment | null>(null)
   const first = p.obligations[0]
 
   return (
@@ -61,15 +70,13 @@ export function PaymentDetailPage() {
             <PaymentStatusChip status={p.status} />
           </>
         }
-        sub={
-          <>
-            {p.company.name}
-            {first ? ` · ${first.code}` : ''}
-            {p.recorded_by
-              ? ` · ${k('recordedBy', { name: p.recorded_by.name })}`
-              : ''}
-          </>
-        }
+        sub={[
+          p.company.name,
+          first?.code,
+          p.recorded_by && k('recordedBy', { name: p.recorded_by.name }),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
         actions={
           first && (
             <Button asChild variant="outline">
@@ -84,11 +91,7 @@ export function PaymentDetailPage() {
         }
       />
 
-      {p.status === 'NEED_EVIDENCE' && p.reject_reason && (
-        <Banner tone="warn" icon={FileQuestion}>
-          {k('askedEvidence', { reason: p.reject_reason })}
-        </Banner>
-      )}
+      <StatusBanner p={p} verified={verified} />
 
       <SummaryStrip
         cells={[
@@ -100,96 +103,88 @@ export function PaymentDetailPage() {
       />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              {k('detail.allocation')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {p.obligations.map((o) => (
-              <div
-                key={o.id}
-                className="flex flex-wrap items-start justify-between gap-2 border-b pb-3 last:border-b-0 last:pb-0"
-              >
-                <div>
-                  <Link
-                    to="/obligations/$obligationId"
-                    params={{ obligationId: o.id }}
-                    className="font-medium text-primary"
-                  >
-                    {o.code}
-                  </Link>{' '}
-                  · {o.type}
-                  <small className="block text-muted-foreground">
-                    {o.project.code} · {o.project.name}
-                  </small>
-                </div>
-                <b className="tabular-nums">{kip(o.amount)}</b>
-              </div>
-            ))}
-            {p.note && (
-              <p className="m-0 text-muted-foreground">
-                {k('detail.note')}: {p.note}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border-primary border-l-4">
-          <CardHeader>
-            <CardTitle className="text-base">{k('detail.next')}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <NextStep p={p} onVerified={setVerified} />
-          </CardContent>
-        </Card>
+        <div className="space-y-4">
+          <EvidenceCard evidence={p.evidence} />
+          {p.obligations.map((o) => (
+            <MatchCard key={o.id} p={p} o={o} />
+          ))}
+          {p.note && (
+            <p className="m-0 text-muted-foreground text-sm">
+              {k('detail.note')}: {p.note}
+            </p>
+          )}
+        </div>
+        <aside className="space-y-4">
+          <Card className="border-primary border-l-4">
+            <CardHeader>
+              <CardTitle className="text-base">{k('detail.next')}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2 text-sm">
+              <PaymentNextStep p={p} onVerified={setVerified} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{k('detail.history')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PaymentLog log={p.log} />
+            </CardContent>
+          </Card>
+        </aside>
       </div>
-      <VerifiedDialog payment={verified} onClose={() => setVerified(null)} />
     </div>
   )
 }
 
-function NextStep({
+/** Just verified (receipt + certificate next) / rejected (why) / asked for more evidence. */
+function StatusBanner({
   p,
-  onVerified,
+  verified,
 }: {
-  p: Payment
-  onVerified: (p: Payment) => void
+  p: PaymentDetail
+  verified: Payment | null
 }) {
   const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
-  const canVerify = useCan('payments.verify')
-  const first = p.obligations[0]
-
-  if (p.status === 'VERIFIED')
+  if (verified) {
+    const closed = verified.obligations.every((o) => o.status === 'CLOSED')
     return (
-      <p className="m-0">
-        {k('detail.verified', { no: p.receipt_no })}
-        {p.verified_by && p.verified_at && (
-          <small className="block text-muted-foreground">
-            {p.verified_by.name} · {formatDate(p.verified_at)}
-          </small>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex-1">
+          <Banner tone="ok" icon={CheckCircle2}>
+            {k(closed ? 'done.closed' : 'done.partial', {
+              no: verified.receipt_no,
+            })}
+          </Banner>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/finance/receipts/$paymentId" params={{ paymentId: p.id }}>
+            <Receipt className="mr-1.5 size-4" />
+            {k('viewReceipt')}
+          </Link>
+        </Button>
+        {closed && (
+          <Button asChild size="sm">
+            <Link to="/certificates">
+              <Award className="mr-1.5 size-4" />
+              {k('done.toCertificate')}
+            </Link>
+          </Button>
         )}
-      </p>
+      </div>
     )
-  if (p.status !== 'PENDING_VERIFY')
+  }
+  if (p.status === 'REJECTED')
     return (
-      <p className="m-0 text-muted-foreground">{k('detail.backToTracking')}</p>
+      <Banner tone="bad" icon={XCircle}>
+        {k('rejectedBanner', { reason: p.reject_reason ?? '—' })}
+      </Banner>
     )
-  if (!canVerify)
-    return <p className="m-0 text-muted-foreground">{k('waitingFinance')}</p>
-  return (
-    <>
-      <p className="m-0 text-muted-foreground">{k('detail.checkHint')}</p>
-      <PaymentActions
-        p={{
-          ...p,
-          recorded_by: p.recorded_by?.id ?? null,
-          company: p.company.name,
-          obligation: first ? `${first.code} · ${first.type}` : p.code,
-        }}
-        onVerified={onVerified}
-      />
-    </>
-  )
+  if (p.status === 'NEED_EVIDENCE')
+    return (
+      <Banner tone="warn" icon={FileQuestion}>
+        {k('askedEvidence', { reason: p.reject_reason ?? '—' })}
+      </Banner>
+    )
+  return null
 }

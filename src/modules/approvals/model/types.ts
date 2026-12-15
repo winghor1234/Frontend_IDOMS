@@ -3,6 +3,7 @@ import {
   searchPage,
   searchText,
 } from '@/modules/common/model/search-params'
+import type { RequestType } from '@/modules/obligations/model/types'
 export type StepRole = 'PROPOSER' | 'REVIEWER' | 'APPROVER'
 
 export type Department = 'TRACKING' | 'INSPECTION' | 'FINANCE'
@@ -108,7 +109,7 @@ export interface ApprovalDetail {
     amount: string | null
   } | null
   objection: {
-    type: 'OBJECTION' | 'REDUCTION' | 'WAIVER' | 'EXTENSION'
+    type: RequestType
     reason: string
     requested_amount: string | null
     new_due_date: string | null
@@ -150,13 +151,14 @@ export interface DecisionRow {
   late: boolean
 }
 
-/** Request types that reach the queue (no self sign-up, so no user requests). */
+/** Request types that reach the queue. */
 export const QUEUE_TYPES = [
   'PROJECT_REGISTER',
   'OBLIGATION_ISSUE',
   'ESCALATION',
   'OBJECTION',
 ] as const
+
 export type QueueType = (typeof QUEUE_TYPES)[number]
 
 export type SlaBucket = 'late' | 'today' | 'ok'

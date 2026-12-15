@@ -1,0 +1,58 @@
+import { Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
+import { Button } from '@/shared/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/components/ui/dialog'
+
+/** A yes / no question before a write ("ປິດງວດ?", "ສົ່ງຄຳຮ້ອງ?"). */
+export function ConfirmDialog({
+  open,
+  title,
+  text,
+  confirm,
+  danger,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean
+  title: string
+  text: string
+  confirm: string
+  danger?: boolean
+  busy: boolean
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && !busy && onCancel()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{text}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" disabled={busy} onClick={onCancel}>
+            {t('modules.common.cancel')}
+          </Button>
+          <Button
+            variant={danger ? 'destructive' : 'default'}
+            disabled={busy}
+            onClick={onConfirm}
+          >
+            {busy && <Loader2 className="mr-2 size-4 animate-spin" />}
+            {confirm}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

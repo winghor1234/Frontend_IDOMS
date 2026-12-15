@@ -49,6 +49,10 @@ export interface ObligationListItem {
     province: string | null
   }
   company: { id: string; name: string; tin: string }
+  /** The company's primary contact (registration section 3), if any. */
+  contact: { name: string; phone: string | null } | null
+  /** ບັນທຶກການຕິດຕາມ: how many, and the latest. */
+  follow_up: { count: number; last: FollowUpView | null }
   /** Created by the automatic cycles, not by hand. */
   auto: boolean
   updated_at: string
@@ -89,6 +93,8 @@ export interface ObligationDetail extends ObligationListItem {
   approval_history: ApprovalRequest[]
   /** ຫຼັກຖານປະກອບ — needed before the draft can be submitted. */
   documents: ObligationDocument[]
+  /** ການຕິດຕາມ (contacts with the company), newest first. */
+  follow_ups: FollowUpView[]
 }
 
 export interface ObligationDocument {
@@ -102,23 +108,31 @@ export interface ObligationDocument {
   created_at: string
 }
 
-export const OBJECTION_TYPES = [
-  'OBJECTION',
-  'WAIVER',
-  'REDUCTION',
-  'EXTENSION',
-] as const
+/** What the objection dialog files; time requests (ຂໍເລື່ອນ / ຜ່ອນຜັນ) live in `/extensions`. */
+export const OBJECTION_TYPES = ['OBJECTION', 'WAIVER', 'REDUCTION'] as const
 
 export type ObjectionType = (typeof OBJECTION_TYPES)[number]
+/** Every request kind stored as an objection (must match backend `ObjectionType`). */
+export type RequestType =
+  | ObjectionType
+  | 'EXTENSION'
+  | 'INSTALLMENT'
+  | 'DEFERRAL'
 
 export interface Objection {
   id: string
-  type: ObjectionType
+  type: RequestType
   reason: string
   requested_amount: string | null
   approved_amount: string | null
   new_due_date: string | null
-  status: 'PENDING' | 'APPROVED' | 'RETURNED' | 'REJECTED' | 'CANCELLED'
+  status:
+    | 'DRAFT'
+    | 'PENDING'
+    | 'APPROVED'
+    | 'RETURNED'
+    | 'REJECTED'
+    | 'CANCELLED'
   decision_note: string | null
   decided_at: string | null
   created_by: string | null
@@ -212,4 +226,44 @@ export interface UpdateObligationPayload {
   period_end?: string
   due_date?: string
   note?: string | null
+}
+
+/** Channels offered by "ບັນທຶກການຕິດຕາມ" — must match backend `FOLLOW_UP_TYPES`. */
+export const FOLLOW_UP_TYPES = [
+  'PHONE_CALL',
+  'SMS',
+  'EMAIL',
+  'SITE_VISIT',
+  'LETTER',
+] as const
+
+export type FollowUpType = (typeof FOLLOW_UP_TYPES)[number]
+
+/** One contact with the company while it owes money. */
+export interface FollowUpView {
+  id: string
+  /** A `FollowUpType`, or an older channel (NOTICE, MEETING, OTHER). */
+  type: string
+  result: string | null
+  next_follow_up: string | null
+  contacted_at: string
+  actor: { id: string; name: string } | null
+}
+
+export interface FollowUpPayload {
+  type: FollowUpType
+  result: string
+  next_follow_up?: string
+}
+
+/** GET /obligations/default-terms — what "ສ້າງພັນທະ" proposes for a business. */
+export interface DefaultTerms {
+  obligation_type_id: string
+  period_start: string
+  period_end: string
+  due_date: string
+  /** Whole kip as a decimal string ("0" when the business has no amount in section 5). */
+  amount: string
+  /** The department period that set the due date; null = the business's own schedule. */
+  period: { id: string; code: string; name: string } | null
 }

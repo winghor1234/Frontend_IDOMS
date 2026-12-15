@@ -12,5 +12,9 @@ export default defineVirtualSubtreeConfig([
     index(`${re}/finance-payments.tsx`),
     route('/$paymentId', `${re}/finance-payment-detail.tsx`),
   ]),
-  route('/receipts', `${re}/finance-receipts.tsx`),
+  route('/receipts', [
+    index(`${re}/finance-receipts.tsx`),
+    route('/$paymentId', `${re}/finance-receipt.tsx`),
+  ]),
+  route('/record', `${re}/finance-record.tsx`),
 ])

@@ -3,9 +3,10 @@ import { endpoints } from '@/core/api/endpoints'
 import { toQuery } from '@/core/api/query-string'
 import { downloadFile } from '@/modules/common/api/download'
 import type { Paginated } from '@/modules/common/model/types'
-import type { RecordPaymentPayload } from '@/modules/payments/model/types'
 import type {
   CreateObligationPayload,
+  DefaultTerms,
+  FollowUpPayload,
   ObjectionPayload,
   ObligationDetail,
   ObligationFilters,
@@ -26,6 +27,10 @@ export const obligationsApi = {
     ),
   types: () =>
     apiClient.get<{ items: ObligationType[] }>(endpoints.obligations.types),
+  defaultTerms: (projectId: string, typeId?: string) =>
+    apiClient.get<DefaultTerms>(
+      `${ep.defaultTerms}${toQuery({ project_id: projectId, obligation_type_id: typeId })}`
+    ),
   stats: () => apiClient.get<ObligationStats>(endpoints.obligations.stats),
   summary: (filters: ObligationFilters) =>
     apiClient.get<ObligationSummary>(`${ep.summary}${toQuery(filters)}`),
@@ -62,10 +67,12 @@ export const obligationsApi = {
       endpoints.obligations.objections(id),
       body
     ),
-  escalate: (id: string) =>
-    apiClient.post<ObligationDetail>(endpoints.obligations.escalate(id), {}),
-  recordPayment: (id: string, body: RecordPaymentPayload) =>
-    apiClient.post<ObligationDetail>(endpoints.obligations.payment(id), body),
+  /** "ຂໍທວງຂັ້ນສູງ" — the reason goes to the approvers. */
+  escalate: (id: string, reason: string) =>
+    apiClient.post<ObligationDetail>(ep.escalate(id), { reason }),
+  /** "ບັນທຶກການຕິດຕາມ" — logs a contact; moves no status. */
+  followUp: (id: string, body: FollowUpPayload) =>
+    apiClient.post<ObligationDetail>(ep.followUps(id), body),
   cancel: (id: string, reason: string) =>
     apiClient.post<ObligationDetail>(endpoints.obligations.cancel(id), {
       reason,

@@ -100,13 +100,13 @@ export function returnEntry(
   return o.history.find((h) => h.to_status === 'RETURNED') ?? null
 }
 
-/** `?act=` — open the payment or objection form right away (from the list's row menu). */
-export type DetailAct = 'payment' | 'objection'
+/** `?act=` — open the objection form right away (from the list's row menu). */
+export type DetailAct = 'objection'
 
 export function parseOblDetailSearch(raw: Record<string, unknown>): {
   act?: DetailAct
 } {
-  return { act: oneOf(['payment', 'objection'] as const, raw.act) }
+  return { act: oneOf(['objection'] as const, raw.act) }
 }
 
 /** What stops "ສົ່ງກວດກາ" of a draft (same rule as the server): an amount, then evidence. */

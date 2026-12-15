@@ -59,10 +59,7 @@ export function RequestSummaryCard({ detail }: { detail: ApprovalDetail }) {
       ? projectFacts(p, t, k)
       : [[k('ref'), detail.request.ref ?? detail.request.entity_id]]
   if (x) {
-    facts.push([
-      k('objectionType'),
-      t(`modules.obligations.objections.types.${x.type}`),
-    ])
+    facts.push([k('objectionType'), t(`modules.objections.types.${x.type}`)])
     if (x.requested_amount)
       facts.push([k('requested'), kip(x.requested_amount)])
     if (x.new_due_date) facts.push([k('newDueDate'), dmy(x.new_due_date)])

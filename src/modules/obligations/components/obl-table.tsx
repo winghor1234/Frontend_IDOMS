@@ -194,9 +194,8 @@ function RowMenu({ o }: { o: ObligationListItem }) {
             {items.payment && (
               <DropdownMenuItem asChild>
                 <Link
-                  to="/obligations/$obligationId"
-                  params={params}
-                  search={{ act: 'payment' }}
+                  to="/finance/record"
+                  search={{ obligation: params.obligationId }}
                 >
                   <HandCoins className="size-4" />
                   {k('payment')}

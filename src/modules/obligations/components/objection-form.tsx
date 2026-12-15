@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,7 +51,6 @@ export function ObjectionForm({
     if (!reason.trim()) return setError(k('reasonRequired'))
     if (needsAmount(type) && (n <= 0 || n > Number(o.balance)))
       return setError(k('amountInvalid'))
-    if (type === 'EXTENSION' && !due) return setError(k('dueRequired'))
     setError(undefined)
     try {
       await act.mutateAsync({
@@ -102,10 +102,7 @@ export function ObjectionForm({
             <p className="m-0 py-2 font-bold">{kip(o.balance)}</p>
           </Field>
         ) : null}
-        <Field
-          label={type === 'EXTENSION' ? k('newDue') : k('newDueOptional')}
-          htmlFor="ob-req-due"
-        >
+        <Field label={k('newDueOptional')} htmlFor="ob-req-due">
           <Input
             id="ob-req-due"
             type="date"
@@ -126,6 +123,16 @@ export function ObjectionForm({
           />
         </Field>
       </FormGrid>
+      <p className="m-0 text-muted-foreground text-sm">
+        {k('timeRequest')}{' '}
+        <Link
+          to="/extensions/new"
+          search={{ obligation: o.id }}
+          className="font-medium text-primary"
+        >
+          {k('timeRequestLink')}
+        </Link>
+      </p>
       {error && <p className="m-0 text-red-600 text-sm">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <Button onClick={save} disabled={act.isPending}>
@@ -141,6 +148,7 @@ export function ObjectionForm({
 }
 
 const TONE: Record<Objection['status'], Tone> = {
+  DRAFT: 'muted',
   PENDING: 'warn',
   APPROVED: 'ok',
   RETURNED: 'bad',

@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   APPROVAL_WORKFLOWS_MANAGE: 'approvals.workflow.manage',
   /** ພູມສາດ admin pages; the pickers are open to every member. */
   GEO_MANAGE: 'geo.manage',
+  PERIODS_MANAGE: 'periods.manage',
   /** ສາຂາ admin pages; the branch picker is open to every member. */
   BRANCHES_MANAGE: 'branches.manage',
 } as const

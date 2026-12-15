@@ -107,6 +107,14 @@ export function WorkPathAside({
           <small className="block text-muted-foreground">
             {o.company.name}
           </small>
+          {o.contact && (
+            <small className="block text-muted-foreground">
+              {k('contact', {
+                name: o.contact.name,
+                phone: o.contact.phone ?? '—',
+              })}
+            </small>
+          )}
         </CardContent>
       </Card>
     </aside>

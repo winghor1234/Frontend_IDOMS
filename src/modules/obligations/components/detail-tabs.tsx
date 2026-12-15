@@ -13,9 +13,10 @@ import {
 import type { ObligationDetail } from '../model/types'
 import { DetailsCard } from './details-card'
 import { EvidenceCard } from './evidence-card'
+import { FollowUpsCard } from './follow-ups-card'
 import { HistoryCard, ObjectionsCard, PaymentsCard } from './obligation-cards'
 
-/** Redesign detail tabs: details · payments · evidence · reminders · history (with counts). */
+/** Redesign detail tabs: details · payments · evidence · follow-ups · reminders · history (with counts). */
 export function DetailTabs({ o }: { o: ObligationDetail }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.obligations.detail.tab',
@@ -29,6 +30,9 @@ export function DetailTabs({ o }: { o: ObligationDetail }) {
         </TabsTrigger>
         <TabsTrigger value="evidence">
           {k('evidence')} <Count n={o.documents.length} />
+        </TabsTrigger>
+        <TabsTrigger value="followUps">
+          {k('followUps')} <Count n={o.follow_ups.length} />
         </TabsTrigger>
         <TabsTrigger value="reminders">{k('reminders')}</TabsTrigger>
         <TabsTrigger value="history">
@@ -45,6 +49,9 @@ export function DetailTabs({ o }: { o: ObligationDetail }) {
       </TabsContent>
       <TabsContent value="evidence">
         <EvidenceCard o={o} />
+      </TabsContent>
+      <TabsContent value="followUps">
+        <FollowUpsCard o={o} />
       </TabsContent>
       <TabsContent value="reminders">
         <RemindersCard o={o} />

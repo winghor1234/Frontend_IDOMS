@@ -6,19 +6,17 @@ import { errorText } from '@/modules/common/api/errors'
 import { todayIso } from '@/modules/common/model/constants'
 import { useProjectQuery } from '@/modules/projects/api/queries'
 import {
+  useDefaultTerms,
   useObligationTypesQuery,
   useSaveObligation,
   useSubmitObligation,
 } from '../api/queries'
 import {
   canSaveDraft,
-  currentCycle,
-  cycleAmount,
-  defaultType,
   formProblems,
   type OblFormValues,
 } from '../model/form.rules'
-import type { ObligationDetail, ObligationType } from '../model/types'
+import type { ObligationDetail } from '../model/types'
 import { useEvidence } from './use-evidence'
 
 const valuesOf = (o: ObligationDetail): OblFormValues => ({
@@ -57,29 +55,28 @@ export function useObligationForm(o?: ObligationDetail, projectId?: string) {
     o ? undefined : values.project_id || undefined
   ).data
   const evidence = useEvidence(o)
+  // A new obligation starts from the server's terms for the business: its cycle type, amount
+  // and due date (set by a department period when one covers the cycle).
+  const terms = useDefaultTerms(
+    o ? undefined : values.project_id || undefined,
+    values.obligation_type_id || undefined
+  ).data
 
-  // A new obligation starts from the business's own terms: its cycle type and amount.
   useEffect(() => {
-    if (!project || !types.length) return
-    const x = defaultType(types, project.schedule?.frequency)
-    if (!x) return
+    if (!terms) return
     setValues((v) => ({
       ...v,
-      ...termsOf(x, today),
-      amount: project.schedule
-        ? String(cycleAmount(project.schedule.amount, x.frequency))
-        : v.amount,
+      obligation_type_id: terms.obligation_type_id,
+      due_date: terms.due_date,
+      amount: terms.amount === '0' ? v.amount : terms.amount,
     }))
-  }, [project, types, today])
+  }, [terms])
 
-  const pickType = (id: string) => {
-    const x = types.find((tp) => tp.id === id)
-    if (x) set(o ? { obligation_type_id: id } : termsOf(x, today))
-  }
+  const pickType = (id: string) => set({ obligation_type_id: id })
 
   const period = o
     ? { start: o.period_start, end: o.period_end }
-    : type && currentCycle(today, type.frequency, type.default_due_day)
+    : terms && { start: terms.period_start, end: terms.period_end }
 
   const save = useSaveObligation()
   const submit = useSubmitObligation()
@@ -126,19 +123,13 @@ export function useObligationForm(o?: ObligationDetail, projectId?: string) {
     types,
     type,
     period,
+    /** The department period that set the proposed due date, if any. */
+    duePeriod: o ? null : (terms?.period ?? null),
     evidence,
     problems,
     canSaveDraft: canSaveDraft(values),
     busy: save.isPending || submit.isPending,
     saveDraft: () => persist(false),
     saveAndSend: () => persist(true),
-  }
-}
-
-/** Type + its cycle's due date (the period itself is set by the server). */
-function termsOf(x: ObligationType, today: string) {
-  return {
-    obligation_type_id: x.id,
-    due_date: currentCycle(today, x.frequency, x.default_due_day).due,
   }
 }

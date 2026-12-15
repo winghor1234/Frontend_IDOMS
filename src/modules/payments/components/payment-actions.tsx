@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 import { authStore } from '@/core/auth/auth-store'
 import { useCan } from '@/core/permissions/permission-hooks'
 import { errorText } from '@/modules/common/api/errors'
-import { Chip, type Tone } from '@/modules/common/components/status-chip'
 import { dmy, kip, todayIso } from '@/modules/common/model/constants'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -18,24 +17,9 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
-import { usePaymentDecision } from '../api/queries'
-import type { Payment, PaymentStatus } from '../model/types'
-
-const TONE: Record<PaymentStatus, Tone> = {
-  PENDING_VERIFY: 'violet',
-  NEED_EVIDENCE: 'warn',
-  VERIFIED: 'ok',
-  REJECTED: 'bad',
-}
-
-export function PaymentStatusChip({ status }: { status: PaymentStatus }) {
-  const { t } = useTranslation()
-  return (
-    <Chip tone={TONE[status]}>
-      {t(`modules.finance.paymentStatus.${status}`)}
-    </Chip>
-  )
-}
+import { usePaymentWrite } from '../api/queries'
+import type { Payment } from '../model/types'
+import { methodLabel } from './payment-status-chip'
 
 /** What the receipt preview needs — a full `Payment`, or one rebuilt from an obligation. */
 export interface PaymentSummary {
@@ -50,12 +34,6 @@ export interface PaymentSummary {
   company: string
   obligation: string
 }
-
-export const methodLabel = (
-  t: (k: string) => string,
-  p: { channel: string; bank: string | null }
-) =>
-  `${t(`modules.finance.channel.${p.channel}`)}${p.bank ? ` · ${p.bank.replace('_', ' ')}` : ''}`
 
 /**
  * Finance's two buttons (prototype `verifying`): "ຢືນຢັນເງິນ ແລະອອກໃບຮັບ" opens the receipt
@@ -78,7 +56,7 @@ export function PaymentActions({
   const { t } = useTranslation()
   const canVerify = useCan('payments.verify')
   const userId = authStore((s) => s.user?.id)
-  const decide = usePaymentDecision()
+  const decide = usePaymentWrite()
   const [preview, setPreview] = useState(false)
   const [asking, setAsking] = useState(false)
   const [reason, setReason] = useState('')

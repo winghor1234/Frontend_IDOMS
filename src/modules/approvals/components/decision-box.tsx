@@ -11,7 +11,7 @@ import { Input } from '@/shared/components/ui/input'
 import type { ApprovalRequest, ApprovalStep } from '../model/types'
 
 /** Mirrors the backend `STEP_PERMISSIONS`: which code decides a step, per request type. */
-const STEP_PERMISSION: Record<string, { REVIEWER: string; APPROVER: string }> =
+const STEP_PERMISSION: Record<string, { REVIEWER?: string; APPROVER: string }> =
   {
     PROJECT_REGISTER: {
       REVIEWER: 'obligations.review',

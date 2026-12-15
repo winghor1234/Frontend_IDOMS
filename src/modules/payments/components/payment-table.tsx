@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { dmy, kip } from '@/modules/common/model/constants'
 import { Button } from '@/shared/components/ui/button'
 import type { Payment } from '../model/types'
-import { methodLabel, PaymentStatusChip } from './payment-actions'
+import { methodLabel, PaymentStatusChip } from './payment-status-chip'
 
 const COLS = 'md:grid-cols-[1.4fr_1fr_1.2fr_0.8fr_1fr_1fr_auto]'
 
@@ -14,7 +14,7 @@ export function PaymentTable({ items }: { items: Payment[] }) {
     keyPrefix: 'modules.finance.table',
   })
   return (
-    <div className="overflow-hidden rounded-lg border bg-card">
+    <div className="overflow-hidden">
       <div
         className={`hidden gap-3 bg-muted/60 px-4 py-2 font-semibold text-muted-foreground text-xs md:grid ${COLS}`}
       >

@@ -12,7 +12,7 @@ import { dmy, kip } from '@/modules/common/model/constants'
 import {
   methodLabel,
   PaymentStatusChip,
-} from '@/modules/payments/components/payment-actions'
+} from '@/modules/payments/components/payment-status-chip'
 import {
   Card,
   CardContent,

@@ -4,7 +4,7 @@ import type {
   StepRole,
 } from '@/modules/approvals/model/types'
 
-/** Request types whose chain can be configured (no self sign-up, so no user requests). */
+/** Request types whose chain can be configured — must match backend `WORKFLOW_TYPES`. */
 export const WORKFLOW_TYPES = [
   'PROJECT_REGISTER',
   'OBLIGATION_ISSUE',

@@ -97,6 +97,18 @@ export const navGroups: readonly NavGroup[] = [
         icon: 'Megaphone',
         permission: PERMISSIONS.OBLIGATIONS_READ,
       },
+      {
+        label: 'sidebar.moduleNav.periods',
+        path: ROUTES.PERIODS,
+        icon: 'CalendarDays',
+        permission: PERMISSIONS.OBLIGATIONS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.extensions',
+        path: ROUTES.EXTENSIONS,
+        icon: 'History',
+        permission: PERMISSIONS.OBLIGATIONS_READ,
+      },
     ],
   },
   {

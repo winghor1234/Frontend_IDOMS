@@ -25,6 +25,10 @@ import { en as commonEn } from '@/modules/common/i18n/en'
 import { lo as commonLo } from '@/modules/common/i18n/lo'
 import { en as geoAreasEn } from '@/modules/geo/i18n/en'
 import { lo as geoAreasLo } from '@/modules/geo/i18n/lo'
+import { en as periodsEn } from '@/modules/periods/i18n/en'
+import { lo as periodsLo } from '@/modules/periods/i18n/lo'
+import { en as extensionsEn } from '@/modules/extensions/i18n/en'
+import { lo as extensionsLo } from '@/modules/extensions/i18n/lo'
 import { en as obligationsEn } from '@/modules/obligations/i18n/en'
 import { lo as obligationsLo } from '@/modules/obligations/i18n/lo'
 import { en as overviewEn } from '@/modules/overview/i18n/en'
@@ -141,6 +145,8 @@ register({ en: paymentsEn, lo: paymentsLo })
 register({ en: certificatesEn, lo: certificatesLo })
 register({ en: reportsEn, lo: reportsLo })
 register({ en: geoAreasEn, lo: geoAreasLo })
+register({ en: periodsEn, lo: periodsLo })
+register({ en: extensionsEn, lo: extensionsLo })
 register({ en: branchesEn, lo: branchesLo })
 register({ en: rolesAdminEn, lo: rolesAdminLo })
 register({ en: staffEn, lo: staffLo })

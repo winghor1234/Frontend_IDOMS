@@ -182,7 +182,7 @@ export const en: typeof lo = {
         what: 'What can they do?',
         whatSub: 'Pick one role — every permission comes from it',
         role: 'Role',
-        roleLocked: 'Your own role and the owner’s role cannot be changed',
+        roleLocked: 'This role cannot be changed: your own, or the owner’s',
         needRole: 'Pick 1 role',
         firstSignIn: 'First sign-in',
         firstSignInSub: 'How they get a password',
