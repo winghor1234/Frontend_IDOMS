@@ -8,6 +8,8 @@ export const lo = {
       approvals: 'ອະນຸມັດ',
       finance: 'ການເງິນ',
       reports: 'ລາຍງານ',
+      messaging: 'ການແຈ້ງເຕືອນ',
+      imports: 'ນຳເຂົ້າ Excel',
       admin: 'ການບໍລິຫານ',
     },
     moduleNav: {
@@ -28,6 +30,12 @@ export const lo = {
       approvalWorkflows: 'ຂັ້ນຕອນອະນຸມັດ',
       users: 'ຜູ້ໃຊ້',
       roles: 'ບົດບາດ ແລະສິດ',
+      messaging: 'ພາບລວມການແຈ້ງເຕືອນ',
+      messagingHistory: 'ປະຫວັດການສົ່ງ',
+      messagingTemplates: 'ແມ່ແບບຂໍ້ຄວາມ',
+      messagingSettings: 'ຕັ້ງຄ່າການແຈ້ງເຕືອນ',
+      imports: 'ນຳເຂົ້າຂໍ້ມູນ',
+      importsHistory: 'ປະຫວັດການນຳເຂົ້າ',
     },
   },
   modules: {

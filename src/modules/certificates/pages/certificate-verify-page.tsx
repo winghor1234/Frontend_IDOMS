@@ -1,80 +1,126 @@
 import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dmy, kip } from '@/modules/common/model/constants'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
 import { certificatesApi } from '../api/client'
+import type { PublicCertificate } from '../model/types'
 
 /**
- * PUBLIC page the QR code on a printed certificate opens (no login): says whether the
- * certificate is genuine and still valid, with the few facts printed on it.
+ * PUBLIC page (no login): the QR code opens it with `?token=`, or a visitor types the printed
+ * code (`?code=OTS-…`). Says whether the certificate is genuine and still valid.
  */
-export function CertificateVerifyPage({ token }: { token?: string }) {
+export function CertificateVerifyPage({ keyValue }: { keyValue?: string }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.certificates.verify',
   })
   const q = useQuery({
-    queryKey: ['public-certificate', token],
-    queryFn: () => certificatesApi.verifyPublic(token as string),
-    enabled: !!token,
+    queryKey: ['public-certificate', keyValue],
+    queryFn: () => certificatesApi.verifyPublic(keyValue as string),
+    enabled: !!keyValue,
     retry: false,
   })
-  const c = q.data
-  const valid = c?.status === 'ISSUED'
 
   return (
     <div className="grid min-h-svh place-items-center bg-muted/40 p-4">
-      <div className="w-full max-w-md rounded-2xl border bg-card p-6 shadow-(--e2)">
+      <div className="w-full max-w-md space-y-5 rounded-lg border bg-card p-6">
         <p className="m-0 text-center text-muted-foreground text-sm">
           {k('heading')}
         </p>
         {q.isLoading ? (
           <Loader2 className="mx-auto my-8 h-8 w-8 animate-spin text-muted-foreground" />
-        ) : !c ? (
-          <div className="my-6 text-center">
-            <XCircle className="mx-auto h-12 w-12 text-red-600" />
-            <h1 className="mt-2 font-bold text-xl">{k('notFound')}</h1>
-            <p className="m-0 text-muted-foreground text-sm">
-              {k('notFoundHint')}
-            </p>
-          </div>
+        ) : q.data ? (
+          <Result c={q.data} />
         ) : (
-          <>
-            <div className="my-5 text-center">
-              {valid ? (
-                <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-              ) : (
-                <XCircle className="mx-auto h-12 w-12 text-red-600" />
-              )}
-              <h1 className="mt-2 font-bold text-xl">
-                {valid ? k('valid') : k('revoked')}
-              </h1>
-              <p className="m-0 text-muted-foreground">{c.code}</p>
+          keyValue && (
+            <div className="text-center">
+              <XCircle className="mx-auto h-12 w-12 text-red-600" />
+              <h1 className="mt-2 font-bold text-xl">{k('notFound')}</h1>
+              <p className="m-0 text-muted-foreground text-sm">
+                {k('notFoundHint')}
+              </p>
             </div>
-            <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-              <dt className="text-muted-foreground">{k('payer')}</dt>
-              <dd className="m-0 text-right font-bold">{c.company}</dd>
-              <dt className="text-muted-foreground">TIN</dt>
-              <dd className="m-0 text-right">{c.tin}</dd>
-              <dt className="text-muted-foreground">{k('obligation')}</dt>
-              <dd className="m-0 text-right">{c.obligation ?? c.project}</dd>
-              <dt className="text-muted-foreground">{k('period')}</dt>
-              <dd className="m-0 text-right">
-                {dmy(c.period_start)} – {dmy(c.period_end)}
-              </dd>
-              <dt className="text-muted-foreground">{k('amount')}</dt>
-              <dd className="m-0 text-right font-bold">{kip(c.amount)}</dd>
-              {c.signed_at && (
-                <>
-                  <dt className="text-muted-foreground">{k('signedAt')}</dt>
-                  <dd className="m-0 text-right">
-                    {dmy(c.signed_at.slice(0, 10))}
-                  </dd>
-                </>
-              )}
-            </dl>
-          </>
+          )
         )}
+        <CodeForm />
       </div>
     </div>
+  )
+}
+
+function Result({ c }: { c: PublicCertificate }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.certificates.verify',
+  })
+  const valid = c.status === 'ISSUED'
+  const rows: [string, string][] = [
+    [k('payer'), c.company],
+    ['TIN', c.tin],
+    [k('obligation'), c.obligation ?? c.project],
+    [k('period'), `${dmy(c.period_start)} – ${dmy(c.period_end)}`],
+    [k('amount'), kip(c.amount)],
+    ...(c.issued_at
+      ? [[k('issuedAt'), dmy(c.issued_at.slice(0, 10))] as [string, string]]
+      : []),
+  ]
+  return (
+    <>
+      <div className="text-center">
+        {valid ? (
+          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+        ) : (
+          <XCircle className="mx-auto h-12 w-12 text-red-600" />
+        )}
+        <h1 className="mt-2 font-bold text-xl">
+          {valid ? k('valid') : k('revoked')}
+        </h1>
+        <p className="m-0 text-muted-foreground tabular-nums">
+          {c.code} · {c.verify_code}
+        </p>
+      </div>
+      <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="m-0 text-right font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )
+}
+
+/** Type the "ລະຫັດກວດສອບ" printed on the paper. */
+function CodeForm() {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.certificates.verify',
+  })
+  const navigate = useNavigate()
+  const [code, setCode] = useState('')
+  return (
+    <form
+      className="flex gap-2 border-t pt-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (code.trim())
+          navigate({
+            to: '/verify-certificate',
+            search: { code: code.trim().toUpperCase() },
+          })
+      }}
+    >
+      <Input
+        aria-label={k('codeLabel')}
+        placeholder="OTS-XXXX-XXXX"
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+      />
+      <Button type="submit" variant="outline">
+        {k('check')}
+      </Button>
+    </form>
   )
 }

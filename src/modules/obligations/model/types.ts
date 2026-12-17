@@ -1,4 +1,5 @@
 import type { ApprovalRequest } from '@/modules/approvals/model/types'
+import type { CertificateStatus } from '@/modules/certificates/model/types'
 import type { SortOrder } from '@/modules/common/hooks/use-list-controls'
 import type { ObligationPayment } from '@/modules/payments/model/types'
 import type { Sector } from '@/modules/projects/model/types'
@@ -83,11 +84,11 @@ export interface ObligationDetail extends ObligationListItem {
   payments: ObligationPayment[]
   /** ຄຳຄັດຄ້ານ / ຂໍຜ່ອນຜັນ, newest first. */
   objections: Objection[]
-  /** The live (not revoked) certificate, once one is prepared. */
+  /** The valid (not revoked) certificate, once issued. */
   certificate: {
     id: string
     code: string
-    status: 'DRAFT' | 'PENDING_SIGN' | 'ISSUED' | 'REVOKED'
+    status: CertificateStatus
   } | null
   approval: ApprovalRequest | null
   approval_history: ApprovalRequest[]

@@ -57,12 +57,17 @@ export const routePermissions: Record<string, string> = {
   '/obligations/new': PERMISSIONS.OBLIGATIONS_MANAGE,
   '/periods': PERMISSIONS.OBLIGATIONS_READ,
   '/periods/new': PERMISSIONS.PERIODS_MANAGE,
-  '/periods/reminders': PERMISSIONS.OBLIGATIONS_READ,
   '/extensions': PERMISSIONS.OBLIGATIONS_READ,
   '/extensions/new': PERMISSIONS.OBLIGATIONS_MANAGE,
   '/finance': PERMISSIONS.PAYMENTS_READ,
   '/certificates': PERMISSIONS.CERTIFICATES_READ,
   '/reports': PERMISSIONS.REPORTS_READ,
+  // ການແຈ້ງເຕືອນ: everyone reads (read-only banners); sending and the template editor are gated.
+  '/messaging': PERMISSIONS.MESSAGING_READ,
+  '/messaging/new': PERMISSIONS.MESSAGING_SEND,
+  '/messaging/templates/new': PERMISSIONS.MESSAGING_MANAGE,
+  // ນຳເຂົ້າ Excel: tracking, finance and admin (each type also checks its own permission).
+  '/imports': PERMISSIONS.IMPORTS_RUN,
   '/geo': PERMISSIONS.GEO_MANAGE,
   '/branches': PERMISSIONS.BRANCHES_MANAGE,
 }

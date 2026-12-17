@@ -13,7 +13,6 @@ export const en = {
       tileVerify: 'Awaiting payment check',
       tileCert: 'Awaiting certificate',
       tileExpiring: 'Licenses expiring (90 days)',
-      tileSign: 'Certificates to sign',
       pipeline: 'Obligation stages',
       stage1: 'Create',
       stage2: 'Review',

@@ -188,6 +188,7 @@ export const en = {
         CERTIFICATE_ISSUED: 'Certificate signed and issued',
         CERTIFICATE_REVOKED: 'Certificate revoked',
         CANCEL: 'Obligation cancelled',
+        IMPORT_DUE_DATE: 'Due date changed by an Excel import',
       },
       details: {
         title: 'Details',

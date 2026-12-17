@@ -2,7 +2,7 @@ import { Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { kip } from '@/modules/common/model/constants'
-import { RemindersCard } from '@/modules/reminders/components/reminders-card'
+import { ObligationMessagesCard } from '@/modules/messaging/components/obligation-messages-card'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import {
   Tabs,
@@ -54,7 +54,7 @@ export function DetailTabs({ o }: { o: ObligationDetail }) {
         <FollowUpsCard o={o} />
       </TabsContent>
       <TabsContent value="reminders">
-        <RemindersCard o={o} />
+        <ObligationMessagesCard o={o} />
       </TabsContent>
       <TabsContent value="history">
         <HistoryCard o={o} />

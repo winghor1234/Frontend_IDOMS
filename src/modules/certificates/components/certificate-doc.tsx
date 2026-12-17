@@ -1,152 +1,81 @@
-import QRCode from 'qrcode'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@/core/utils/cn'
-import { Chip, type Tone } from '@/modules/common/components/status-chip'
 import { dmy, kip } from '@/modules/common/model/constants'
-import {
-  type Certificate,
-  type CertificateStatus,
-  verifyUrl,
-} from '../model/types'
-
-const TONE: Record<CertificateStatus, Tone> = {
-  DRAFT: 'muted',
-  PENDING_SIGN: 'warn',
-  ISSUED: 'ok',
-  REVOKED: 'bad',
-}
-
-export function CertificateStatusChip({
-  status,
-}: {
-  status: CertificateStatus
-}) {
-  const { t } = useTranslation()
-  return (
-    <Chip tone={TONE[status]}>
-      {t(`modules.certificates.status.${status}`)}
-    </Chip>
-  )
-}
-
-/** QR code of the public verify URL, as an <img>. */
-export function VerifyQr({
-  token,
-  size = 112,
-}: {
-  token: string
-  size?: number
-}) {
-  const [src, setSrc] = useState<string>()
-  useEffect(() => {
-    let live = true
-    QRCode.toDataURL(verifyUrl(token), { margin: 1, width: size * 2 })
-      .then((url) => live && setSrc(url))
-      .catch(() => live && setSrc(undefined))
-    return () => {
-      live = false
-    }
-  }, [token, size])
-  return src ? (
-    <img src={src} width={size} height={size} alt="QR" className="block" />
-  ) : (
-    <div style={{ width: size, height: size }} className="rounded bg-muted" />
-  )
-}
+import { isRevoked, issuedOn, obligationLabel } from '../model/cert.rules'
+import type { Certificate } from '../model/types'
+import { VerifyQr } from './verify-qr'
 
 /**
- * The certificate itself (prototype `.certdoc`): national header, department, title, number,
- * details, the attestation, the two signature blocks and a QR code to the public check page.
- * `.print-area` makes it the only thing printed.
+ * The certificate itself (design `Cert` `.doc`): national header, department + number, title,
+ * the facts, the attestation, two signature blocks and the verify code + QR. A revoked one gets
+ * the "ຖອນແລ້ວ" stamp. `.print-area` makes it the only thing printed.
  */
 export function CertificateDoc({ c }: { c: Certificate }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.certificates.doc',
   })
-  const stamp =
-    c.status === 'PENDING_SIGN'
-      ? k('unsigned')
-      : c.status === 'REVOKED'
-        ? k('revoked')
-        : null
+  const facts: [string, string][] = [
+    [k('payer'), c.company.name],
+    ['TIN', c.company.tin],
+    [k('obligation'), obligationLabel(c)],
+    [k('period'), `${dmy(c.period_start)} – ${dmy(c.period_end)}`],
+    [k('amount'), kip(c.amount)],
+    [k('receipt'), c.receipt_no ?? '—'],
+  ]
 
   return (
-    <article className="print-area relative mx-auto max-w-[720px] overflow-hidden rounded-2xl border bg-white p-10 text-center text-neutral-900 shadow-(--e2)">
-      {stamp && (
-        <div
-          aria-hidden
-          className={cn(
-            'pointer-events-none absolute inset-0 grid place-items-center font-bold text-5xl opacity-15',
-            c.status === 'REVOKED' ? 'text-red-700' : 'text-amber-600'
-          )}
-          style={{ transform: 'rotate(-18deg)' }}
-        >
-          {stamp}
+    <article className="print-area mx-auto max-w-[760px] space-y-5 rounded-lg border bg-white p-10 text-neutral-900">
+      <div className="text-center">
+        <b className="block">{k('nation1')}</b>
+        <span className="block">{k('nation2')}</span>
+      </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <b>{k('department')}</b>
+        <span className="text-sm tabular-nums">
+          {k('number', { code: c.code, date: dmy(issuedOn(c)) })}
+        </span>
+      </div>
+      <h2 className="m-0 text-center font-bold text-[22px] text-[var(--brand-deep,#065f46)]">
+        {k('title')}
+      </h2>
+      {isRevoked(c) && (
+        <div className="text-center">
+          <span className="inline-block -rotate-6 border-[3px] border-red-700 px-6 py-1 font-bold text-2xl text-red-700">
+            {k('revoked')}
+          </span>
         </div>
       )}
-      <div className="text-neutral-500 text-sm leading-relaxed">
-        {k('nation1')}
-        <br />
-        {k('nation2')}
-      </div>
-      <div className="mt-5 mb-1 font-semibold">{k('department')}</div>
-      <h1 className="my-1.5 font-bold text-2xl text-emerald-800">
-        {k('title')}
-      </h1>
-      <p className="m-0 mb-6 text-neutral-500">
-        {k('number', {
-          code: c.code,
-          date: dmy((c.signed_at ?? c.created_at).slice(0, 10)),
-        })}
-      </p>
-
-      <dl className="mx-auto m-0 grid max-w-[520px] grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-left">
-        <dt className="text-neutral-500">{k('payer')}</dt>
-        <dd className="m-0 text-right font-bold">{c.company.name}</dd>
-        <dt className="text-neutral-500">TIN</dt>
-        <dd className="m-0 text-right">{c.company.tin}</dd>
-        <dt className="text-neutral-500">{k('project')}</dt>
-        <dd className="m-0 text-right">
-          {c.project.code} {c.project.name}
-        </dd>
-        <dt className="text-neutral-500">{k('obligation')}</dt>
-        <dd className="m-0 text-right">
-          {c.obligation ? `${c.obligation.code} · ${c.obligation.type}` : '—'}
-        </dd>
-        <dt className="text-neutral-500">{k('period')}</dt>
-        <dd className="m-0 text-right">
-          {dmy(c.period_start)} – {dmy(c.period_end)}
-        </dd>
-        <dt className="text-neutral-500">{k('amount')}</dt>
-        <dd className="m-0 text-right font-bold">{kip(c.amount)}</dd>
-        <dt className="text-neutral-500">{k('receipt')}</dt>
-        <dd className="m-0 text-right">{c.receipt_no ?? '—'}</dd>
+      <dl className="m-0 grid grid-cols-[minmax(120px,auto)_1fr] gap-x-6 gap-y-2">
+        {facts.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-neutral-500">{label}</dt>
+            <dd className="m-0 font-medium tabular-nums">{value}</dd>
+          </div>
+        ))}
       </dl>
-
-      <p className="mx-auto mt-6 max-w-[560px] leading-relaxed">
-        {k('attest')}
-      </p>
-
-      <div className=" mt-10 grid grid-cols-[1fr_auto_1fr] items-end gap-4 text-sm">
-        <div>
-          {k('officer')}
-          <div className="mt-8 border-neutral-400 border-b border-dotted pt-1">
-            {c.prepared_by?.name ?? ''}
-          </div>
-        </div>
-        <div className="grid justify-items-center gap-1">
-          <VerifyQr token={c.verify_token} />
-          <small className="text-neutral-500">{k('scan')}</small>
-        </div>
-        <div>
-          {k('head')}
-          <div className="mt-8 border-neutral-400 border-b border-dotted pt-1">
-            {c.status === 'ISSUED' ? c.signed_by?.name : ''}
-          </div>
-        </div>
+      <p className="m-0 text-center leading-relaxed">{k('attest')}</p>
+      <div className="grid grid-cols-2 gap-10 pt-2 text-sm">
+        <Signature title={k('officer')} line={k('signName')} />
+        <Signature title={k('head')} line={k('signStamp')} />
+      </div>
+      <div className="flex flex-col items-center gap-1 text-neutral-500 text-sm">
+        <VerifyQr token={c.verify_token} />
+        <span>
+          {k('verifyCode')}{' '}
+          <span className="font-mono text-neutral-900">{c.verify_code}</span>
+        </span>
       </div>
     </article>
+  )
+}
+
+function Signature({ title, line }: { title: string; line: string }) {
+  return (
+    <div>
+      {title}
+      <div className="mt-14 border-neutral-400 border-t border-dotted pt-1 text-neutral-500 text-xs">
+        {line}
+      </div>
+    </div>
   )
 }

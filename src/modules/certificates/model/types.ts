@@ -1,25 +1,30 @@
-import type { SortOrder } from '@/modules/common/hooks/use-list-controls'
+import {
+  oneOf,
+  searchFlag,
+  searchPage,
+  searchText,
+} from '@/modules/common/model/search-params'
 
-export const CERTIFICATE_STATUSES = [
-  'DRAFT',
-  'PENDING_SIGN',
-  'ISSUED',
-  'REVOKED',
-] as const
+export const CERTIFICATE_STATUSES = ['ISSUED', 'REVOKED'] as const
 export type CertificateStatus = (typeof CERTIFICATE_STATUSES)[number]
+
+type Person = { id: string; name: string } | null
 
 export interface Certificate {
   id: string
   code: string
   status: CertificateStatus
   verify_token: string
+  /** Printed "ລະຫັດກວດສອບ", e.g. OTS-7K4Q-92XM. */
+  verify_code: string
   amount: string
   receipt_no: string | null
   period_start: string
   period_end: string
-  prepared_by: { id: string; name: string } | null
-  signed_by: { id: string; name: string } | null
-  signed_at: string | null
+  issued_by: Person
+  issued_at: string | null
+  revoked_by: Person
+  revoked_at: string | null
   revoked_reason: string | null
   created_at: string
   company: { id: string; name: string; tin: string }
@@ -27,44 +32,41 @@ export interface Certificate {
   obligation: { id: string; code: string; type: string } | null
 }
 
-/** A closed obligation still without a certificate. */
+/** A closed obligation still without a valid certificate. */
 export interface CertificateReadyItem {
   id: string
   code: string
   type: string
+  /** What was paid. */
   amount: string
   closed_at: string | null
-  company: { id: string; name: string }
+  company: { id: string; name: string; tin: string }
   project: { id: string; code: string; name: string }
+  receipts: { payment_id: string; no: string }[]
 }
 
 export interface CertificateSummary {
   ready: number
-  pending_sign: number
   issued: number
+  revoked: number
 }
 
 export interface CertificateListParams {
   status?: CertificateStatus
   q?: string
-  sort?: CertificateSortField
-  order?: SortOrder
   limit?: number
   offset?: number
 }
 
-/** Must match backend `CERTIFICATE_SORT_FIELDS`. */
-export const CERTIFICATE_SORT_FIELDS = [
-  'created_at',
-  'signed_at',
-  'amount',
-  'code',
-  'company_name',
-] as const
-export type CertificateSortField = (typeof CERTIFICATE_SORT_FIELDS)[number]
+export interface ReadyListParams {
+  q?: string
+  limit?: number
+  offset?: number
+}
 
 export interface PublicCertificate {
   code: string
+  verify_code: string
   status: CertificateStatus
   company: string
   tin: string
@@ -73,7 +75,35 @@ export interface PublicCertificate {
   amount: string
   period_start: string
   period_end: string
-  signed_at: string | null
+  issued_at: string | null
+  revoked_at: string | null
+}
+
+export const CERTIFICATE_TABS = ['ready', 'issued'] as const
+export type CertificateTab = (typeof CERTIFICATE_TABS)[number]
+
+/** `/certificates?tab&q&page` — no tab = "ພ້ອມອອກໃບຢັ້ງຢືນ". */
+export interface CertificateListSearch {
+  tab?: CertificateTab
+  q?: string
+  page?: number
+}
+
+export function parseCertificateListSearch(
+  raw: Record<string, unknown>
+): CertificateListSearch {
+  return {
+    tab: oneOf(CERTIFICATE_TABS, raw.tab),
+    q: searchText(raw.q),
+    page: searchPage(raw.page),
+  }
+}
+
+/** `/certificates/$id?print=true` opens the print window once loaded (the list's print icon). */
+export function parseCertificateDocSearch(raw: Record<string, unknown>): {
+  print?: boolean
+} {
+  return { print: searchFlag(raw.print) }
 }
 
 /** The URL the QR code on a printed certificate points to (public, no login). */

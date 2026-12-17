@@ -55,8 +55,10 @@ import { en as usersSignInEn } from '@/modules/platform/users/i18n/sign-in/en'
 import { lo as usersSignInLo } from '@/modules/platform/users/i18n/sign-in/lo'
 import { en as projectsEn } from '@/modules/projects/i18n/en'
 import { lo as projectsLo } from '@/modules/projects/i18n/lo'
-import { en as remindersEn } from '@/modules/reminders/i18n/en'
-import { lo as remindersLo } from '@/modules/reminders/i18n/lo'
+import { en as importsEn } from '@/modules/imports/i18n/en'
+import { lo as importsLo } from '@/modules/imports/i18n/lo'
+import { en as messagingEn } from '@/modules/messaging/i18n/en'
+import { lo as messagingLo } from '@/modules/messaging/i18n/lo'
 import { en as reportsEn } from '@/modules/reports/i18n/en'
 import { lo as reportsLo } from '@/modules/reports/i18n/lo'
 import { en as rolesAdminEn } from '@/modules/roles/i18n/en'
@@ -150,4 +152,5 @@ register({ en: extensionsEn, lo: extensionsLo })
 register({ en: branchesEn, lo: branchesLo })
 register({ en: rolesAdminEn, lo: rolesAdminLo })
 register({ en: staffEn, lo: staffLo })
-register({ en: remindersEn, lo: remindersLo })
+register({ en: messagingEn, lo: messagingLo })
+register({ en: importsEn, lo: importsLo })

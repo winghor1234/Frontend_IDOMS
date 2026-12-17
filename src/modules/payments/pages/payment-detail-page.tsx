@@ -165,7 +165,7 @@ function StatusBanner({
         </Button>
         {closed && (
           <Button asChild size="sm">
-            <Link to="/certificates">
+            <Link to="/certificates" search={{ q: p.obligations[0]?.code }}>
               <Award className="mr-1.5 size-4" />
               {k('done.toCertificate')}
             </Link>

@@ -29,6 +29,7 @@ export function ReasonDialog({
   busy,
   onCancel,
   onConfirm,
+  children,
 }: {
   open: boolean
   title: string
@@ -40,6 +41,8 @@ export function ReasonDialog({
   busy: boolean
   onCancel: () => void
   onConfirm: (reason: string) => void
+  /** Extra content under the text, e.g. a summary of what is affected. */
+  children?: React.ReactNode
 }) {
   const { t } = useTranslation()
   const [reason, setReason] = useState('')
@@ -54,6 +57,7 @@ export function ReasonDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{text}</DialogDescription>
         </DialogHeader>
+        {children}
         <div className="space-y-1.5">
           <Label htmlFor="reason-text" className="font-semibold">
             {label}

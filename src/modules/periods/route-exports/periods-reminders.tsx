@@ -1,7 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { RemindersPage } from '../pages/reminders-page'
-
+/** The reminder settings moved to ການແຈ້ງເຕືອນ ▸ ກຳນົດການ (/messaging/settings) (design `Ntf`); old links still land there. */
 export const Route = createFileRoute('/_app/periods/reminders')({
-  component: RemindersPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/messaging/settings' })
+  },
 })

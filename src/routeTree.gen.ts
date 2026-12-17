@@ -35,6 +35,12 @@ import { Route as AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinance
 import { Route as AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRouteImport } from './modules/geo/route-exports/geo-index'
 import { Route as AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRouteImport } from './modules/geo/route-exports/geo-detail'
 import { Route as AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRouteImport } from './modules/geo/route-exports/geo-new'
+import { Route as AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRouteImport } from './modules/imports/route-exports/imports-index'
+import { Route as AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRouteImport } from './modules/imports/route-exports/import-job'
+import { Route as AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRouteImport } from './modules/imports/route-exports/imports-history'
+import { Route as AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRouteImport } from './modules/imports/route-exports/imports-new'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRouteImport } from './modules/messaging/route-exports/messaging-index'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRouteImport } from './modules/messaging/route-exports/messaging-new'
 import { Route as AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRouteImport } from './modules/notifications/route-exports/notifications-index'
 import { Route as AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsIndexRouteImport } from './modules/obligations/route-exports/obligations-index'
 import { Route as AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRouteImport } from './modules/obligations/route-exports/obligations-detail'
@@ -57,6 +63,13 @@ import { Route as AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinance
 import { Route as AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRouteImport } from './modules/payments/route-exports/finance-receipts'
 import { Route as AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRouteImport } from './modules/payments/route-exports/finance-receipt'
 import { Route as AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRouteImport } from './modules/geo/route-exports/geo-edit'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRouteImport } from './modules/messaging/route-exports/messaging-history'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRouteImport } from './modules/messaging/route-exports/messaging-failed'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRouteImport } from './modules/messaging/route-exports/rules'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRouteImport } from './modules/messaging/route-exports/channels'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRouteImport } from './modules/messaging/route-exports/templates-index'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRouteImport } from './modules/messaging/route-exports/template-edit'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRouteImport } from './modules/messaging/route-exports/template-new'
 import { Route as AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsEditRouteImport } from './modules/obligations/route-exports/obligations-edit'
 import { Route as AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodEditRouteImport } from './modules/periods/route-exports/period-edit'
 import { Route as AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRouteImport } from './modules/platform/audit-logs/route-exports/audit-logs-index'
@@ -72,6 +85,8 @@ import { Route as AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExpor
 import { Route as AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersExportRouteImport } from './modules/platform/users/route-exports/users-export'
 import { Route as AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRouteImport } from './modules/platform/users/route-exports/users-import'
 import { Route as AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsEditRouteImport } from './modules/projects/route-exports/projects-edit'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRouteImport } from './modules/messaging/route-exports/message-detail'
+import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRouteImport } from './modules/messaging/route-exports/message-edit'
 import { Route as AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRouteImport } from './modules/roles/route-exports/role-detail'
 import { Route as AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRouteImport } from './modules/roles/route-exports/role-edit'
 import { Route as AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsIndexRouteImport } from './modules/platform/organizations/route-exports/settings-index'
@@ -268,6 +283,54 @@ const AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute =
     path: '/geo/new',
     getParentRoute: () => AppRoute,
   } as any)
+const AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute =
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRouteImport.update(
+    {
+      id: '/imports/',
+      path: '/imports/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute =
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRouteImport.update(
+    {
+      id: '/imports/$jobId',
+      path: '/imports/$jobId',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute =
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRouteImport.update(
+    {
+      id: '/imports/history',
+      path: '/imports/history',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute =
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRouteImport.update(
+    {
+      id: '/imports/new',
+      path: '/imports/new',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRouteImport.update(
+    {
+      id: '/messaging/',
+      path: '/messaging/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRouteImport.update(
+    {
+      id: '/messaging/new',
+      path: '/messaging/new',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
 const AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute =
   AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRouteImport.update(
     {
@@ -444,6 +507,62 @@ const AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRoute =
     getParentRoute: () =>
       AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRoute,
   } as any)
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRouteImport.update(
+    {
+      id: '/messaging/history/',
+      path: '/messaging/history/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRouteImport.update(
+    {
+      id: '/messaging/history/failed',
+      path: '/messaging/history/failed',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRouteImport.update(
+    {
+      id: '/messaging/settings/',
+      path: '/messaging/settings/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRouteImport.update(
+    {
+      id: '/messaging/settings/channels',
+      path: '/messaging/settings/channels',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRouteImport.update(
+    {
+      id: '/messaging/templates/',
+      path: '/messaging/templates/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRouteImport.update(
+    {
+      id: '/messaging/templates/$templateId',
+      path: '/messaging/templates/$templateId',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRouteImport.update(
+    {
+      id: '/messaging/templates/new',
+      path: '/messaging/templates/new',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
 const AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsEditRoute =
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsEditRouteImport.update(
     {
@@ -567,6 +686,22 @@ const AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsEditRoute 
         AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute,
     } as any,
   )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRouteImport.update(
+    {
+      id: '/messaging/history/$messageId/',
+      path: '/messaging/history/$messageId/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute =
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRouteImport.update(
+    {
+      id: '/messaging/history/$messageId/edit',
+      path: '/messaging/history/$messageId/edit',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
 const AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute =
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRouteImport.update(
     {
@@ -635,6 +770,8 @@ export interface FileRoutesByFullPath {
   '/extensions/': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   '/finance/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
   '/geo/': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRoute
+  '/imports/': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute
+  '/messaging/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute
   '/notifications/': typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
   '/obligations/': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsIndexRoute
   '/periods/': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsIndexRoute
@@ -651,6 +788,10 @@ export interface FileRoutesByFullPath {
   '/finance/record': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
   '/geo/$areaId': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRouteWithChildren
   '/geo/new': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute
+  '/imports/$jobId': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute
+  '/imports/history': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute
+  '/imports/new': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute
+  '/messaging/new': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute
   '/obligations/$obligationId': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRouteWithChildren
   '/obligations/new': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsNewRoute
   '/obligations/track': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsTrackRoute
@@ -663,6 +804,9 @@ export interface FileRoutesByFullPath {
   '/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   '/finance/payments/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   '/finance/receipts/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
+  '/messaging/history/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
+  '/messaging/settings/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
+  '/messaging/templates/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   '/platform/audit-logs/': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
   '/platform/languages/': typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   '/platform/me/': typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
@@ -673,6 +817,10 @@ export interface FileRoutesByFullPath {
   '/finance/payments/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute
   '/finance/receipts/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute
   '/geo/$areaId/edit': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRoute
+  '/messaging/history/failed': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute
+  '/messaging/settings/channels': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute
+  '/messaging/templates/$templateId': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute
+  '/messaging/templates/new': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute
   '/obligations/$obligationId/edit': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsEditRoute
   '/periods/$periodId/edit': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodEditRoute
   '/platform/roles/create': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesCreateRoute
@@ -682,9 +830,11 @@ export interface FileRoutesByFullPath {
   '/platform/users/export': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersExportRoute
   '/platform/users/import': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRoute
   '/projects/$projectId/edit': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsEditRoute
+  '/messaging/history/$messageId/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute
   '/platform/roles/$roleId/': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute
   '/platform/settings/': typeof AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsIndexRoute
   '/platform/users/$userId/': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserDetailRoute
+  '/messaging/history/$messageId/edit': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute
   '/platform/roles/$roleId/edit': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRoute
   '/platform/settings/$section': typeof AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsSectionRoute
   '/platform/users/$userId/edit': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserEditRoute
@@ -706,6 +856,8 @@ export interface FileRoutesByTo {
   '/extensions': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   '/finance': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
   '/geo': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRoute
+  '/imports': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute
+  '/messaging': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute
   '/notifications': typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
   '/obligations': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsIndexRoute
   '/periods': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsIndexRoute
@@ -722,6 +874,10 @@ export interface FileRoutesByTo {
   '/finance/record': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
   '/geo/$areaId': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRouteWithChildren
   '/geo/new': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute
+  '/imports/$jobId': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute
+  '/imports/history': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute
+  '/imports/new': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute
+  '/messaging/new': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute
   '/obligations/$obligationId': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRouteWithChildren
   '/obligations/new': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsNewRoute
   '/obligations/track': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsTrackRoute
@@ -734,6 +890,9 @@ export interface FileRoutesByTo {
   '/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   '/finance/payments': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   '/finance/receipts': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
+  '/messaging/history': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
+  '/messaging/settings': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
+  '/messaging/templates': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   '/platform/audit-logs': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
   '/platform/languages': typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   '/platform/me': typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
@@ -744,6 +903,10 @@ export interface FileRoutesByTo {
   '/finance/payments/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute
   '/finance/receipts/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute
   '/geo/$areaId/edit': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRoute
+  '/messaging/history/failed': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute
+  '/messaging/settings/channels': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute
+  '/messaging/templates/$templateId': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute
+  '/messaging/templates/new': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute
   '/obligations/$obligationId/edit': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsEditRoute
   '/periods/$periodId/edit': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodEditRoute
   '/platform/roles/create': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesCreateRoute
@@ -752,9 +915,11 @@ export interface FileRoutesByTo {
   '/platform/users/export': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersExportRoute
   '/platform/users/import': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRoute
   '/projects/$projectId/edit': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsEditRoute
+  '/messaging/history/$messageId': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute
   '/platform/roles/$roleId': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute
   '/platform/settings': typeof AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsIndexRoute
   '/platform/users/$userId': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserDetailRoute
+  '/messaging/history/$messageId/edit': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute
   '/platform/roles/$roleId/edit': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRoute
   '/platform/settings/$section': typeof AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsSectionRoute
   '/platform/users/$userId/edit': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserEditRoute
@@ -779,6 +944,8 @@ export interface FileRoutesById {
   '/_app/extensions/': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   '/_app/finance/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
   '/_app/geo/': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRoute
+  '/_app/imports/': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute
+  '/_app/messaging/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute
   '/_app/notifications/': typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
   '/_app/obligations/': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsIndexRoute
   '/_app/periods/': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsIndexRoute
@@ -795,6 +962,10 @@ export interface FileRoutesById {
   '/_app/finance/record': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
   '/_app/geo/$areaId': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRouteWithChildren
   '/_app/geo/new': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute
+  '/_app/imports/$jobId': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute
+  '/_app/imports/history': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute
+  '/_app/imports/new': typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute
+  '/_app/messaging/new': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute
   '/_app/obligations/$obligationId': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRouteWithChildren
   '/_app/obligations/new': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsNewRoute
   '/_app/obligations/track': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsTrackRoute
@@ -807,6 +978,9 @@ export interface FileRoutesById {
   '/_app/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   '/_app/finance/payments/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   '/_app/finance/receipts/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
+  '/_app/messaging/history/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
+  '/_app/messaging/settings/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
+  '/_app/messaging/templates/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   '/_app/platform/audit-logs/': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
   '/_app/platform/languages/': typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   '/_app/platform/me/': typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
@@ -817,6 +991,10 @@ export interface FileRoutesById {
   '/_app/finance/payments/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute
   '/_app/finance/receipts/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute
   '/_app/geo/$areaId/edit': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRoute
+  '/_app/messaging/history/failed': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute
+  '/_app/messaging/settings/channels': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute
+  '/_app/messaging/templates/$templateId': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute
+  '/_app/messaging/templates/new': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute
   '/_app/obligations/$obligationId/edit': typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsEditRoute
   '/_app/periods/$periodId/edit': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodEditRoute
   '/_app/platform/roles/create': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesCreateRoute
@@ -826,9 +1004,11 @@ export interface FileRoutesById {
   '/_app/platform/users/export': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersExportRoute
   '/_app/platform/users/import': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRoute
   '/_app/projects/$projectId/edit': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsEditRoute
+  '/_app/messaging/history/$messageId/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute
   '/_app/platform/roles/$roleId/': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute
   '/_app/platform/settings/_settings-layout/': typeof AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsIndexRoute
   '/_app/platform/users/$userId/': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserDetailRoute
+  '/_app/messaging/history/$messageId/edit': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute
   '/_app/platform/roles/$roleId/edit': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRoute
   '/_app/platform/settings/_settings-layout/$section': typeof AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsSectionRoute
   '/_app/platform/users/$userId/edit': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserEditRoute
@@ -852,6 +1032,8 @@ export interface FileRouteTypes {
     | '/extensions/'
     | '/finance/'
     | '/geo/'
+    | '/imports/'
+    | '/messaging/'
     | '/notifications/'
     | '/obligations/'
     | '/periods/'
@@ -868,6 +1050,10 @@ export interface FileRouteTypes {
     | '/finance/record'
     | '/geo/$areaId'
     | '/geo/new'
+    | '/imports/$jobId'
+    | '/imports/history'
+    | '/imports/new'
+    | '/messaging/new'
     | '/obligations/$obligationId'
     | '/obligations/new'
     | '/obligations/track'
@@ -880,6 +1066,9 @@ export interface FileRouteTypes {
     | '/projects/register'
     | '/finance/payments/'
     | '/finance/receipts/'
+    | '/messaging/history/'
+    | '/messaging/settings/'
+    | '/messaging/templates/'
     | '/platform/audit-logs/'
     | '/platform/languages/'
     | '/platform/me/'
@@ -890,6 +1079,10 @@ export interface FileRouteTypes {
     | '/finance/payments/$paymentId'
     | '/finance/receipts/$paymentId'
     | '/geo/$areaId/edit'
+    | '/messaging/history/failed'
+    | '/messaging/settings/channels'
+    | '/messaging/templates/$templateId'
+    | '/messaging/templates/new'
     | '/obligations/$obligationId/edit'
     | '/periods/$periodId/edit'
     | '/platform/roles/create'
@@ -899,9 +1092,11 @@ export interface FileRouteTypes {
     | '/platform/users/export'
     | '/platform/users/import'
     | '/projects/$projectId/edit'
+    | '/messaging/history/$messageId/'
     | '/platform/roles/$roleId/'
     | '/platform/settings/'
     | '/platform/users/$userId/'
+    | '/messaging/history/$messageId/edit'
     | '/platform/roles/$roleId/edit'
     | '/platform/settings/$section'
     | '/platform/users/$userId/edit'
@@ -923,6 +1118,8 @@ export interface FileRouteTypes {
     | '/extensions'
     | '/finance'
     | '/geo'
+    | '/imports'
+    | '/messaging'
     | '/notifications'
     | '/obligations'
     | '/periods'
@@ -939,6 +1136,10 @@ export interface FileRouteTypes {
     | '/finance/record'
     | '/geo/$areaId'
     | '/geo/new'
+    | '/imports/$jobId'
+    | '/imports/history'
+    | '/imports/new'
+    | '/messaging/new'
     | '/obligations/$obligationId'
     | '/obligations/new'
     | '/obligations/track'
@@ -951,6 +1152,9 @@ export interface FileRouteTypes {
     | '/projects/register'
     | '/finance/payments'
     | '/finance/receipts'
+    | '/messaging/history'
+    | '/messaging/settings'
+    | '/messaging/templates'
     | '/platform/audit-logs'
     | '/platform/languages'
     | '/platform/me'
@@ -961,6 +1165,10 @@ export interface FileRouteTypes {
     | '/finance/payments/$paymentId'
     | '/finance/receipts/$paymentId'
     | '/geo/$areaId/edit'
+    | '/messaging/history/failed'
+    | '/messaging/settings/channels'
+    | '/messaging/templates/$templateId'
+    | '/messaging/templates/new'
     | '/obligations/$obligationId/edit'
     | '/periods/$periodId/edit'
     | '/platform/roles/create'
@@ -969,9 +1177,11 @@ export interface FileRouteTypes {
     | '/platform/users/export'
     | '/platform/users/import'
     | '/projects/$projectId/edit'
+    | '/messaging/history/$messageId'
     | '/platform/roles/$roleId'
     | '/platform/settings'
     | '/platform/users/$userId'
+    | '/messaging/history/$messageId/edit'
     | '/platform/roles/$roleId/edit'
     | '/platform/settings/$section'
     | '/platform/users/$userId/edit'
@@ -995,6 +1205,8 @@ export interface FileRouteTypes {
     | '/_app/extensions/'
     | '/_app/finance/'
     | '/_app/geo/'
+    | '/_app/imports/'
+    | '/_app/messaging/'
     | '/_app/notifications/'
     | '/_app/obligations/'
     | '/_app/periods/'
@@ -1011,6 +1223,10 @@ export interface FileRouteTypes {
     | '/_app/finance/record'
     | '/_app/geo/$areaId'
     | '/_app/geo/new'
+    | '/_app/imports/$jobId'
+    | '/_app/imports/history'
+    | '/_app/imports/new'
+    | '/_app/messaging/new'
     | '/_app/obligations/$obligationId'
     | '/_app/obligations/new'
     | '/_app/obligations/track'
@@ -1023,6 +1239,9 @@ export interface FileRouteTypes {
     | '/_app/projects/register'
     | '/_app/finance/payments/'
     | '/_app/finance/receipts/'
+    | '/_app/messaging/history/'
+    | '/_app/messaging/settings/'
+    | '/_app/messaging/templates/'
     | '/_app/platform/audit-logs/'
     | '/_app/platform/languages/'
     | '/_app/platform/me/'
@@ -1033,6 +1252,10 @@ export interface FileRouteTypes {
     | '/_app/finance/payments/$paymentId'
     | '/_app/finance/receipts/$paymentId'
     | '/_app/geo/$areaId/edit'
+    | '/_app/messaging/history/failed'
+    | '/_app/messaging/settings/channels'
+    | '/_app/messaging/templates/$templateId'
+    | '/_app/messaging/templates/new'
     | '/_app/obligations/$obligationId/edit'
     | '/_app/periods/$periodId/edit'
     | '/_app/platform/roles/create'
@@ -1042,9 +1265,11 @@ export interface FileRouteTypes {
     | '/_app/platform/users/export'
     | '/_app/platform/users/import'
     | '/_app/projects/$projectId/edit'
+    | '/_app/messaging/history/$messageId/'
     | '/_app/platform/roles/$roleId/'
     | '/_app/platform/settings/_settings-layout/'
     | '/_app/platform/users/$userId/'
+    | '/_app/messaging/history/$messageId/edit'
     | '/_app/platform/roles/$roleId/edit'
     | '/_app/platform/settings/_settings-layout/$section'
     | '/_app/platform/users/$userId/edit'
@@ -1257,6 +1482,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/imports/': {
+      id: '/_app/imports/'
+      path: '/imports'
+      fullPath: '/imports/'
+      preLoaderRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/imports/$jobId': {
+      id: '/_app/imports/$jobId'
+      path: '/imports/$jobId'
+      fullPath: '/imports/$jobId'
+      preLoaderRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/imports/history': {
+      id: '/_app/imports/history'
+      path: '/imports/history'
+      fullPath: '/imports/history'
+      preLoaderRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/imports/new': {
+      id: '/_app/imports/new'
+      path: '/imports/new'
+      fullPath: '/imports/new'
+      preLoaderRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/': {
+      id: '/_app/messaging/'
+      path: '/messaging'
+      fullPath: '/messaging/'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/new': {
+      id: '/_app/messaging/new'
+      path: '/messaging/new'
+      fullPath: '/messaging/new'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/notifications/': {
       id: '/_app/notifications/'
       path: '/notifications'
@@ -1411,6 +1678,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRouteImport
       parentRoute: typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRoute
     }
+    '/_app/messaging/history/': {
+      id: '/_app/messaging/history/'
+      path: '/messaging/history'
+      fullPath: '/messaging/history/'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/history/failed': {
+      id: '/_app/messaging/history/failed'
+      path: '/messaging/history/failed'
+      fullPath: '/messaging/history/failed'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/settings/': {
+      id: '/_app/messaging/settings/'
+      path: '/messaging/settings'
+      fullPath: '/messaging/settings/'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/settings/channels': {
+      id: '/_app/messaging/settings/channels'
+      path: '/messaging/settings/channels'
+      fullPath: '/messaging/settings/channels'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/templates/': {
+      id: '/_app/messaging/templates/'
+      path: '/messaging/templates'
+      fullPath: '/messaging/templates/'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/templates/$templateId': {
+      id: '/_app/messaging/templates/$templateId'
+      path: '/messaging/templates/$templateId'
+      fullPath: '/messaging/templates/$templateId'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/templates/new': {
+      id: '/_app/messaging/templates/new'
+      path: '/messaging/templates/new'
+      fullPath: '/messaging/templates/new'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/obligations/$obligationId/edit': {
       id: '/_app/obligations/$obligationId/edit'
       path: '/edit'
@@ -1515,6 +1831,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$projectId/edit'
       preLoaderRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsEditRouteImport
       parentRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute
+    }
+    '/_app/messaging/history/$messageId/': {
+      id: '/_app/messaging/history/$messageId/'
+      path: '/messaging/history/$messageId'
+      fullPath: '/messaging/history/$messageId/'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/messaging/history/$messageId/edit': {
+      id: '/_app/messaging/history/$messageId/edit'
+      path: '/messaging/history/$messageId/edit'
+      fullPath: '/messaging/history/$messageId/edit'
+      preLoaderRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/platform/roles/$roleId/': {
       id: '/_app/platform/roles/$roleId/'
@@ -1665,6 +1995,8 @@ interface AppRouteChildren {
   AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute: typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
   AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRoute: typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRoute
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute
   AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute: typeof AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsIndexRoute: typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsIndexRoute
   AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsIndexRoute: typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsIndexRoute
@@ -1681,6 +2013,10 @@ interface AppRouteChildren {
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
   AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRoute: typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRouteWithChildren
   AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute: typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute: typeof AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRoute: typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRouteWithChildren
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsNewRoute: typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsNewRoute
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsTrackRoute: typeof AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsTrackRoute
@@ -1693,6 +2029,9 @@ interface AppRouteChildren {
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute: typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
   AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute: typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute: typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
@@ -1701,14 +2040,20 @@ interface AppRouteChildren {
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUsersIndexRoute: typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUsersIndexRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesCreateRoute: typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesCreateRoute
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesPlatformRolesRouteExportsRolesTrashRoute: typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesPlatformRolesRouteExportsRolesTrashRoute
   AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsLayoutRoute: typeof AppPlatformSettingsDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsSettingsLayoutRouteWithChildren
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUsersCreateRoute: typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUsersCreateRoute
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersExportRoute: typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersExportRoute
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRoute: typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute: typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserDetailRoute: typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserDetailRoute
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRoute: typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRoute
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserEditRoute: typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserEditRoute
 }
@@ -1733,6 +2078,10 @@ const AppRouteChildren: AppRouteChildren = {
     AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute,
   AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRoute:
     AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoIndexRoute,
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute:
+    AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsIndexRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingIndexRoute,
   AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute:
     AppNotificationsDotDotDotDotDotDotModulesNotificationsRouteExportsNotificationsIndexRoute,
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsIndexRoute:
@@ -1765,6 +2114,14 @@ const AppRouteChildren: AppRouteChildren = {
     AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRouteWithChildren,
   AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute:
     AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoNewRoute,
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute:
+    AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportJobRoute,
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute:
+    AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsHistoryRoute,
+  AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute:
+    AppImportsDotDotDotDotDotDotModulesImportsRouteExportsImportsNewRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingNewRoute,
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRoute:
     AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsDetailRouteWithChildren,
   AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsNewRoute:
@@ -1789,6 +2146,12 @@ const AppRouteChildren: AppRouteChildren = {
     AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute,
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute:
     AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute,
   AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute:
     AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute,
   AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute:
@@ -1805,6 +2168,14 @@ const AppRouteChildren: AppRouteChildren = {
     AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute,
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute:
     AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingFailedRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsChannelsRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateEditRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplateNewRoute,
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesCreateRoute:
     AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesCreateRoute,
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesPlatformRolesRouteExportsRolesTrashRoute:
@@ -1817,10 +2188,14 @@ const AppRouteChildren: AppRouteChildren = {
     AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersExportRoute,
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRoute:
     AppPlatformUsersDotDotDotDotDotDotDotDotModulesPlatformUsersRouteExportsUsersImportRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageDetailRoute,
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute:
     AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleDetailRoute,
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserDetailRoute:
     AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserDetailRoute,
+  AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute:
+    AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessageEditRoute,
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRoute:
     AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRoleEditRoute,
   AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUserEditRoute:

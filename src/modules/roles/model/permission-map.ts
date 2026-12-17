@@ -80,7 +80,6 @@ export const AREAS: AreaDef[] = [
         cells: {
           view: 'certificates.read',
           manage: 'certificates.issue',
-          approve: 'certificates.sign',
         },
       },
     ],

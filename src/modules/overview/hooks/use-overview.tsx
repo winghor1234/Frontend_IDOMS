@@ -5,10 +5,8 @@ import { useApprovalsQuery } from '@/modules/approvals/api/queries'
 import { decideBlockFor } from '@/modules/approvals/components/decision-box'
 import {
   useCertificateSummaryQuery,
-  useCertificatesQuery,
   useCertificatesReadyQuery,
 } from '@/modules/certificates/api/queries'
-import { CertificateStatusChip } from '@/modules/certificates/components/certificate-doc'
 import { Chip } from '@/modules/common/components/status-chip'
 import { dmy, EXPIRY_WARN_DAYS, kip } from '@/modules/common/model/constants'
 import {
@@ -67,13 +65,9 @@ export function useOverview() {
     has('projects.read')
   )
   const certSummary = useCertificateSummaryQuery(has('certificates.read'))
-  const toSign = useCertificatesQuery(
-    { status: 'PENDING_SIGN', limit: 20 },
-    is('approve') && has('certificates.sign')
-  )
-  const certReady = useCertificatesReadyQuery(
-    is('tracking') && has('certificates.issue')
-  )
+  const issuesCertificates =
+    is('approve', 'finance') && has('certificates.issue')
+  const certReady = useCertificatesReadyQuery({ limit: 20 }, issuesCertificates)
 
   // Requests whose OPEN step this user may decide.
   const mine = (approvals.data?.items ?? []).filter(
@@ -118,18 +112,7 @@ export function useOverview() {
         rows.push(obligationItem(o))
       }
   }
-  if (is('approve') && has('certificates.sign'))
-    for (const c of toSign.data?.items ?? [])
-      rows.push({
-        key: `c${c.id}`,
-        title: c.company.name,
-        sub: `${c.code} · ${c.obligation?.code ?? c.project.code} · ${kip(c.amount)}`,
-        chip: <CertificateStatusChip status={c.status} />,
-        date: dmy(c.created_at.slice(0, 10)),
-        stage: 5,
-        link: { certificateId: c.id },
-      })
-  if (is('tracking') && has('certificates.issue'))
+  if (issuesCertificates)
     for (const o of certReady.data?.items ?? [])
       rows.push({
         key: `r${o.id}`,

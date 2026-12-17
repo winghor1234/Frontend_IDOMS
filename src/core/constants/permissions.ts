@@ -29,7 +29,6 @@ export const PERMISSIONS = {
   PAYMENTS_VERIFY: 'payments.verify',
   CERTIFICATES_READ: 'certificates.read',
   CERTIFICATES_ISSUE: 'certificates.issue',
-  CERTIFICATES_SIGN: 'certificates.sign',
   REPORTS_READ: 'reports.read',
   APPROVALS_READ: 'approvals.read',
   APPROVAL_WORKFLOWS_MANAGE: 'approvals.workflow.manage',
@@ -38,4 +37,9 @@ export const PERMISSIONS = {
   PERIODS_MANAGE: 'periods.manage',
   /** ສາຂາ admin pages; the branch picker is open to every member. */
   BRANCHES_MANAGE: 'branches.manage',
+  /** ການແຈ້ງເຕືອນ: read (every role), send (tracking), manage templates / rules / channels (admin). */
+  MESSAGING_READ: 'messaging.read',
+  MESSAGING_SEND: 'messaging.send',
+  MESSAGING_MANAGE: 'messaging.manage',
+  IMPORTS_RUN: 'imports.run',
 } as const

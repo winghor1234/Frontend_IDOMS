@@ -1,12 +1,11 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { useCan } from '@/core/permissions/permission-hooks'
-import { useCertificateAction } from '@/modules/certificates/api/queries'
-import { CertificateStatusChip } from '@/modules/certificates/components/certificate-doc'
+import { CertificateStatusChip } from '@/modules/certificates/components/certificate-status-chip'
 import { errorText } from '@/modules/common/api/errors'
 import { ReasonDialog } from '@/modules/common/components/reason-dialog'
 import { dmy, kip } from '@/modules/common/model/constants'
@@ -232,13 +231,10 @@ export function NextStepCard({
   )
 }
 
-/** CLOSED: "ອອກໃບຢັ້ງຢືນ" (tracking), or the certificate already prepared / issued. */
+/** CLOSED: "ໄປອອກໃບຢັ້ງຢືນ" (head / finance), or the certificate already issued. */
 function CertificateStep({ o }: { o: ObligationDetail }) {
-  const { t } = useTranslation()
   const canIssue = useCan('certificates.issue')
   const canRead = useCan('certificates.read')
-  const act = useCertificateAction()
-  const navigate = useNavigate()
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.certificates',
   })
@@ -263,23 +259,10 @@ function CertificateStep({ o }: { o: ObligationDetail }) {
     )
   if (!canIssue) return null
   return (
-    <Button
-      disabled={act.isPending}
-      onClick={async () => {
-        try {
-          const c = await act.mutateAsync({ kind: 'issue', obligationId: o.id })
-          toast.success(k('prepared', { code: c.code }))
-          navigate({
-            to: '/certificates/$certificateId',
-            params: { certificateId: c.id },
-          })
-        } catch (e) {
-          toast.error(errorText(e, t('modules.common.loadError')))
-        }
-      }}
-    >
-      {act.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      {k('issue')}
+    <Button asChild>
+      <Link to="/certificates" search={{ q: o.code }}>
+        {k('goIssue')}
+      </Link>
     </Button>
   )
 }

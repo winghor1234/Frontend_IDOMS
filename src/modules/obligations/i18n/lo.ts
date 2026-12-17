@@ -177,6 +177,7 @@ export const lo = {
         CERTIFICATE_ISSUED: 'ຫົວໜ້າລົງນາມ ອອກໃບຢັ້ງຢືນ',
         CERTIFICATE_REVOKED: 'ຍົກເລີກໃບຢັ້ງຢືນ',
         CANCEL: 'ຍົກເລີກພັນທະ',
+        IMPORT_DUE_DATE: 'ປ່ຽນກຳນົດສົ່ງຈາກໄຟລ໌ນຳເຂົ້າ',
       },
       details: {
         title: 'ລາຍລະອຽດ',

@@ -8,12 +8,15 @@ export function NoResults({
   title,
   text,
   onClear,
+  action,
 }: {
   icon: LucideIcon
   title: string
   text: string
   /** Set when filters are on — shows the button that clears them. */
   onClear?: () => void
+  /** Where to go instead (e.g. a link) when the list is simply empty. */
+  action?: React.ReactNode
 }) {
   const { t } = useTranslation()
   return (
@@ -28,6 +31,7 @@ export function NoResults({
           {t('modules.common.list.clearFilters')}
         </Button>
       )}
+      {action}
     </div>
   )
 }

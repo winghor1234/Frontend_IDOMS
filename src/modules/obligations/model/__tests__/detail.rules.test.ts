@@ -41,19 +41,12 @@ describe('holderOf', () => {
       'inspection'
     )
   })
-  it('closed: tracking prepares, the head signs, then nobody', () => {
-    expect(holderOf({ ...base, status: 'CLOSED' })).toBe('tracking')
-    const cert = (status: 'PENDING_SIGN' | 'ISSUED') => ({
-      id: '1',
-      code: 'CT',
-      status,
-    })
-    expect(
-      holderOf({ ...base, status: 'CLOSED', certificate: cert('PENDING_SIGN') })
-    ).toBe('inspection')
-    expect(
-      holderOf({ ...base, status: 'CLOSED', certificate: cert('ISSUED') })
-    ).toBe('none')
+  it('closed: finance / the head issues the certificate, then nobody', () => {
+    expect(holderOf({ ...base, status: 'CLOSED' })).toBe('finance')
+    const cert = { id: '1', code: 'CT', status: 'ISSUED' as const }
+    expect(holderOf({ ...base, status: 'CLOSED', certificate: cert })).toBe(
+      'none'
+    )
   })
 })
 

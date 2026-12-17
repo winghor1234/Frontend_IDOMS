@@ -13,7 +13,6 @@ export const lo = {
       tileVerify: 'ລໍຖ້າຢືນຢັນເງິນ',
       tileCert: 'ລໍຖ້າອອກໃບຢັ້ງຢືນ',
       tileExpiring: 'ໃບອະນຸຍາດໃກ້ໝົດ (90 ມື້)',
-      tileSign: 'ລໍຖ້າລົງນາມໃບຢັ້ງຢືນ',
       pipeline: 'ຂັ້ນຕອນຂອງພັນທະ',
       stage1: 'ສ້າງພັນທະ',
       stage2: 'ກວດກາ',

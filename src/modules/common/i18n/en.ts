@@ -8,6 +8,8 @@ export const en = {
       approvals: 'Approvals',
       finance: 'Finance',
       reports: 'Reports',
+      messaging: 'Notifications',
+      imports: 'Excel import',
       admin: 'Administration',
     },
     moduleNav: {
@@ -28,6 +30,12 @@ export const en = {
       approvalWorkflows: 'Approval workflows',
       users: 'Users',
       roles: 'Roles & permissions',
+      messaging: 'Notifications overview',
+      messagingHistory: 'Send history',
+      messagingTemplates: 'Message templates',
+      messagingSettings: 'Notification settings',
+      imports: 'Import data',
+      importsHistory: 'Import history',
     },
   },
   modules: {

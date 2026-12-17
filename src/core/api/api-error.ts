@@ -6,6 +6,7 @@ export interface ApiErrorMeta {
   plan_name?: string | null
   translation_count?: number
   field?: 'email' | 'username' | 'code' | 'name_lo' | 'parent_id'
+  /** Also `import_file` (400): EMPTY / UNREADABLE / NO_SHEET / TOO_MANY_ROWS. */
   reason?: 'taken' | 'account_exists' | 'username_mismatch' | (string & {})
   suggestion?: string | null
   /** `duplicate_tin` (409): the company that already owns the TIN — offer "link" to it. */

@@ -131,6 +131,56 @@ export const navGroups: readonly NavGroup[] = [
     ],
   },
   {
+    id: 'messaging',
+    label: 'sidebar.group.messaging',
+    items: [
+      {
+        label: 'sidebar.moduleNav.messaging',
+        path: ROUTES.MESSAGING,
+        icon: 'Bell',
+        matchExact: true,
+        permission: PERMISSIONS.MESSAGING_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.messagingHistory',
+        path: ROUTES.MESSAGING_HISTORY,
+        icon: 'Send',
+        permission: PERMISSIONS.MESSAGING_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.messagingTemplates',
+        path: ROUTES.MESSAGING_TEMPLATES,
+        icon: 'FileText',
+        permission: PERMISSIONS.MESSAGING_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.messagingSettings',
+        path: ROUTES.MESSAGING_SETTINGS,
+        icon: 'Settings',
+        permission: PERMISSIONS.MESSAGING_READ,
+      },
+    ],
+  },
+  {
+    id: 'imports',
+    label: 'sidebar.group.imports',
+    items: [
+      {
+        label: 'sidebar.moduleNav.imports',
+        path: ROUTES.IMPORTS,
+        icon: 'Upload',
+        matchExact: true,
+        permission: PERMISSIONS.IMPORTS_RUN,
+      },
+      {
+        label: 'sidebar.moduleNav.importsHistory',
+        path: ROUTES.IMPORTS_HISTORY,
+        icon: 'History',
+        permission: PERMISSIONS.IMPORTS_RUN,
+      },
+    ],
+  },
+  {
     id: 'finance',
     label: 'sidebar.group.finance',
     items: [

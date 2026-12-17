@@ -1,23 +1,27 @@
-import { Link, useParams } from '@tanstack/react-router'
-import { ArrowLeft, Loader2, Printer } from 'lucide-react'
-import { useState } from 'react'
+import { useParams, useSearch } from '@tanstack/react-router'
+import { Ban, Download, Printer } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { authStore } from '@/core/auth/auth-store'
 import { useCan } from '@/core/permissions/permission-hooks'
 import { errorText } from '@/modules/common/api/errors'
+import { Banner } from '@/modules/common/components/banner'
+import { DetailTitle } from '@/modules/common/components/detail-title'
+import { dmy } from '@/modules/common/model/constants'
 import { EmptyState } from '@/shared/components/states/empty-state'
 import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
 import { useCertificateAction, useCertificateQuery } from '../api/queries'
-import {
-  CertificateDoc,
-  CertificateStatusChip,
-} from '../components/certificate-doc'
+import { CertificateDoc } from '../components/certificate-doc'
+import { CertificateStatusChip } from '../components/certificate-status-chip'
+import { RevokeDialog } from '../components/revoke-dialog'
+import { canRevoke, isRevoked, issuedOn } from '../model/cert.rules'
 
-/** One certificate: the printable document, and the head's sign / revoke buttons. */
+/**
+ * One certificate (design `Cert` document): revoke, PDF / print. "ດາວໂຫຼດ PDF" uses the browser's
+ * print-to-PDF — no PDF library (SYSTEM-ANALYSIS-UXUI §6).
+ */
 export function CertificateDetailPage() {
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, {
@@ -26,20 +30,20 @@ export function CertificateDetailPage() {
   const { certificateId } = useParams({
     from: '/_app/certificates/$certificateId',
   })
-  const {
-    data: c,
-    isLoading,
-    isError,
-    refetch,
-  } = useCertificateQuery(certificateId)
-  const canSign = useCan('certificates.sign')
-  const userId = authStore((s) => s.user?.id)
+  const { print } = useSearch({ from: '/_app/certificates/$certificateId' })
+  const { data: c, isLoading, refetch } = useCertificateQuery(certificateId)
+  const canIssue = useCan('certificates.issue')
   const act = useCertificateAction()
   const [revoking, setRevoking] = useState(false)
-  const [reason, setReason] = useState('')
+  const printable = !!c && !isRevoked(c)
+
+  // The list's print icon lands here with ?print=true.
+  useEffect(() => {
+    if (print && printable) window.print()
+  }, [print, printable])
 
   if (isLoading) return <LoadingState />
-  if (isError || !c)
+  if (!c)
     return (
       <EmptyState
         title={t('modules.common.loadError')}
@@ -49,14 +53,11 @@ export function CertificateDetailPage() {
       />
     )
 
-  const own = c.prepared_by?.id === userId
-
-  async function run(v: Parameters<typeof act.mutateAsync>[0], done: string) {
+  const revoke = async (reason: string) => {
     try {
-      await act.mutateAsync(v)
-      toast.success(done)
+      await act.mutateAsync({ kind: 'revoke', id: c.id, reason })
       setRevoking(false)
-      setReason('')
+      toast.success(k('revoked', { no: c.code }))
     } catch (e) {
       toast.error(errorText(e, t('modules.common.loadError')))
     }
@@ -64,106 +65,62 @@ export function CertificateDetailPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to="/certificates">
-            <ArrowLeft className="mr-2 h-4 w-4" /> {k('back')}
-          </Link>
-        </Button>
-        <div className="flex flex-wrap items-center gap-2">
-          <CertificateStatusChip status={c.status} />
-          {c.obligation && (
-            <Button asChild variant="outline">
-              <Link
-                to="/obligations/$obligationId"
-                params={{ obligationId: c.obligation.id }}
-              >
-                {k('viewObligation')}
-              </Link>
-            </Button>
-          )}
-          {/* Any status prints; an unsigned or revoked one carries its watermark on paper. */}
-          <Button variant="outline" onClick={() => window.print()}>
-            <Printer className="mr-2 h-4 w-4" /> {k('print')}
-          </Button>
-        </div>
-      </div>
-
-      {/* The head's card: sign or revoke (prototype has signature "ຫົວໜ້າ ຄະນະກົມ"). */}
-      {c.status === 'PENDING_SIGN' && (
-        <div className="space-y-2 rounded-xl border-2 border-primary bg-card p-4">
-          <b>{k('waitingSign')}</b>
-          <p className="m-0 text-muted-foreground text-sm">
-            {k('preparedBy', { name: c.prepared_by?.name ?? '—' })}
-          </p>
-          {canSign ? (
-            own ? (
-              <p className="m-0 text-muted-foreground text-xs">
-                {k('ownCertificate')}
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  disabled={act.isPending}
-                  onClick={() => run({ kind: 'sign', id: c.id }, k('signed'))}
-                >
-                  {act.isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
-                  {k('sign')}
-                </Button>
+      <div className="space-y-3 print:hidden">
+        <DetailTitle
+          listTo="/certificates"
+          listSearch={{ tab: 'issued' }}
+          listLabel={k('title')}
+          current={c.code}
+          backLabel={k('title')}
+          title={
+            <span className="flex flex-wrap items-center gap-2">
+              {c.code}
+              <CertificateStatusChip status={c.status} />
+            </span>
+          }
+          sub={k('sub', { company: c.company.name, date: dmy(issuedOn(c)) })}
+          actions={
+            <>
+              {canRevoke(c, canIssue) && (
                 <Button
                   variant="outline"
-                  onClick={() => setRevoking((v) => !v)}
+                  className="border-destructive text-destructive"
+                  onClick={() => setRevoking(true)}
                 >
-                  {k('reject')}
+                  <Ban className="mr-2 size-4" />
+                  {k('revoke')}
                 </Button>
-              </div>
-            )
-          ) : null}
-        </div>
-      )}
-      {c.status === 'ISSUED' && canSign && (
-        <div className="flex justify-end">
-          <Button
-            variant="ghost"
-            className="text-red-600"
-            onClick={() => setRevoking((v) => !v)}
-          >
-            {k('revoke')}
-          </Button>
-        </div>
-      )}
-      {revoking && (
-        <div className="flex flex-wrap gap-2">
-          <Input
-            className="min-w-45 flex-1"
-            placeholder={k('revokeReason')}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-          <Button
-            variant="outline"
-            className="text-red-600"
-            disabled={!reason.trim() || act.isPending}
-            onClick={() =>
-              run(
-                { kind: 'revoke', id: c.id, reason: reason.trim() },
-                k('revokedDone')
-              )
-            }
-          >
-            {c.status === 'ISSUED' ? k('revoke') : k('reject')}
-          </Button>
-        </div>
-      )}
-      {c.status === 'REVOKED' && c.revoked_reason && (
-        <p className="m-0 rounded-lg bg-red-50 p-3 text-red-700 text-sm dark:bg-red-950 dark:text-red-300">
-          {k('revokedBecause', { reason: c.revoked_reason })}
-        </p>
-      )}
-
+              )}
+              <Button
+                variant="outline"
+                disabled={!printable}
+                onClick={() => window.print()}
+              >
+                <Download className="mr-2 size-4" />
+                {k('pdf')}
+              </Button>
+              <Button disabled={!printable} onClick={() => window.print()}>
+                <Printer className="mr-2 size-4" />
+                {k('print')}
+              </Button>
+            </>
+          }
+        />
+        {isRevoked(c) && (
+          <Banner tone="bad" icon={Ban}>
+            <b>{k('revokedBanner')}</b>{' '}
+            {k('revokedWhy', { reason: c.revoked_reason ?? '—' })}
+          </Banner>
+        )}
+      </div>
       <CertificateDoc c={c} />
+      <RevokeDialog
+        c={c}
+        open={revoking}
+        busy={act.isPending}
+        onCancel={() => setRevoking(false)}
+        onConfirm={revoke}
+      />
     </div>
   )
 }

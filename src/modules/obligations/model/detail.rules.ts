@@ -33,8 +33,7 @@ export function holderOf(
     case 'CLOSED':
       // A list row does not carry the certificate: nothing is known to be pending.
       if (o.certificate === undefined) return 'none'
-      if (!o.certificate) return 'tracking' // prepares the certificate
-      return o.certificate.status === 'PENDING_SIGN' ? 'inspection' : 'none'
+      return o.certificate ? 'none' : 'finance' // the head / finance issues it
     case 'CANCELLED':
       return 'none'
     default:

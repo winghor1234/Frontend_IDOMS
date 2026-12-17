@@ -102,16 +102,10 @@ export function OverviewPage() {
         label: k('tileVerify'),
       },
     has('certificates.read') &&
-      is('tracking', 'approve', 'executive') && {
+      is('tracking', 'approve', 'finance', 'executive') && {
         to: '/certificates',
         value: v.certSummary?.ready ?? dash,
         label: k('tileCert'),
-      },
-    has('certificates.read') &&
-      is('approve', 'executive') && {
-        to: '/certificates',
-        value: v.certSummary?.pending_sign ?? dash,
-        label: k('tileSign'),
       },
     has('projects.read') &&
       is('tracking', 'review', 'executive') && {

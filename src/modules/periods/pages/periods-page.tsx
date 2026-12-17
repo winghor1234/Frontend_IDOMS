@@ -68,7 +68,7 @@ export function PeriodsPage() {
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/periods/reminders">
+              <Link to="/messaging/settings">
                 <BellRing className="mr-2 size-4" />
                 {k('reminders.open')}
               </Link>
