@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { AlertCircle, KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -10,8 +10,9 @@ import { apiClient } from '@/core/api/api-client'
 import { endpoints } from '@/core/api/endpoints'
 import { useLogin, useLoginMfa } from '@/core/auth/auth-hooks'
 import { rememberedIdentifier } from '@/core/auth/remembered-identifier'
+import { Banner } from '@/modules/common/components/banner'
+import { AuthFrame } from '@/modules/platform/auth/components/auth-frame'
 import { BiometricSignIn } from '@/modules/platform/auth/components/biometric-sign-in'
-import { LoginHero } from '@/modules/platform/auth/components/login-hero'
 import {
   loginErrorMessage,
   mfaErrorMessage,
@@ -20,7 +21,6 @@ import {
   ME_PREFERENCES_KEY,
   type MePreferences,
 } from '@/modules/platform/me/api/preferences-queries'
-import { BrandMark } from '@/shared/components/brand/brand-mark'
 import { Button } from '@/shared/components/ui/button'
 import {
   Card,
@@ -44,7 +44,6 @@ import {
 } from '@/shared/components/ui/input-otp'
 import {
   PasswordInput,
-  PasswordInputAdornmentToggle,
   PasswordInputInput,
 } from '@/shared/components/ui/password-input'
 
@@ -92,6 +91,7 @@ export function LoginPage() {
    * something to validate, so the schema stays exactly `{ identifier, password }`.
    */
   const [remember, setRemember] = useState(true)
+  const [showPassword, setShowPassword] = useState(false)
 
   // Read once, at mount: the pre-fill must not shift under the user mid-typing. DEV fills
   // in the demo login unless this device remembers someone else — the accept-invite
@@ -197,257 +197,261 @@ export function LoginPage() {
   const showMfa = mfaToken !== null
 
   return (
-    // Full-bleed two-column screen, as in the prototype's `.auth`: the form on the left, the
-    // teal aside (LoginHero) on the right. Fixed over AuthLayout's centred canvas.
-    <div className="fixed inset-0 grid overflow-y-auto bg-background lg:grid-cols-2">
-      <div className="grid">
-        <section className="mx-auto flex w-full max-w-150 flex-col justify-center px-[clamp(20px,6vw,72px)] py-10">
-          <div className="mb-7 flex items-center gap-2.5 font-bold text-[17px]">
-            <BrandMark className="size-7" />
-            <span>{t('sidebar.brand')}</span>
-          </div>
-          <Card className="w-full gap-0 border-0 bg-transparent py-0 shadow-none">
-            <CardHeader className="space-y-1 px-0 pt-0 pb-5">
-              {showMfa ? (
-                <>
-                  <span className="icon-tile size-10 [&>svg]:size-5">
-                    <ShieldCheck />
-                  </span>
-                  <CardTitle className="text-2xl font-semibold tracking-tight">
-                    {t('login.mfa.title')}
-                  </CardTitle>
-                  <CardDescription className="text-sm">
-                    {useRecovery
-                      ? t('login.mfa.subtitleRecovery')
-                      : t('login.mfa.subtitleApp')}
-                  </CardDescription>
-                </>
+    // Design `Auth`: the teal aside beside the sign-in box (AuthFrame).
+    <AuthFrame>
+      <Card className="w-full gap-0 border-0 bg-transparent py-0 shadow-none">
+        <CardHeader className="space-y-1 px-0 pt-0 pb-5">
+          {showMfa ? (
+            <>
+              <span className="icon-tile size-10 [&>svg]:size-5">
+                <ShieldCheck />
+              </span>
+              <CardTitle className="text-2xl font-semibold tracking-tight">
+                {t('login.mfa.title')}
+              </CardTitle>
+              <CardDescription className="text-sm">
+                {useRecovery
+                  ? t('login.mfa.subtitleRecovery')
+                  : t('login.mfa.subtitleApp')}
+              </CardDescription>
+            </>
+          ) : (
+            <>
+              <CardTitle className="text-2xl font-semibold tracking-tight">
+                {t('login.title')}
+              </CardTitle>
+              <CardDescription className="text-sm">
+                {t('login.subtitle')}
+              </CardDescription>
+            </>
+          )}
+        </CardHeader>
+        <CardContent className="px-0">
+          {signedOut && !showMfa ? (
+            <div className="mb-5 flex gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-500" />
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium">
+                  {t(`login.signedOut.${signedOut}Title`)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t(`login.signedOut.${signedOut}Hint`)}
+                </p>
+              </div>
+            </div>
+          ) : null}
+          {showMfa ? (
+            <form
+              className="space-y-5"
+              onSubmit={(e) => {
+                e.preventDefault()
+                submitMfa(code)
+              }}
+            >
+              {useRecovery ? (
+                <Input
+                  autoFocus
+                  autoComplete="one-time-code"
+                  placeholder={t('login.mfa.recoveryPlaceholder')}
+                  className="h-11 text-center font-mono tracking-widest"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                />
               ) : (
-                <>
-                  <CardTitle className="text-2xl font-semibold tracking-tight">
-                    {t('login.title')}
-                  </CardTitle>
-                  <CardDescription className="text-sm">
-                    {t('login.subtitle')}
-                  </CardDescription>
-                </>
-              )}
-            </CardHeader>
-            <CardContent className="px-0">
-              {signedOut && !showMfa ? (
-                <div className="mb-5 flex gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
-                  <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-500" />
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-medium">
-                      {t(`login.signedOut.${signedOut}Title`)}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {t(`login.signedOut.${signedOut}Hint`)}
-                    </p>
-                  </div>
+                <div className="flex justify-center">
+                  <InputOTP
+                    autoFocus
+                    maxLength={6}
+                    value={code}
+                    onChange={(v) => setCode(v.replace(/\D/g, ''))}
+                    onComplete={(v) => submitMfa(v)}
+                    containerClassName="gap-2.5"
+                  >
+                    <InputOTPGroup className="gap-2.5">
+                      {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <InputOTPSlot
+                          key={i}
+                          index={i}
+                          className="h-12 w-11 rounded-md border text-lg"
+                        />
+                      ))}
+                    </InputOTPGroup>
+                  </InputOTP>
                 </div>
+              )}
+
+              {loginMfa.isError ? (
+                <p className="text-center text-sm text-destructive">
+                  {mfaErrorMessage(loginMfa.error, t)}
+                </p>
               ) : null}
-              {showMfa ? (
-                <form
-                  className="space-y-5"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    submitMfa(code)
+
+              <Button
+                type="submit"
+                className="h-11 w-full font-medium"
+                isLoading={loginMfa.isPending}
+                disabled={
+                  useRecovery ? code.trim().length < 8 : code.length !== 6
+                }
+              >
+                {t('login.mfa.verify')}
+              </Button>
+
+              <div className="flex items-center justify-between text-sm">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    setUseRecovery((v) => !v)
+                    setCode('')
                   }}
                 >
-                  {useRecovery ? (
-                    <Input
-                      autoFocus
-                      autoComplete="one-time-code"
-                      placeholder={t('login.mfa.recoveryPlaceholder')}
-                      className="h-11 text-center font-mono tracking-widest"
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
+                  <KeyRound className="size-3.5" />
+                  {useRecovery
+                    ? t('login.mfa.useApp')
+                    : t('login.mfa.useRecovery')}
+                </button>
+                <button
+                  type="button"
+                  className="text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    setMfaToken(null)
+                    setCode('')
+                  }}
+                >
+                  {t('login.mfa.back')}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form className="space-y-5" onSubmit={onSubmit}>
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="identifier">
+                  {t('login.identifier')}
+                </label>
+                <InputBase
+                  error={Boolean(errors.identifier)}
+                  className="min-h-11 px-3 py-2"
+                >
+                  <InputBaseControl>
+                    <InputBaseInput
+                      id="identifier"
+                      type="text"
+                      autoFocus={!identifierIsPrefilled}
+                      placeholder={t('login.identifierPlaceholder')}
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      {...register('identifier')}
                     />
-                  ) : (
-                    <div className="flex justify-center">
-                      <InputOTP
-                        autoFocus
-                        maxLength={6}
-                        value={code}
-                        onChange={(v) => setCode(v.replace(/\D/g, ''))}
-                        onComplete={(v) => submitMfa(v)}
-                        containerClassName="gap-2.5"
-                      >
-                        <InputOTPGroup className="gap-2.5">
-                          {[0, 1, 2, 3, 4, 5].map((i) => (
-                            <InputOTPSlot
-                              key={i}
-                              index={i}
-                              className="h-12 w-11 rounded-md border text-lg"
-                            />
-                          ))}
-                        </InputOTPGroup>
-                      </InputOTP>
-                    </div>
-                  )}
+                  </InputBaseControl>
+                </InputBase>
+                {errors.identifier?.message ? (
+                  <p className="text-xs text-destructive">
+                    {t(errors.identifier.message)}
+                  </p>
+                ) : null}
+              </div>
 
-                  {loginMfa.isError ? (
-                    <p className="text-center text-sm text-destructive">
-                      {mfaErrorMessage(loginMfa.error, t)}
-                    </p>
-                  ) : null}
-
-                  <Button
-                    type="submit"
-                    className="h-11 w-full font-medium"
-                    isLoading={loginMfa.isPending}
-                    disabled={
-                      useRecovery ? code.trim().length < 8 : code.length !== 6
-                    }
-                  >
-                    {t('login.mfa.verify')}
-                  </Button>
-
-                  <div className="flex items-center justify-between text-sm">
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-                      onClick={() => {
-                        setUseRecovery((v) => !v)
-                        setCode('')
-                      }}
-                    >
-                      <KeyRound className="size-3.5" />
-                      {useRecovery
-                        ? t('login.mfa.useApp')
-                        : t('login.mfa.useRecovery')}
-                    </button>
-                    <button
-                      type="button"
-                      className="text-muted-foreground hover:text-foreground"
-                      onClick={() => {
-                        setMfaToken(null)
-                        setCode('')
-                      }}
-                    >
-                      {t('login.mfa.back')}
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <form className="space-y-5" onSubmit={onSubmit}>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium" htmlFor="identifier">
-                      {t('login.identifier')}
-                    </label>
-                    <InputBase
-                      error={Boolean(errors.identifier)}
-                      className="min-h-11 px-3 py-2"
-                    >
-                      <InputBaseControl>
-                        <InputBaseInput
-                          id="identifier"
-                          type="text"
-                          autoFocus={!identifierIsPrefilled}
-                          placeholder={t('login.identifierPlaceholder')}
-                          autoComplete="username"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          {...register('identifier')}
-                        />
-                      </InputBaseControl>
-                    </InputBase>
-                    {errors.identifier?.message ? (
-                      <p className="text-xs text-destructive">
-                        {t(errors.identifier.message)}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <label className="text-sm font-medium" htmlFor="password">
-                        {t('login.password')}
-                      </label>
-                      <Link
-                        className="text-xs text-muted-foreground hover:text-foreground"
-                        to="/forgot-password"
-                      >
-                        {t('login.forgotPassword')}
-                      </Link>
-                    </div>
-                    <PasswordInput
-                      error={Boolean(errors.password)}
-                      className="min-h-11 px-3 py-2"
-                    >
-                      <PasswordInputInput
-                        id="password"
-                        autoFocus={identifierIsPrefilled}
-                        placeholder={t('login.passwordPlaceholder')}
-                        autoComplete="current-password"
-                        {...register('password')}
-                      />
-                      <PasswordInputAdornmentToggle
-                        aria-label={t('login.togglePasswordVisibility')}
-                      />
-                    </PasswordInput>
-                    {errors.password ? (
-                      <p className="text-xs text-destructive">
-                        {errors.password.message}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2.5">
-                      <Checkbox
-                        checked={remember}
-                        id="remember-me"
-                        onCheckedChange={(value) => setRemember(value === true)}
-                      />
-                      <label
-                        className="cursor-pointer select-none text-sm font-medium leading-none"
-                        htmlFor="remember-me"
-                      >
-                        {t('login.rememberMe')}
-                      </label>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t('login.rememberMeHint')}
-                    </p>
-                  </div>
-
-                  {login.isError ? (
-                    <p className="text-sm text-destructive">
-                      {loginErrorMessage(login.error, t)}
-                    </p>
-                  ) : null}
-
-                  <Button
-                    type="submit"
-                    className="h-11 w-full font-medium"
-                    isLoading={login.isPending}
-                  >
-                    {t('login.submit')}
-                  </Button>
-
-                  <BiometricSignIn
-                    identifier={typedIdentifier?.trim() || undefined}
-                    remember={remember}
-                    onSuccess={() => {
-                      if (typedIdentifier)
-                        rememberedIdentifier.apply(typedIdentifier, remember)
-                      void redirectAfterSignIn()
-                    }}
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="password">
+                  {t('login.password')}
+                </label>
+                <PasswordInput
+                  visible={showPassword}
+                  error={Boolean(errors.password)}
+                  className="min-h-11 px-3 py-2"
+                >
+                  <PasswordInputInput
+                    id="password"
+                    autoFocus={identifierIsPrefilled}
+                    placeholder={t('login.passwordPlaceholder')}
+                    autoComplete="current-password"
+                    {...register('password')}
                   />
-                </form>
-              )}
-            </CardContent>
-            <CardFooter className="mt-7 flex-col gap-1 border-t px-0 py-4">
-              <p className="w-full text-center text-xs text-muted-foreground">
-                {t('login.protectedAccess')}
-              </p>
-            </CardFooter>
-          </Card>
-        </section>
-      </div>
-      <LoginHero />
-    </div>
+                </PasswordInput>
+                {errors.password ? (
+                  <p className="text-xs text-destructive">
+                    {errors.password.message}
+                  </p>
+                ) : null}
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="show-password"
+                      checked={showPassword}
+                      onCheckedChange={(v) => setShowPassword(v === true)}
+                    />
+                    <label
+                      className="cursor-pointer select-none text-sm"
+                      htmlFor="show-password"
+                    >
+                      {t('login.showPassword')}
+                    </label>
+                  </div>
+                  <Link
+                    className="font-medium text-primary text-sm hover:underline"
+                    to="/forgot-password"
+                  >
+                    {t('login.forgotPassword')}
+                  </Link>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2.5">
+                  <Checkbox
+                    checked={remember}
+                    id="remember-me"
+                    onCheckedChange={(value) => setRemember(value === true)}
+                  />
+                  <label
+                    className="cursor-pointer select-none text-sm font-medium leading-none"
+                    htmlFor="remember-me"
+                  >
+                    {t('login.rememberMe')}
+                  </label>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t('login.rememberMeHint')}
+                </p>
+              </div>
+
+              {login.isError ? (
+                <Banner tone="bad" icon={AlertCircle}>
+                  {loginErrorMessage(login.error, t)}
+                </Banner>
+              ) : null}
+
+              <Button
+                type="submit"
+                className="h-11 w-full font-medium"
+                isLoading={login.isPending}
+              >
+                {t('login.submit')}
+              </Button>
+
+              <BiometricSignIn
+                identifier={typedIdentifier?.trim() || undefined}
+                remember={remember}
+                onSuccess={() => {
+                  if (typedIdentifier)
+                    rememberedIdentifier.apply(typedIdentifier, remember)
+                  void redirectAfterSignIn()
+                }}
+              />
+            </form>
+          )}
+        </CardContent>
+        <CardFooter className="mt-7 flex-col gap-1 border-t px-0 py-4">
+          <p className="w-full text-center text-muted-foreground text-sm">
+            {t('login.noAccount')}{' '}
+            <span className="font-medium text-foreground">
+              {t('login.askAdmin')}
+            </span>
+          </p>
+        </CardFooter>
+      </Card>
+    </AuthFrame>
   )
 }

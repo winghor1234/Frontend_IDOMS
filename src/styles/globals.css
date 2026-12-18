@@ -552,3 +552,99 @@
     border: 0;
   }
 }
+
+/* ─── Responsive (design `R_*` / DS: rules at 1100 and 760 px, touch targets) ─────────────── */
+
+/* A tab row that wraps grows instead of drawing its second line over the panel below. */
+[data-slot='tabs-list'].flex-wrap {
+  height: auto;
+}
+
+/* Fingers, not mice: every control at least 44px tall (design `pointer:coarse`). */
+@media (pointer: coarse) {
+  [data-slot='button']:not(:has(> svg:only-child)),
+  [data-slot='input'],
+  [data-slot='select-trigger'],
+  [data-slot='tabs-trigger'] {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* 16px stops phones from zooming into a field on focus. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  /* A long label wraps inside its button instead of pushing past the screen edge. */
+  [data-slot='button']:not(:has(> svg:only-child)) {
+    height: auto;
+    min-height: 2.25rem;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  /* Tables become one card per row: "column: value" lines (labels from `useTableLabels`).
+     Documents meant for paper (`.print-area`) and tables marked `data-no-stack` keep their grid. */
+  #app-scroll [data-slot='table-container']:not(.print-area *) {
+    overflow: visible;
+  }
+  #app-scroll table:not(.print-area table, [data-no-stack]) {
+    min-width: 0;
+    width: 100%;
+
+    & thead {
+      display: none;
+    }
+    & tbody,
+    & tfoot {
+      display: block;
+    }
+    & tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    /* Label floats left, the value (one line or several) sits right. */
+    & td {
+      display: block;
+      flex: 1 1 100%;
+      padding: 3px 10px;
+      text-align: right;
+      white-space: normal;
+      border: 0;
+    }
+    & td::before {
+      content: attr(data-label);
+      float: left;
+      margin-right: 12px;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      text-align: left;
+    }
+    & td:empty {
+      display: none;
+    }
+    /* A cell holding the row's buttons lines them up on the right (design .row-actions). */
+    & td > div.flex:has(> [data-slot='button']) {
+      justify-content: flex-end;
+    }
+    /* The row's main cell (its name) reads as the card title; a tick box sits beside it. */
+    & td:first-child,
+    & td:has(> [role='checkbox']:only-child) + td {
+      flex: 1 1 0;
+      text-align: left;
+    }
+    & td:first-child::before,
+    & td:has(> [role='checkbox']:only-child) + td::before {
+      content: none;
+    }
+    & td:has(> [role='checkbox']:only-child) {
+      flex: none;
+      padding-right: 0;
+    }
+  }
+}

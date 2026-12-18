@@ -25,6 +25,7 @@ export function listParams(s: BizListSearch): ProjectListParams {
     q: s.q?.trim() || undefined,
     province: s.province,
     sector: s.sector,
+    compliance: s.tab === 'non' ? 'NON' : s.compliance,
     ...(s.tab === 'active' && { status: 'ACTIVE' }),
     ...(s.tab === 'suspended' && { status: 'SUSPENDED' }),
     ...(s.tab === 'pending' && { status: 'PENDING_REVIEW' }),

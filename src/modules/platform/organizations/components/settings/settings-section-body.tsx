@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { LanguagesSection } from '@/modules/platform/languages/components/languages-section'
 import type { PlatformOrganization } from '@/modules/platform/organizations/api/queries'
 import { OrganizationBillingCard } from '@/modules/platform/organizations/components/editor/organization-billing-card'
 import { OrganizationIdentityCard } from '@/modules/platform/organizations/components/editor/organization-identity-card'
@@ -29,19 +27,5 @@ export function SettingsSectionBody({
       return <OrganizationBillingCard />
     case 'account':
       return <OrganizationLockedCard org={org} />
-    case 'language':
-      return <LanguageSectionTab />
   }
-}
-
-function LanguageSectionTab() {
-  const { t } = useTranslation()
-  return (
-    <div className="flex flex-col gap-3">
-      <LanguagesSection />
-      <p className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
-        {t('organization.settings.languageAutoSave')}
-      </p>
-    </div>
-  )
 }

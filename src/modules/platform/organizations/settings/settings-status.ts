@@ -1,6 +1,5 @@
 import { useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useLanguagesQuery } from '@/modules/platform/languages/api/queries'
 import type { PlatformOrganization } from '@/modules/platform/organizations/api/queries'
 import type { OrganizationFormValues } from '@/modules/platform/organizations/model/schema'
 import {
@@ -42,10 +41,7 @@ export function useBillingStatusLine(): string {
 export function useSettingsStatus(
   org: PlatformOrganization | undefined
 ): Partial<Record<SettingsSectionId, string>> {
-  const { t } = useTranslation()
   const billingStatusLine = useBillingStatusLine()
-
-  const { data: languagesList } = useLanguagesQuery()
 
   const status: Partial<Record<SettingsSectionId, string>> = {}
 
@@ -53,15 +49,6 @@ export function useSettingsStatus(
 
   if (org?.status) {
     status.account = org.status
-  }
-
-  if (languagesList) {
-    const uiCount = languagesList.languages.filter((l) => l.ui_enabled).length
-    const contentCount = languagesList.languages.filter((l) => l.enabled).length
-    status.language = t('organization.settings.status.language', {
-      ui: uiCount,
-      content: contentCount,
-    })
   }
 
   return status

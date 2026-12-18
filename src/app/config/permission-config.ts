@@ -31,14 +31,13 @@ export const routePermissions: Record<string, string> = {
   // Admin-only like the design; the users pages still read roles through the API with ROLES_READ.
   '/platform/roles': PERMISSIONS.ROLES_MANAGE,
   // The merged Settings page (organization identity, regional defaults, tax & billing details,
-  // account facts, language) — every section PATCHes through `platform.organizations.manage`,
-  // the same gate `/api/v1/organizations/me` and the whole `/api/v1/languages` router enforce.
+  // account facts) — every section PATCHes through `platform.organizations.manage`, the same
+  // gate `/api/v1/organizations/me` enforces.
   '/platform/settings': PERMISSIONS.ORGS_MANAGE,
   '/platform/audit-logs': PERMISSIONS.AUDIT_READ,
-  // Legacy redirect targets for the old standalone Organization and Language pages — same
+  // Legacy redirect target for the old standalone Organization page — same
   // permission as the merged Settings page above.
   '/platform/organization': PERMISSIONS.ORGS_MANAGE,
-  '/platform/languages': PERMISSIONS.ORGS_MANAGE,
 
   // ── Org-wide tools ────────────────────────────────────────────────────────
   '/activity': PERMISSIONS.ACTIVITY_READ,
@@ -62,6 +61,8 @@ export const routePermissions: Record<string, string> = {
   '/finance': PERMISSIONS.PAYMENTS_READ,
   '/certificates': PERMISSIONS.CERTIFICATES_READ,
   '/reports': PERMISSIONS.REPORTS_READ,
+  '/audits': PERMISSIONS.AUDITS_READ,
+  '/complaints': PERMISSIONS.COMPLAINTS_READ,
   // ການແຈ້ງເຕືອນ: everyone reads (read-only banners); sending and the template editor are gated.
   '/messaging': PERMISSIONS.MESSAGING_READ,
   '/messaging/new': PERMISSIONS.MESSAGING_SEND,

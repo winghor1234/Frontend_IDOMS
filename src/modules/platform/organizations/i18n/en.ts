@@ -100,12 +100,11 @@ export const en = {
       eyebrow: 'Workspace',
       pageTitle: 'Settings',
       pageDescription:
-        'Your business identity, regional defaults, tax details and languages.',
+        'Your business identity, regional defaults and tax details.',
       filterPlaceholder: 'Filter sections…',
       filterEmpty: 'No sections match your filter.',
       unsaved: 'You have unsaved changes',
       fixErrors: 'Fix the highlighted fields before saving',
-      languageAutoSave: 'Changes here are saved automatically.',
       loadErrorTitle: 'Could not load your settings',
       loadErrorMessage:
         'Something went wrong loading your organization. Please try again.',
@@ -131,17 +130,11 @@ export const en = {
           caption: 'Workspace facts',
           keywords: 'account support status slug currency created',
         },
-        language: {
-          label: 'Language',
-          caption: 'Interface & content',
-          keywords: 'language interface content translation locale',
-        },
       },
       status: {
         billing: 'VAT {{percent}}% · {{mode}}',
         billingInclusive: 'inclusive',
         billingAdditive: 'additive',
-        language: '{{ui}} interface · {{content}} content',
       },
     },
   },

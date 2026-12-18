@@ -64,14 +64,18 @@ const fromMessage = (m: MessageDetail): ComposeState => ({
 })
 
 /** "ສ້າງການແຈ້ງເຕືອນ" (or edit a scheduled one): form state, checks, the confirm step and the send. */
-export function useCompose(editing?: MessageDetail) {
+export function useCompose(editing?: MessageDetail, picked?: string[]) {
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.messaging.compose',
   })
   const navigate = useNavigate()
   const [f, setF] = useState<ComposeState>(() =>
-    editing ? fromMessage(editing) : loadDraft()
+    editing
+      ? fromMessage(editing)
+      : picked?.length
+        ? { ...BLANK, audience: 'PICK', companyIds: picked }
+        : loadDraft()
   )
   const [tried, setTried] = useState(false)
   const [confirming, setConfirming] = useState(false)

@@ -1,14 +1,6 @@
 export const lo = {
   modules: {
     projects: {
-      login: {
-        title1: 'ຕິດຕາມພັນທະ',
-        title2: 'ຄົບວົງຈອນ ໃນບ່ອນດຽວ',
-        f1: 'ຂຶ້ນທະບຽນ ແລະກວດຂໍ້ມູນຊ້ຳ ກ່ອນສ້າງພັນທະ',
-        f2: 'ກວດກາ ອະນຸມັດ ແລະແຈ້ງການ ຕາມຂັ້ນຕອນ',
-        f3: 'ເຕືອນວັນຄົບກຳນົດ ແລະຕິດຕາມການທວງ',
-        f4: 'ກວດຢືນຢັນການຊຳລະ ແລະປິດພັນທະ',
-      },
       sector: {
         ENERGY: 'ພະລັງງານ',
         MINING: 'ບໍ່ແຮ່',
@@ -31,6 +23,9 @@ export const lo = {
       },
       compliance: {
         wait: 'ລໍຖ້າປະເມີນ',
+        ok: 'ປະຕິບັດຕາມ',
+        partial: 'ປະຕິບັດບາງສ່ວນ',
+        non: 'ບໍ່ປະຕິບັດຕາມ',
       },
       tabs: {
         label: 'ສະຖານະໜ່ວຍທຸລະກິດ',
@@ -38,14 +33,19 @@ export const lo = {
         active: 'ໃຊ້ງານ',
         pending: 'ລໍຖ້າອະນຸມັດ',
         expiring: 'ໃບອະນຸຍາດໃກ້ໝົດ',
+        non: 'ບໍ່ປະຕິບັດຕາມ',
         suspended: 'ປິດໃຊ້ງານ',
         draft: 'ຮ່າງ',
       },
       list: {
         title: 'ໜ່ວຍທຸລະກິດ',
         description:
-          'ໜ່ວຍທຸລະກິດ ແລະໂຄງການທີ່ຂຶ້ນທະບຽນ. ທັງໝົດ {{total}} · ໃບອະນຸຍາດໃກ້ໝົດ {{expiring}}',
+          'ໜ່ວຍທຸລະກິດ ແລະໂຄງການທີ່ຂຶ້ນທະບຽນ. ທັງໝົດ {{total}} · ໃບອະນຸຍາດໃກ້ໝົດ {{expiring}} · ບໍ່ປະຕິບັດຕາມ {{non}}',
         export: 'ສົ່ງອອກ',
+        importExcel: 'ນຳເຂົ້າ Excel',
+        allCompliance: 'ທຸກການປະຕິບັດຕາມ',
+        notify: 'ສົ່ງແຈ້ງເຕືອນ',
+        openAudit: 'ເປີດການກວດສອບ',
         register: 'ຂຶ້ນທະບຽນ',
         search: 'ຄົ້ນຫາຊື່ ຫຼື TIN',
         allProvinces: 'ທຸກແຂວງ',
@@ -59,6 +59,7 @@ export const lo = {
           q: 'ຄົ້ນຫາ: {{v}}',
           province: 'ແຂວງ: {{v}}',
           sector: 'ຂະແໜງ: {{v}}',
+          compliance: 'ການປະຕິບັດຕາມ: {{v}}',
         },
         loadError: 'ໂຫຼດລາຍຊື່ບໍ່ສຳເລັດ',
         loadErrorText: 'ການເຊື່ອມຕໍ່ໃຊ້ເວລາດົນເກີນໄປ. ຕົວກັ່ນຕອງຂອງທ່ານຍັງຢູ່.',
@@ -282,7 +283,17 @@ export const lo = {
           documents: 'ເອກະສານ',
           location: 'ທີ່ຕັ້ງ',
           history: 'ປະຫວັດ',
+          audits: 'ການກວດສອບ',
+          complaints: 'ຄຳຮ້ອງທຸກ',
         },
+        openComplaints: 'ຄຳຮ້ອງທຸກເປີດຢູ່',
+        noAudits: 'ຍັງບໍ່ມີການກວດສອບ',
+        noComplaints: 'ບໍ່ມີຄຳຮ້ອງທຸກ',
+        auditLine: '{{type}} · ຜູ້ກວດ {{lead}} · {{date}}',
+        complaintLine: 'ຮັບເລື່ອງ {{date}} · {{officer}}',
+        unassigned: 'ຍັງບໍ່ມອບໝາຍ',
+        notify: 'ສົ່ງແຈ້ງເຕືອນ',
+        openAudit: 'ເປີດການກວດສອບ',
         nameLo: 'ຊື່ (ລາວ)',
         nameEn: 'ຊື່ (ອັງກິດ)',
         sector: 'ຂະແໜງການ',

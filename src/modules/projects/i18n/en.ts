@@ -1,14 +1,6 @@
 export const en = {
   modules: {
     projects: {
-      login: {
-        title1: 'Track obligations',
-        title2: 'end to end, in one place',
-        f1: 'Register and check duplicates before creating obligations',
-        f2: 'Review, approve and notify step by step',
-        f3: 'Due-date reminders and collection follow-up',
-        f4: 'Verify payments and close obligations',
-      },
       sector: {
         ENERGY: 'Energy',
         MINING: 'Mining',
@@ -31,6 +23,9 @@ export const en = {
       },
       compliance: {
         wait: 'Not yet assessed',
+        ok: 'Compliant',
+        partial: 'Partly compliant',
+        non: 'Non-compliant',
       },
       tabs: {
         label: 'Business status',
@@ -38,14 +33,19 @@ export const en = {
         active: 'Active',
         pending: 'Waiting for approval',
         expiring: 'License expiring',
+        non: 'Non-compliant',
         suspended: 'Deactivated',
         draft: 'Draft',
       },
       list: {
         title: 'Businesses',
         description:
-          'Registered businesses and projects. Total {{total}} · licenses expiring {{expiring}}',
+          'Registered businesses and projects. Total {{total}} · licenses expiring {{expiring}} · non-compliant {{non}}',
         export: 'Export',
+        importExcel: 'Import Excel',
+        allCompliance: 'Any compliance',
+        notify: 'Send a notification',
+        openAudit: 'Open an audit',
         register: 'Register',
         search: 'Search name or TIN',
         allProvinces: 'All provinces',
@@ -59,6 +59,7 @@ export const en = {
           q: 'Search: {{v}}',
           province: 'Province: {{v}}',
           sector: 'Sector: {{v}}',
+          compliance: 'Compliance: {{v}}',
         },
         loadError: 'Could not load the list',
         loadErrorText: 'The connection took too long. Your filters are kept.',
@@ -290,7 +291,17 @@ export const en = {
           documents: 'Documents',
           location: 'Location',
           history: 'History',
+          audits: 'Audits',
+          complaints: 'Complaints',
         },
+        openComplaints: 'Open complaints',
+        noAudits: 'No audits yet',
+        noComplaints: 'No complaints',
+        auditLine: '{{type}} · auditor {{lead}} · {{date}}',
+        complaintLine: 'Received {{date}} · {{officer}}',
+        unassigned: 'Not assigned',
+        notify: 'Send a notification',
+        openAudit: 'Open an audit',
         nameLo: 'Name (Lao)',
         nameEn: 'Name (English)',
         sector: 'Sector',

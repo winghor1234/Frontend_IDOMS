@@ -1,33 +1,48 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { moduleKey } from '@/core/api/query-keys'
-import type { CollectionParams } from '../model/types'
-import { reportsApi } from './client'
+import type { ExportsSearch, ReportFilters } from '../model/types'
+import { type NewExport, reportsApi } from './client'
 
-export const reportsKeys = {
-  all: moduleKey('reports'),
-  collection: (p: CollectionParams) =>
-    [...reportsKeys.all, 'collection', p] as const,
-  detail: (p: CollectionParams & { key: string }) =>
-    [...reportsKeys.all, 'detail', p] as const,
+const all = moduleKey('reports')
+
+export const reportKeys = {
+  all,
+  data: (f: ReportFilters) => [...all, 'data', f] as const,
+  exports: (p: ExportsSearch) => [...all, 'exports', p] as const,
 }
 
-export function useCollectionReportQuery(params: CollectionParams) {
+export function useReportData(f: ReportFilters) {
   return useQuery({
-    queryKey: reportsKeys.collection(params),
-    queryFn: () => reportsApi.collection(params),
+    queryKey: reportKeys.data(f),
+    queryFn: () => reportsApi.data(f),
     placeholderData: keepPreviousData,
-    staleTime: 30_000,
   })
 }
 
-export function useCollectionDetailQuery(
-  params: CollectionParams & { key: string },
-  enabled = true
-) {
+export function useReportExports(p: ExportsSearch, size: number) {
   return useQuery({
-    queryKey: reportsKeys.detail(params),
-    queryFn: () => reportsApi.detail(params),
-    staleTime: 30_000,
-    enabled,
+    queryKey: reportKeys.exports(p),
+    queryFn: () =>
+      reportsApi.exports({
+        q: p.q,
+        format: p.format,
+        limit: size,
+        offset: ((p.page ?? 1) - 1) * size,
+      }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useCreateExport() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: NewExport) => reportsApi.createExport(body),
+    onSuccess: () =>
+      void qc.invalidateQueries({ queryKey: [...all, 'exports'] }),
   })
 }

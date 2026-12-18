@@ -17,30 +17,36 @@ import { en as approvalWorkflowsEn } from '@/modules/approval-workflows/i18n/en'
 import { lo as approvalWorkflowsLo } from '@/modules/approval-workflows/i18n/lo'
 import { en as approvalsEn } from '@/modules/approvals/i18n/en'
 import { lo as approvalsLo } from '@/modules/approvals/i18n/lo'
+import { en as auditsEn } from '@/modules/audits/i18n/en'
+import { lo as auditsLo } from '@/modules/audits/i18n/lo'
 import { en as branchesEn } from '@/modules/branches/i18n/en'
 import { lo as branchesLo } from '@/modules/branches/i18n/lo'
 import { en as certificatesEn } from '@/modules/certificates/i18n/en'
 import { lo as certificatesLo } from '@/modules/certificates/i18n/lo'
 import { en as commonEn } from '@/modules/common/i18n/en'
 import { lo as commonLo } from '@/modules/common/i18n/lo'
-import { en as geoAreasEn } from '@/modules/geo/i18n/en'
-import { lo as geoAreasLo } from '@/modules/geo/i18n/lo'
-import { en as periodsEn } from '@/modules/periods/i18n/en'
-import { lo as periodsLo } from '@/modules/periods/i18n/lo'
+import { en as complaintsEn } from '@/modules/complaints/i18n/en'
+import { lo as complaintsLo } from '@/modules/complaints/i18n/lo'
 import { en as extensionsEn } from '@/modules/extensions/i18n/en'
 import { lo as extensionsLo } from '@/modules/extensions/i18n/lo'
+import { en as geoAreasEn } from '@/modules/geo/i18n/en'
+import { lo as geoAreasLo } from '@/modules/geo/i18n/lo'
+import { en as importsEn } from '@/modules/imports/i18n/en'
+import { lo as importsLo } from '@/modules/imports/i18n/lo'
+import { en as messagingEn } from '@/modules/messaging/i18n/en'
+import { lo as messagingLo } from '@/modules/messaging/i18n/lo'
 import { en as obligationsEn } from '@/modules/obligations/i18n/en'
 import { lo as obligationsLo } from '@/modules/obligations/i18n/lo'
 import { en as overviewEn } from '@/modules/overview/i18n/en'
 import { lo as overviewLo } from '@/modules/overview/i18n/lo'
 import { en as paymentsEn } from '@/modules/payments/i18n/en'
 import { lo as paymentsLo } from '@/modules/payments/i18n/lo'
+import { en as periodsEn } from '@/modules/periods/i18n/en'
+import { lo as periodsLo } from '@/modules/periods/i18n/lo'
 import { en as auditLogsEn } from '@/modules/platform/audit-logs/i18n/en'
 import { lo as auditLogsLo } from '@/modules/platform/audit-logs/i18n/lo'
 import { en as authEn } from '@/modules/platform/auth/i18n/en'
 import { lo as authLo } from '@/modules/platform/auth/i18n/lo'
-import { en as languagesEn } from '@/modules/platform/languages/i18n/en'
-import { lo as languagesLo } from '@/modules/platform/languages/i18n/lo'
 import { en as organizationsEn } from '@/modules/platform/organizations/i18n/en'
 import { lo as organizationsLo } from '@/modules/platform/organizations/i18n/lo'
 import { en as rolesEn } from '@/modules/platform/roles/i18n/en'
@@ -55,10 +61,6 @@ import { en as usersSignInEn } from '@/modules/platform/users/i18n/sign-in/en'
 import { lo as usersSignInLo } from '@/modules/platform/users/i18n/sign-in/lo'
 import { en as projectsEn } from '@/modules/projects/i18n/en'
 import { lo as projectsLo } from '@/modules/projects/i18n/lo'
-import { en as importsEn } from '@/modules/imports/i18n/en'
-import { lo as importsLo } from '@/modules/imports/i18n/lo'
-import { en as messagingEn } from '@/modules/messaging/i18n/en'
-import { lo as messagingLo } from '@/modules/messaging/i18n/lo'
 import { en as reportsEn } from '@/modules/reports/i18n/en'
 import { lo as reportsLo } from '@/modules/reports/i18n/lo'
 import { en as rolesAdminEn } from '@/modules/roles/i18n/en'
@@ -134,7 +136,6 @@ register({ en: usersImportEn, lo: usersImportLo })
 register({ en: usersExportEn, lo: usersExportLo })
 // A fourth on the same users.* path (sign-in details: username, set password). AFTER `users`.
 register({ en: usersSignInEn, lo: usersSignInLo })
-register({ en: languagesEn, lo: languagesLo })
 register({ en: organizationsEn, lo: organizationsLo })
 // Obligation tracking — one bundle per module (mirrors the backend modules).
 register({ en: commonEn, lo: commonLo })
@@ -146,6 +147,8 @@ register({ en: obligationsEn, lo: obligationsLo })
 register({ en: paymentsEn, lo: paymentsLo })
 register({ en: certificatesEn, lo: certificatesLo })
 register({ en: reportsEn, lo: reportsLo })
+register({ en: auditsEn, lo: auditsLo })
+register({ en: complaintsEn, lo: complaintsLo })
 register({ en: geoAreasEn, lo: geoAreasLo })
 register({ en: periodsEn, lo: periodsLo })
 register({ en: extensionsEn, lo: extensionsLo })

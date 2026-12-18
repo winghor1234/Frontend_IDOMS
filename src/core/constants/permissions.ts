@@ -42,4 +42,12 @@ export const PERMISSIONS = {
   MESSAGING_SEND: 'messaging.send',
   MESSAGING_MANAGE: 'messaging.manage',
   IMPORTS_RUN: 'imports.run',
+  /** ກວດສອບ: read (every role), manage audits (inspection, head), criteria library (admin). */
+  AUDITS_READ: 'audits.read',
+  AUDITS_MANAGE: 'audits.manage',
+  AUDITS_CRITERIA: 'audits.criteria',
+  COMPLAINTS_READ: 'complaints.read',
+  COMPLAINTS_MANAGE: 'complaints.manage',
+  COMPLAINTS_ASSIGN: 'complaints.assign',
+  COMPLAINTS_WORK: 'complaints.work',
 } as const

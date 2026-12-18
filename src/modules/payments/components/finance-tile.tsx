@@ -2,6 +2,7 @@ import { Link, type LinkProps } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 
 import { cn } from '@/core/utils/cn'
+import { KPI_VALUE } from '@/modules/common/components/kpi-card'
 
 /** A KPI that opens the list behind it (design `Fin` overview `.kpi`). */
 export function FinanceTile({
@@ -31,14 +32,7 @@ export function FinanceTile({
         <Icon aria-hidden className="size-4" />
         {label}
       </span>
-      <strong
-        className={cn(
-          'font-bold text-[28px] tabular-nums leading-tight',
-          className
-        )}
-      >
-        {value}
-      </strong>
+      <strong className={cn(KPI_VALUE, className)}>{value}</strong>
       <span className="text-muted-foreground text-xs">{note}</span>
     </Link>
   )

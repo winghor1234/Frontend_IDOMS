@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { cn } from '@/core/utils/cn'
+import { KPI_VALUE } from '@/modules/common/components/kpi-card'
 import { Chip } from '@/modules/common/components/status-chip'
 import { dmy, kip, todayIso } from '@/modules/common/model/constants'
 import { PageHeader } from '@/shared/components/layout/page-header'
@@ -94,7 +95,7 @@ export function TrackPage() {
             </span>
             <strong
               className={cn(
-                'font-bold text-[28px] tabular-nums leading-tight',
+                KPI_VALUE,
                 (f === 'late' || f === 'escalated') && 'text-(--tone-bad)',
                 f === 'soon' && 'text-(--tone-warn)'
               )}

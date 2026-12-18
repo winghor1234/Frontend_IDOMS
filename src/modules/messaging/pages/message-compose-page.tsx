@@ -1,4 +1,4 @@
-import { Link, useParams } from '@tanstack/react-router'
+import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { AlertTriangle, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -30,7 +30,8 @@ const FREE = '_free'
 
 /** "ສ້າງການແຈ້ງເຕືອນ" (design `Ntf` create). */
 export function MessageComposePage() {
-  return <Compose />
+  const { companies } = useSearch({ from: '/_app/messaging/new' })
+  return <Compose picked={companies?.split(',')} />
 }
 
 /** "ແກ້ໄຂການແຈ້ງເຕືອນທີ່ຕັ້ງເວລາ": the same form for one scheduled message. */
@@ -47,11 +48,18 @@ export function MessageEditPage() {
   return <Compose editing={query.data} />
 }
 
-function Compose({ editing }: { editing?: MessageDetail }) {
+function Compose({
+  editing,
+  picked,
+}: {
+  editing?: MessageDetail
+  /** Businesses chosen before opening the form (skips the saved draft). */
+  picked?: string[]
+}) {
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.messaging' })
   const canSend = useCan('messaging.send')
-  const c = useCompose(editing)
+  const c = useCompose(editing, picked)
   const { f, set } = c
   const uses = (ch: 'SMS' | 'EMAIL') => f.channels.includes(ch)
   const channelsText =

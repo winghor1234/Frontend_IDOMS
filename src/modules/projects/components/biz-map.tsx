@@ -95,7 +95,7 @@ function PickedCard({ point: { item: p, lat, lng } }: { point: MapPoint }) {
   const rows: Array<[string, React.ReactNode]> = [
     [k('place'), [p.district, p.province].filter(Boolean).join(', ') || '—'],
     [k('gps'), `${lat.toFixed(5)}, ${lng.toFixed(5)}`],
-    [k('compliance'), <ComplianceChip key="c" />],
+    [k('compliance'), <ComplianceChip key="c" compliance={p.compliance} />],
     [k('owedLabel'), kip(p.owed)],
   ]
   return (

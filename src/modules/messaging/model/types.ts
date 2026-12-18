@@ -225,3 +225,19 @@ export const parseHistorySearch = (
   date: oneOf(DATE_FILTERS, s.date),
   page: searchPage(s.page),
 })
+
+/** `/messaging/new?companies=1,2` — opened from the business list / detail with those businesses picked. */
+export interface ComposeSearch {
+  companies?: string
+}
+
+export function parseComposeSearch(
+  raw: Record<string, unknown>
+): ComposeSearch {
+  const v = raw.companies
+  const text = typeof v === 'number' ? String(v) : v
+  return {
+    companies:
+      typeof text === 'string' && /^\d+(,\d+)*$/.test(text) ? text : undefined,
+  }
+}

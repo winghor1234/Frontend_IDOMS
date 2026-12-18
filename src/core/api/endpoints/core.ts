@@ -90,14 +90,6 @@ export const coreEndpoints = {
     logo: '/organizations/me/logo',
   },
 
-  languages: {
-    /** Every language the platform knows, flagged with whether this org already has it. */
-    catalog: '/languages/catalog',
-    /** This org's languages, including disabled ones. */
-    list: '/languages',
-    create: '/languages',
-    detail: (code: string) => `/languages/${code}`,
-  },
 
   countries: {
     /** `?shape=grouped|flat` and `?search=` — compose with `toQuery`, never inline. */
@@ -233,10 +225,51 @@ export const coreEndpoints = {
     cancel: (id: string) => `/imports/${id}/cancel`,
     errors: (id: string) => `/imports/${id}/errors.xlsx`,
   },
+  audits: {
+    list: '/audits',
+    summary: '/audits/summary',
+    export: '/audits/export.xlsx',
+    history: '/audits/history',
+    historyExport: '/audits/history.xlsx',
+    options: '/audits/options',
+    criteria: '/audits/criteria',
+    criterion: (id: string) => `/audits/criteria/${id}`,
+    criterionActive: (id: string) => `/audits/criteria/${id}/active`,
+    settings: '/audits/settings',
+    detail: (id: string) => `/audits/${id}`,
+    marks: (id: string) => `/audits/${id}/marks`,
+    submit: (id: string) => `/audits/${id}/submit`,
+    reopen: (id: string) => `/audits/${id}/reopen`,
+    evidence: (id: string) => `/audits/${id}/evidence`,
+    resolveFinding: (id: string, findingId: string) =>
+      `/audits/${id}/findings/${findingId}/resolve`,
+  },
+  dashboard: {
+    summary: '/dashboard',
+    tasks: '/dashboard/tasks',
+  },
+  complaints: {
+    list: '/complaints',
+    summary: '/complaints/summary',
+    export: '/complaints/export.xlsx',
+    report: '/complaints/report',
+    reportExport: '/complaints/report.xlsx',
+    options: '/complaints/options',
+    assign: '/complaints/assign',
+    detail: (id: string) => `/complaints/${id}`,
+    step: (id: string, step: 'receive' | 'review' | 'start') =>
+      `/complaints/${id}/${step}`,
+    entries: (id: string) => `/complaints/${id}/entries`,
+    resolve: (id: string) => `/complaints/${id}/resolve`,
+    reject: (id: string) => `/complaints/${id}/reject`,
+    close: (id: string) => `/complaints/${id}/close`,
+    business: (id: string) => `/complaints/${id}/business`,
+    files: (id: string) => `/complaints/${id}/files`,
+  },
   reports: {
-    collection: '/reports/collection',
-    collectionDetail: '/reports/collection/detail',
-    collectionXlsx: '/reports/collection.xlsx',
+    data: '/reports/data',
+    exports: '/reports/exports',
+    exportFile: (id: string) => `/reports/exports/${id}/file`,
   },
   certificates: {
     list: '/certificates',
@@ -292,10 +325,6 @@ export const coreEndpoints = {
     history: (entity: string, id: string) => `/system/history/${entity}/${id}`,
   },
 
-  translations: {
-    detail: (entityType: string, id: string) =>
-      `/translations/${entityType}/${id}`,
-  },
 
   trash: {
     root: '/trash',

@@ -9,6 +9,8 @@ import {
   BIZ_TABS,
   type BizListSearch,
   type BizTab,
+  COMPLIANCE,
+  type Compliance,
   type ProjectSummary,
   SECTORS,
   type Sector,
@@ -59,6 +61,8 @@ export function BizFilters({
   })
   const provinces = useGeoOptions('PROVINCE').data ?? []
   const sectorName = (s: Sector) => t(`modules.projects.sector.${s}`)
+  const complianceName = (c: Compliance) =>
+    t(`modules.projects.compliance.${c.toLowerCase()}`)
   const chips = [
     search.q && {
       label: k('chip.q', { v: search.q }),
@@ -71,6 +75,10 @@ export function BizFilters({
     search.sector && {
       label: k('chip.sector', { v: sectorName(search.sector) }),
       onRemove: () => onChange({ sector: undefined }),
+    },
+    search.compliance && {
+      label: k('chip.compliance', { v: complianceName(search.compliance) }),
+      onRemove: () => onChange({ compliance: undefined }),
     },
   ].filter((c) => !!c)
 
@@ -101,6 +109,21 @@ export function BizFilters({
             options={[
               { value: ALL, label: k('allSectors') },
               ...SECTORS.map((s) => ({ value: s, label: sectorName(s) })),
+            ]}
+          />
+        </div>
+        <div className="w-44">
+          <SimpleSelect<Compliance | typeof ALL>
+            value={search.compliance ?? ALL}
+            onChange={(v) =>
+              onChange({ compliance: v === ALL ? undefined : v })
+            }
+            options={[
+              { value: ALL, label: k('allCompliance') },
+              ...COMPLIANCE.map((c) => ({
+                value: c,
+                label: complianceName(c),
+              })),
             ]}
           />
         </div>

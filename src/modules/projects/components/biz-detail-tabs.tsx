@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { MapPinOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useCan } from '@/core/permissions/permission-hooks'
 import { useOpenFile } from '@/modules/common/hooks/use-open-file'
 import { dmy, kip } from '@/modules/common/model/constants'
 import { ObligationStatusChip } from '@/modules/obligations/components/obligation-status-chip'
@@ -14,11 +15,12 @@ import {
 } from '@/shared/components/ui/tabs'
 import { useProjectHistory } from '../api/queries'
 import type { ProjectDetail } from '../model/types'
+import { AuditRecords, ComplaintRecords } from './biz-detail-records'
 import { PinPreview } from './biz-map'
 
 type Facts = Array<[string, React.ReactNode]>
 
-/** Overview · obligations · documents · location · history (design `Biz` detail tabs). */
+/** Overview · obligations · documents · audits · complaints · location · history (design `Biz` detail tabs). */
 export function BizDetailTabs({
   p,
   obligations,
@@ -29,6 +31,8 @@ export function BizDetailTabs({
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.projects.detail.tab',
   })
+  const canAudits = useCan('audits.read')
+  const canComplaints = useCan('complaints.read')
   return (
     <Tabs defaultValue="overview" className="min-w-0">
       <TabsList className="flex-wrap">
@@ -39,6 +43,12 @@ export function BizDetailTabs({
         <TabsTrigger value="documents">
           {k('documents')} <Count n={p.documents.length} />
         </TabsTrigger>
+        {canAudits && <TabsTrigger value="audits">{k('audits')}</TabsTrigger>}
+        {canComplaints && (
+          <TabsTrigger value="complaints">
+            {k('complaints')} <Count n={p.open_complaints} />
+          </TabsTrigger>
+        )}
         <TabsTrigger value="location">{k('location')}</TabsTrigger>
         <TabsTrigger value="history">{k('history')}</TabsTrigger>
       </TabsList>
@@ -51,6 +61,16 @@ export function BizDetailTabs({
       <TabsContent value="documents">
         <DocumentList p={p} />
       </TabsContent>
+      {canAudits && (
+        <TabsContent value="audits">
+          <AuditRecords projectId={p.id} />
+        </TabsContent>
+      )}
+      {canComplaints && (
+        <TabsContent value="complaints">
+          <ComplaintRecords projectId={p.id} />
+        </TabsContent>
+      )}
       <TabsContent value="location">
         <Location p={p} />
       </TabsContent>

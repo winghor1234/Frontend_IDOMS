@@ -21,12 +21,24 @@ import { Route as AppApprovalWorkflowsDotDotDotDotDotDotModulesApprovalWorkflows
 import { Route as AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRouteImport } from './modules/approvals/route-exports/approvals-index'
 import { Route as AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsDetailRouteImport } from './modules/approvals/route-exports/approvals-detail'
 import { Route as AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRouteImport } from './modules/approvals/route-exports/approvals-history'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRouteImport } from './modules/audits/route-exports/audits-index'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteImport } from './modules/audits/route-exports/audit-detail'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteImport } from './modules/audits/route-exports/criteria-index'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRouteImport } from './modules/audits/route-exports/audits-history'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRouteImport } from './modules/audits/route-exports/audits-list'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRouteImport } from './modules/audits/route-exports/audit-new'
 import { Route as AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRouteImport } from './modules/branches/route-exports/branches-index'
 import { Route as AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteImport } from './modules/branches/route-exports/branch-detail'
 import { Route as AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRouteImport } from './modules/branches/route-exports/branches-new'
 import { Route as AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRouteImport } from './modules/certificates/route-exports/certificates-index'
 import { Route as AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRouteImport } from './modules/certificates/route-exports/certificates-detail'
+import { Route as AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRouteImport } from './modules/complaints/route-exports/complaints-index'
+import { Route as AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteImport } from './modules/complaints/route-exports/complaint-detail'
+import { Route as AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRouteImport } from './modules/complaints/route-exports/complaints-list'
+import { Route as AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRouteImport } from './modules/complaints/route-exports/complaint-new'
+import { Route as AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRouteImport } from './modules/complaints/route-exports/complaint-report'
 import { Route as AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRouteImport } from './modules/overview/route-exports/overview-index'
+import { Route as AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRouteImport } from './modules/overview/route-exports/tasks'
 import { Route as AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRouteImport } from './modules/extensions/route-exports/extensions-index'
 import { Route as AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRouteImport } from './modules/extensions/route-exports/extension-detail'
 import { Route as AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionNewRouteImport } from './modules/extensions/route-exports/extension-new'
@@ -56,8 +68,16 @@ import { Route as AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjec
 import { Route as AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRouteImport } from './modules/projects/route-exports/projects-detail'
 import { Route as AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRouteImport } from './modules/projects/route-exports/projects-register'
 import { Route as AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsIndexRouteImport } from './modules/reports/route-exports/reports-index'
+import { Route as AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRouteImport } from './modules/reports/route-exports/reports-exports'
+import { Route as AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRouteImport } from './modules/reports/route-exports/reports-preview'
+import { Route as AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRouteImport } from './modules/reports/route-exports/reports-view'
 import { Route as AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRouteImport } from './modules/trash/route-exports/trash-index'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRouteImport } from './modules/audits/route-exports/audit-assess'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRouteImport } from './modules/audits/route-exports/audit-edit'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRouteImport } from './modules/audits/route-exports/criterion-edit'
+import { Route as AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRouteImport } from './modules/audits/route-exports/criterion-new'
 import { Route as AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRouteImport } from './modules/branches/route-exports/branch-edit'
+import { Route as AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRouteImport } from './modules/complaints/route-exports/complaint-edit'
 import { Route as AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRouteImport } from './modules/payments/route-exports/finance-payments'
 import { Route as AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRouteImport } from './modules/payments/route-exports/finance-payment-detail'
 import { Route as AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRouteImport } from './modules/payments/route-exports/finance-receipts'
@@ -73,7 +93,6 @@ import { Route as AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemp
 import { Route as AppObligationsDotDotDotDotDotDotModulesObligationsRouteExportsObligationsEditRouteImport } from './modules/obligations/route-exports/obligations-edit'
 import { Route as AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodEditRouteImport } from './modules/periods/route-exports/period-edit'
 import { Route as AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRouteImport } from './modules/platform/audit-logs/route-exports/audit-logs-index'
-import { Route as AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRouteImport } from './modules/platform/languages/route-exports/languages-index'
 import { Route as AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRouteImport } from './modules/platform/me/route-exports/profile-index'
 import { Route as AppPlatformOrganizationDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsOrganizationIndexRouteImport } from './modules/platform/organizations/route-exports/organization-index'
 import { Route as AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesIndexRouteImport } from './modules/roles/route-exports/roles-index'
@@ -177,6 +196,54 @@ const AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistory
       getParentRoute: () => AppRoute,
     } as any,
   )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRouteImport.update(
+    {
+      id: '/audits/',
+      path: '/audits/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteImport.update(
+    {
+      id: '/audits/$auditId',
+      path: '/audits/$auditId',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteImport.update(
+    {
+      id: '/audits/criteria',
+      path: '/audits/criteria',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRouteImport.update(
+    {
+      id: '/audits/history',
+      path: '/audits/history',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRouteImport.update(
+    {
+      id: '/audits/list',
+      path: '/audits/list',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRouteImport.update(
+    {
+      id: '/audits/new',
+      path: '/audits/new',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
 const AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute =
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRouteImport.update(
     {
@@ -217,11 +284,59 @@ const AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificat
       getParentRoute: () => AppRoute,
     } as any,
   )
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute =
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRouteImport.update(
+    {
+      id: '/complaints/',
+      path: '/complaints/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRoute =
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteImport.update(
+    {
+      id: '/complaints/$complaintId',
+      path: '/complaints/$complaintId',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute =
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRouteImport.update(
+    {
+      id: '/complaints/list',
+      path: '/complaints/list',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute =
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRouteImport.update(
+    {
+      id: '/complaints/new',
+      path: '/complaints/new',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute =
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRouteImport.update(
+    {
+      id: '/complaints/report',
+      path: '/complaints/report',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
 const AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute =
   AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRouteImport.update(
     {
       id: '/dashboard/',
       path: '/dashboard/',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute =
+  AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRouteImport.update(
+    {
+      id: '/dashboard/tasks',
+      path: '/dashboard/tasks',
       getParentRoute: () => AppRoute,
     } as any,
   )
@@ -451,12 +566,72 @@ const AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsIndexRoute =
       getParentRoute: () => AppRoute,
     } as any,
   )
+const AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute =
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRouteImport.update(
+    {
+      id: '/reports/exports',
+      path: '/reports/exports',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute =
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRouteImport.update(
+    {
+      id: '/reports/preview',
+      path: '/reports/preview',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute =
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRouteImport.update(
+    {
+      id: '/reports/view',
+      path: '/reports/view',
+      getParentRoute: () => AppRoute,
+    } as any,
+  )
 const AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute =
   AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRouteImport.update(
     {
       id: '/trash/',
       path: '/trash/',
       getParentRoute: () => AppRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRouteImport.update(
+    {
+      id: '/assess',
+      path: '/assess',
+      getParentRoute: () =>
+        AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRouteImport.update(
+    {
+      id: '/edit',
+      path: '/edit',
+      getParentRoute: () =>
+        AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRouteImport.update(
+    {
+      id: '/$criterionId',
+      path: '/$criterionId',
+      getParentRoute: () =>
+        AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute,
+    } as any,
+  )
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRouteImport.update(
+    {
+      id: '/new',
+      path: '/new',
+      getParentRoute: () =>
+        AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute,
     } as any,
   )
 const AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRoute =
@@ -466,6 +641,15 @@ const AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRoute =
       path: '/edit',
       getParentRoute: () =>
         AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRoute,
+    } as any,
+  )
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute =
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRouteImport.update(
+    {
+      id: '/edit',
+      path: '/edit',
+      getParentRoute: () =>
+        AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRoute,
     } as any,
   )
 const AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute =
@@ -586,14 +770,6 @@ const AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteE
     {
       id: '/platform/audit-logs/',
       path: '/platform/audit-logs/',
-      getParentRoute: () => AppRoute,
-    } as any,
-  )
-const AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute =
-  AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRouteImport.update(
-    {
-      id: '/platform/languages/',
-      path: '/platform/languages/',
       getParentRoute: () => AppRoute,
     } as any,
   )
@@ -764,8 +940,10 @@ export interface FileRoutesByFullPath {
   '/activity/': typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   '/approval-workflows/': typeof AppApprovalWorkflowsDotDotDotDotDotDotModulesApprovalWorkflowsRouteExportsApprovalWorkflowsIndexRoute
   '/approvals/': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRoute
+  '/audits/': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute
   '/branches/': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute
   '/certificates/': typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRoute
+  '/complaints/': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute
   '/dashboard/': typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute
   '/extensions/': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   '/finance/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
@@ -780,9 +958,19 @@ export interface FileRoutesByFullPath {
   '/trash/': typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
   '/approvals/$requestId': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsDetailRoute
   '/approvals/history': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRoute
+  '/audits/$auditId': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteWithChildren
+  '/audits/criteria': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteWithChildren
+  '/audits/history': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute
+  '/audits/list': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute
+  '/audits/new': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute
   '/branches/$branchId': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteWithChildren
   '/branches/new': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRoute
   '/certificates/$certificateId': typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRoute
+  '/complaints/$complaintId': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteWithChildren
+  '/complaints/list': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute
+  '/complaints/new': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute
+  '/complaints/report': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute
+  '/dashboard/tasks': typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute
   '/extensions/$extensionId': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRoute
   '/extensions/new': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionNewRoute
   '/finance/record': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
@@ -802,18 +990,25 @@ export interface FileRoutesByFullPath {
   '/periods/reminders': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsRemindersRoute
   '/projects/$projectId': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRouteWithChildren
   '/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
+  '/reports/exports': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute
+  '/reports/preview': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute
+  '/reports/view': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute
   '/finance/payments/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   '/finance/receipts/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
   '/messaging/history/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
   '/messaging/settings/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
   '/messaging/templates/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   '/platform/audit-logs/': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
-  '/platform/languages/': typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   '/platform/me/': typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
   '/platform/organization/': typeof AppPlatformOrganizationDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsOrganizationIndexRoute
   '/platform/roles/': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesIndexRoute
   '/platform/users/': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUsersIndexRoute
+  '/audits/$auditId/assess': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute
+  '/audits/$auditId/edit': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute
+  '/audits/criteria/$criterionId': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute
+  '/audits/criteria/new': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute
   '/branches/$branchId/edit': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRoute
+  '/complaints/$complaintId/edit': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute
   '/finance/payments/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute
   '/finance/receipts/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute
   '/geo/$areaId/edit': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRoute
@@ -850,8 +1045,10 @@ export interface FileRoutesByTo {
   '/activity': typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   '/approval-workflows': typeof AppApprovalWorkflowsDotDotDotDotDotDotModulesApprovalWorkflowsRouteExportsApprovalWorkflowsIndexRoute
   '/approvals': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRoute
+  '/audits': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute
   '/branches': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute
   '/certificates': typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRoute
+  '/complaints': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute
   '/dashboard': typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute
   '/extensions': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   '/finance': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
@@ -866,9 +1063,19 @@ export interface FileRoutesByTo {
   '/trash': typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
   '/approvals/$requestId': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsDetailRoute
   '/approvals/history': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRoute
+  '/audits/$auditId': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteWithChildren
+  '/audits/criteria': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteWithChildren
+  '/audits/history': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute
+  '/audits/list': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute
+  '/audits/new': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute
   '/branches/$branchId': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteWithChildren
   '/branches/new': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRoute
   '/certificates/$certificateId': typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRoute
+  '/complaints/$complaintId': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteWithChildren
+  '/complaints/list': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute
+  '/complaints/new': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute
+  '/complaints/report': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute
+  '/dashboard/tasks': typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute
   '/extensions/$extensionId': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRoute
   '/extensions/new': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionNewRoute
   '/finance/record': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
@@ -888,18 +1095,25 @@ export interface FileRoutesByTo {
   '/periods/reminders': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsRemindersRoute
   '/projects/$projectId': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRouteWithChildren
   '/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
+  '/reports/exports': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute
+  '/reports/preview': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute
+  '/reports/view': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute
   '/finance/payments': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   '/finance/receipts': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
   '/messaging/history': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
   '/messaging/settings': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
   '/messaging/templates': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   '/platform/audit-logs': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
-  '/platform/languages': typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   '/platform/me': typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
   '/platform/organization': typeof AppPlatformOrganizationDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsOrganizationIndexRoute
   '/platform/roles': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesIndexRoute
   '/platform/users': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUsersIndexRoute
+  '/audits/$auditId/assess': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute
+  '/audits/$auditId/edit': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute
+  '/audits/criteria/$criterionId': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute
+  '/audits/criteria/new': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute
   '/branches/$branchId/edit': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRoute
+  '/complaints/$complaintId/edit': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute
   '/finance/payments/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute
   '/finance/receipts/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute
   '/geo/$areaId/edit': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRoute
@@ -938,8 +1152,10 @@ export interface FileRoutesById {
   '/_app/activity/': typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   '/_app/approval-workflows/': typeof AppApprovalWorkflowsDotDotDotDotDotDotModulesApprovalWorkflowsRouteExportsApprovalWorkflowsIndexRoute
   '/_app/approvals/': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRoute
+  '/_app/audits/': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute
   '/_app/branches/': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute
   '/_app/certificates/': typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRoute
+  '/_app/complaints/': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute
   '/_app/dashboard/': typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute
   '/_app/extensions/': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   '/_app/finance/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
@@ -954,9 +1170,19 @@ export interface FileRoutesById {
   '/_app/trash/': typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
   '/_app/approvals/$requestId': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsDetailRoute
   '/_app/approvals/history': typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRoute
+  '/_app/audits/$auditId': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteWithChildren
+  '/_app/audits/criteria': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteWithChildren
+  '/_app/audits/history': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute
+  '/_app/audits/list': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute
+  '/_app/audits/new': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute
   '/_app/branches/$branchId': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteWithChildren
   '/_app/branches/new': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRoute
   '/_app/certificates/$certificateId': typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRoute
+  '/_app/complaints/$complaintId': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteWithChildren
+  '/_app/complaints/list': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute
+  '/_app/complaints/new': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute
+  '/_app/complaints/report': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute
+  '/_app/dashboard/tasks': typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute
   '/_app/extensions/$extensionId': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRoute
   '/_app/extensions/new': typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionNewRoute
   '/_app/finance/record': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
@@ -976,18 +1202,25 @@ export interface FileRoutesById {
   '/_app/periods/reminders': typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsRemindersRoute
   '/_app/projects/$projectId': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRouteWithChildren
   '/_app/projects/register': typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
+  '/_app/reports/exports': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute
+  '/_app/reports/preview': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute
+  '/_app/reports/view': typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute
   '/_app/finance/payments/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   '/_app/finance/receipts/': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
   '/_app/messaging/history/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
   '/_app/messaging/settings/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
   '/_app/messaging/templates/': typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   '/_app/platform/audit-logs/': typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
-  '/_app/platform/languages/': typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   '/_app/platform/me/': typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
   '/_app/platform/organization/': typeof AppPlatformOrganizationDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsOrganizationIndexRoute
   '/_app/platform/roles/': typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesIndexRoute
   '/_app/platform/users/': typeof AppPlatformUsersDotDotDotDotDotDotDotDotModulesUsersRouteExportsUsersIndexRoute
+  '/_app/audits/$auditId/assess': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute
+  '/_app/audits/$auditId/edit': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute
+  '/_app/audits/criteria/$criterionId': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute
+  '/_app/audits/criteria/new': typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute
   '/_app/branches/$branchId/edit': typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRoute
+  '/_app/complaints/$complaintId/edit': typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute
   '/_app/finance/payments/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentDetailRoute
   '/_app/finance/receipts/$paymentId': typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptRoute
   '/_app/geo/$areaId/edit': typeof AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoEditRoute
@@ -1026,8 +1259,10 @@ export interface FileRouteTypes {
     | '/activity/'
     | '/approval-workflows/'
     | '/approvals/'
+    | '/audits/'
     | '/branches/'
     | '/certificates/'
+    | '/complaints/'
     | '/dashboard/'
     | '/extensions/'
     | '/finance/'
@@ -1042,9 +1277,19 @@ export interface FileRouteTypes {
     | '/trash/'
     | '/approvals/$requestId'
     | '/approvals/history'
+    | '/audits/$auditId'
+    | '/audits/criteria'
+    | '/audits/history'
+    | '/audits/list'
+    | '/audits/new'
     | '/branches/$branchId'
     | '/branches/new'
     | '/certificates/$certificateId'
+    | '/complaints/$complaintId'
+    | '/complaints/list'
+    | '/complaints/new'
+    | '/complaints/report'
+    | '/dashboard/tasks'
     | '/extensions/$extensionId'
     | '/extensions/new'
     | '/finance/record'
@@ -1064,18 +1309,25 @@ export interface FileRouteTypes {
     | '/periods/reminders'
     | '/projects/$projectId'
     | '/projects/register'
+    | '/reports/exports'
+    | '/reports/preview'
+    | '/reports/view'
     | '/finance/payments/'
     | '/finance/receipts/'
     | '/messaging/history/'
     | '/messaging/settings/'
     | '/messaging/templates/'
     | '/platform/audit-logs/'
-    | '/platform/languages/'
     | '/platform/me/'
     | '/platform/organization/'
     | '/platform/roles/'
     | '/platform/users/'
+    | '/audits/$auditId/assess'
+    | '/audits/$auditId/edit'
+    | '/audits/criteria/$criterionId'
+    | '/audits/criteria/new'
     | '/branches/$branchId/edit'
+    | '/complaints/$complaintId/edit'
     | '/finance/payments/$paymentId'
     | '/finance/receipts/$paymentId'
     | '/geo/$areaId/edit'
@@ -1112,8 +1364,10 @@ export interface FileRouteTypes {
     | '/activity'
     | '/approval-workflows'
     | '/approvals'
+    | '/audits'
     | '/branches'
     | '/certificates'
+    | '/complaints'
     | '/dashboard'
     | '/extensions'
     | '/finance'
@@ -1128,9 +1382,19 @@ export interface FileRouteTypes {
     | '/trash'
     | '/approvals/$requestId'
     | '/approvals/history'
+    | '/audits/$auditId'
+    | '/audits/criteria'
+    | '/audits/history'
+    | '/audits/list'
+    | '/audits/new'
     | '/branches/$branchId'
     | '/branches/new'
     | '/certificates/$certificateId'
+    | '/complaints/$complaintId'
+    | '/complaints/list'
+    | '/complaints/new'
+    | '/complaints/report'
+    | '/dashboard/tasks'
     | '/extensions/$extensionId'
     | '/extensions/new'
     | '/finance/record'
@@ -1150,18 +1414,25 @@ export interface FileRouteTypes {
     | '/periods/reminders'
     | '/projects/$projectId'
     | '/projects/register'
+    | '/reports/exports'
+    | '/reports/preview'
+    | '/reports/view'
     | '/finance/payments'
     | '/finance/receipts'
     | '/messaging/history'
     | '/messaging/settings'
     | '/messaging/templates'
     | '/platform/audit-logs'
-    | '/platform/languages'
     | '/platform/me'
     | '/platform/organization'
     | '/platform/roles'
     | '/platform/users'
+    | '/audits/$auditId/assess'
+    | '/audits/$auditId/edit'
+    | '/audits/criteria/$criterionId'
+    | '/audits/criteria/new'
     | '/branches/$branchId/edit'
+    | '/complaints/$complaintId/edit'
     | '/finance/payments/$paymentId'
     | '/finance/receipts/$paymentId'
     | '/geo/$areaId/edit'
@@ -1199,8 +1470,10 @@ export interface FileRouteTypes {
     | '/_app/activity/'
     | '/_app/approval-workflows/'
     | '/_app/approvals/'
+    | '/_app/audits/'
     | '/_app/branches/'
     | '/_app/certificates/'
+    | '/_app/complaints/'
     | '/_app/dashboard/'
     | '/_app/extensions/'
     | '/_app/finance/'
@@ -1215,9 +1488,19 @@ export interface FileRouteTypes {
     | '/_app/trash/'
     | '/_app/approvals/$requestId'
     | '/_app/approvals/history'
+    | '/_app/audits/$auditId'
+    | '/_app/audits/criteria'
+    | '/_app/audits/history'
+    | '/_app/audits/list'
+    | '/_app/audits/new'
     | '/_app/branches/$branchId'
     | '/_app/branches/new'
     | '/_app/certificates/$certificateId'
+    | '/_app/complaints/$complaintId'
+    | '/_app/complaints/list'
+    | '/_app/complaints/new'
+    | '/_app/complaints/report'
+    | '/_app/dashboard/tasks'
     | '/_app/extensions/$extensionId'
     | '/_app/extensions/new'
     | '/_app/finance/record'
@@ -1237,18 +1520,25 @@ export interface FileRouteTypes {
     | '/_app/periods/reminders'
     | '/_app/projects/$projectId'
     | '/_app/projects/register'
+    | '/_app/reports/exports'
+    | '/_app/reports/preview'
+    | '/_app/reports/view'
     | '/_app/finance/payments/'
     | '/_app/finance/receipts/'
     | '/_app/messaging/history/'
     | '/_app/messaging/settings/'
     | '/_app/messaging/templates/'
     | '/_app/platform/audit-logs/'
-    | '/_app/platform/languages/'
     | '/_app/platform/me/'
     | '/_app/platform/organization/'
     | '/_app/platform/roles/'
     | '/_app/platform/users/'
+    | '/_app/audits/$auditId/assess'
+    | '/_app/audits/$auditId/edit'
+    | '/_app/audits/criteria/$criterionId'
+    | '/_app/audits/criteria/new'
     | '/_app/branches/$branchId/edit'
+    | '/_app/complaints/$complaintId/edit'
     | '/_app/finance/payments/$paymentId'
     | '/_app/finance/receipts/$paymentId'
     | '/_app/geo/$areaId/edit'
@@ -1384,6 +1674,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/audits/': {
+      id: '/_app/audits/'
+      path: '/audits'
+      fullPath: '/audits/'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/audits/$auditId': {
+      id: '/_app/audits/$auditId'
+      path: '/audits/$auditId'
+      fullPath: '/audits/$auditId'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/audits/criteria': {
+      id: '/_app/audits/criteria'
+      path: '/audits/criteria'
+      fullPath: '/audits/criteria'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/audits/history': {
+      id: '/_app/audits/history'
+      path: '/audits/history'
+      fullPath: '/audits/history'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/audits/list': {
+      id: '/_app/audits/list'
+      path: '/audits/list'
+      fullPath: '/audits/list'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/audits/new': {
+      id: '/_app/audits/new'
+      path: '/audits/new'
+      fullPath: '/audits/new'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/branches/': {
       id: '/_app/branches/'
       path: '/branches'
@@ -1419,11 +1751,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/complaints/': {
+      id: '/_app/complaints/'
+      path: '/complaints'
+      fullPath: '/complaints/'
+      preLoaderRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/complaints/$complaintId': {
+      id: '/_app/complaints/$complaintId'
+      path: '/complaints/$complaintId'
+      fullPath: '/complaints/$complaintId'
+      preLoaderRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/complaints/list': {
+      id: '/_app/complaints/list'
+      path: '/complaints/list'
+      fullPath: '/complaints/list'
+      preLoaderRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/complaints/new': {
+      id: '/_app/complaints/new'
+      path: '/complaints/new'
+      fullPath: '/complaints/new'
+      preLoaderRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/complaints/report': {
+      id: '/_app/complaints/report'
+      path: '/complaints/report'
+      fullPath: '/complaints/report'
+      preLoaderRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard/': {
       id: '/_app/dashboard/'
       path: '/dashboard'
       fullPath: '/dashboard/'
       preLoaderRoute: typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard/tasks': {
+      id: '/_app/dashboard/tasks'
+      path: '/dashboard/tasks'
+      fullPath: '/dashboard/tasks'
+      preLoaderRoute: typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/extensions/': {
@@ -1629,6 +2003,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/reports/exports': {
+      id: '/_app/reports/exports'
+      path: '/reports/exports'
+      fullPath: '/reports/exports'
+      preLoaderRoute: typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reports/preview': {
+      id: '/_app/reports/preview'
+      path: '/reports/preview'
+      fullPath: '/reports/preview'
+      preLoaderRoute: typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reports/view': {
+      id: '/_app/reports/view'
+      path: '/reports/view'
+      fullPath: '/reports/view'
+      preLoaderRoute: typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/trash/': {
       id: '/_app/trash/'
       path: '/trash'
@@ -1636,12 +2031,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/audits/$auditId/assess': {
+      id: '/_app/audits/$auditId/assess'
+      path: '/assess'
+      fullPath: '/audits/$auditId/assess'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRouteImport
+      parentRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute
+    }
+    '/_app/audits/$auditId/edit': {
+      id: '/_app/audits/$auditId/edit'
+      path: '/edit'
+      fullPath: '/audits/$auditId/edit'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRouteImport
+      parentRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute
+    }
+    '/_app/audits/criteria/$criterionId': {
+      id: '/_app/audits/criteria/$criterionId'
+      path: '/$criterionId'
+      fullPath: '/audits/criteria/$criterionId'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRouteImport
+      parentRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute
+    }
+    '/_app/audits/criteria/new': {
+      id: '/_app/audits/criteria/new'
+      path: '/new'
+      fullPath: '/audits/criteria/new'
+      preLoaderRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRouteImport
+      parentRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute
+    }
     '/_app/branches/$branchId/edit': {
       id: '/_app/branches/$branchId/edit'
       path: '/edit'
       fullPath: '/branches/$branchId/edit'
       preLoaderRoute: typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRouteImport
       parentRoute: typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRoute
+    }
+    '/_app/complaints/$complaintId/edit': {
+      id: '/_app/complaints/$complaintId/edit'
+      path: '/edit'
+      fullPath: '/complaints/$complaintId/edit'
+      preLoaderRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRouteImport
+      parentRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRoute
     }
     '/_app/finance/payments/': {
       id: '/_app/finance/payments/'
@@ -1746,13 +2176,6 @@ declare module '@tanstack/react-router' {
       path: '/platform/audit-logs'
       fullPath: '/platform/audit-logs/'
       preLoaderRoute: typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/platform/languages/': {
-      id: '/_app/platform/languages/'
-      path: '/platform/languages'
-      fullPath: '/platform/languages/'
-      preLoaderRoute: typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/platform/me/': {
@@ -1891,6 +2314,42 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteChildren {
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute
+}
+
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteChildren: AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteChildren =
+  {
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute:
+      AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditAssessRoute,
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute:
+      AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditEditRoute,
+  }
+
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteWithChildren =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute._addFileChildren(
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteChildren,
+  )
+
+interface AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteChildren {
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute
+}
+
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteChildren: AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteChildren =
+  {
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute:
+      AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionEditRoute,
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute:
+      AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriterionNewRoute,
+  }
+
+const AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteWithChildren =
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute._addFileChildren(
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteChildren,
+  )
+
 interface AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteChildren {
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRoute: typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchEditRoute
 }
@@ -1904,6 +2363,21 @@ const AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteC
 const AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteWithChildren =
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRoute._addFileChildren(
     AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteChildren,
+  )
+
+interface AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteChildren {
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute
+}
+
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteChildren: AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteChildren =
+  {
+    AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute:
+      AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintEditRoute,
+  }
+
+const AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteWithChildren =
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRoute._addFileChildren(
+    AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteChildren,
   )
 
 interface AppGeoDotDotDotDotDotDotModulesGeoRouteExportsGeoDetailRouteChildren {
@@ -1989,8 +2463,10 @@ interface AppRouteChildren {
   AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute: typeof AppActivityDotDotDotDotDotDotModulesActivityRouteExportsActivityIndexRoute
   AppApprovalWorkflowsDotDotDotDotDotDotModulesApprovalWorkflowsRouteExportsApprovalWorkflowsIndexRoute: typeof AppApprovalWorkflowsDotDotDotDotDotDotModulesApprovalWorkflowsRouteExportsApprovalWorkflowsIndexRoute
   AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRoute: typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRoute
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute: typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute
   AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRoute: typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRoute
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute
   AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute: typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute
   AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute: typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceIndexRoute
@@ -2005,9 +2481,19 @@ interface AppRouteChildren {
   AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute: typeof AppTrashDotDotDotDotDotDotModulesTrashRouteExportsTrashIndexRoute
   AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsDetailRoute: typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsDetailRoute
   AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRoute: typeof AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRoute
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteWithChildren
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteWithChildren
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute: typeof AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRoute: typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteWithChildren
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRoute: typeof AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRoute
   AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRoute: typeof AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRoute
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteWithChildren
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute: typeof AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute
+  AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute: typeof AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute
   AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRoute: typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRoute
   AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionNewRoute: typeof AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionNewRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceRecordRoute
@@ -2027,13 +2513,15 @@ interface AppRouteChildren {
   AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsRemindersRoute: typeof AppPeriodsDotDotDotDotDotDotModulesPeriodsRouteExportsPeriodsRemindersRoute
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRouteWithChildren
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute: typeof AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute: typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute: typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute: typeof AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute: typeof AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute
   AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsMessagingHistoryRoute
   AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsRulesRoute
   AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute: typeof AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute
   AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute: typeof AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute
-  AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute: typeof AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute
   AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute: typeof AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute
   AppPlatformOrganizationDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsOrganizationIndexRoute: typeof AppPlatformOrganizationDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsOrganizationIndexRoute
   AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesIndexRoute: typeof AppPlatformRolesDotDotDotDotDotDotDotDotModulesRolesRouteExportsRolesIndexRoute
@@ -2066,10 +2554,14 @@ const AppRouteChildren: AppRouteChildren = {
     AppApprovalWorkflowsDotDotDotDotDotDotModulesApprovalWorkflowsRouteExportsApprovalWorkflowsIndexRoute,
   AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRoute:
     AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsIndexRoute,
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute:
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsIndexRoute,
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute:
     AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesIndexRoute,
   AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRoute:
     AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesIndexRoute,
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute:
+    AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsIndexRoute,
   AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute:
     AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsOverviewIndexRoute,
   AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionsIndexRoute:
@@ -2098,12 +2590,32 @@ const AppRouteChildren: AppRouteChildren = {
     AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsDetailRoute,
   AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRoute:
     AppApprovalsDotDotDotDotDotDotModulesApprovalsRouteExportsApprovalsHistoryRoute,
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRoute:
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditDetailRouteWithChildren,
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRoute:
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsCriteriaIndexRouteWithChildren,
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute:
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsHistoryRoute,
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute:
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditsListRoute,
+  AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute:
+    AppAuditsDotDotDotDotDotDotModulesAuditsRouteExportsAuditNewRoute,
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRoute:
     AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchDetailRouteWithChildren,
   AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRoute:
     AppBranchesDotDotDotDotDotDotModulesBranchesRouteExportsBranchesNewRoute,
   AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRoute:
     AppCertificatesDotDotDotDotDotDotModulesCertificatesRouteExportsCertificatesDetailRoute,
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRoute:
+    AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintDetailRouteWithChildren,
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute:
+    AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintsListRoute,
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute:
+    AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintNewRoute,
+  AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute:
+    AppComplaintsDotDotDotDotDotDotModulesComplaintsRouteExportsComplaintReportRoute,
+  AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute:
+    AppDashboardDotDotDotDotDotDotModulesOverviewRouteExportsTasksRoute,
   AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRoute:
     AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionDetailRoute,
   AppExtensionsDotDotDotDotDotDotModulesExtensionsRouteExportsExtensionNewRoute:
@@ -2142,6 +2654,12 @@ const AppRouteChildren: AppRouteChildren = {
     AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsDetailRouteWithChildren,
   AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute:
     AppProjectsDotDotDotDotDotDotModulesProjectsRouteExportsProjectsRegisterRoute,
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute:
+    AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsExportsRoute,
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute:
+    AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsPreviewRoute,
+  AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute:
+    AppReportsDotDotDotDotDotDotModulesReportsRouteExportsReportsViewRoute,
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute:
     AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinancePaymentsRoute,
   AppFinanceDotDotDotDotDotDotModulesPaymentsRouteExportsFinanceReceiptsRoute:
@@ -2154,8 +2672,6 @@ const AppRouteChildren: AppRouteChildren = {
     AppMessagingDotDotDotDotDotDotModulesMessagingRouteExportsTemplatesIndexRoute,
   AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute:
     AppPlatformAuditLogsDotDotDotDotDotDotDotDotModulesPlatformAuditLogsRouteExportsAuditLogsIndexRoute,
-  AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute:
-    AppPlatformLanguagesDotDotDotDotDotDotDotDotModulesPlatformLanguagesRouteExportsLanguagesIndexRoute,
   AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute:
     AppPlatformMeDotDotDotDotDotDotDotDotModulesPlatformMeRouteExportsProfileIndexRoute,
   AppPlatformOrganizationDotDotDotDotDotDotDotDotModulesPlatformOrganizationsRouteExportsOrganizationIndexRoute:

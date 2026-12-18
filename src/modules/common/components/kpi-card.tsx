@@ -12,6 +12,10 @@ const TONE: Record<KpiTone, string> = {
 
 /** The redesign's KPI tile: label, a 28px bold number and a note; flat card, 10px corners.
  *  `highlight` = the first, tinted one. */
+/** The big figure of a KPI box. Design R_*: it shrinks with a phone screen (17–28px). */
+export const KPI_VALUE =
+  'wrap-anywhere font-bold text-[clamp(17px,5vw,28px)] tabular-nums leading-tight md:text-[28px]'
+
 export function KpiCard({
   label,
   value,
@@ -33,14 +37,7 @@ export function KpiCard({
       )}
     >
       <small className="font-medium text-muted-foreground">{label}</small>
-      <strong
-        className={cn(
-          'font-bold text-[28px] tabular-nums leading-tight',
-          TONE[tone]
-        )}
-      >
-        {value}
-      </strong>
+      <strong className={cn(KPI_VALUE, TONE[tone])}>{value}</strong>
       {note && <span className="text-muted-foreground text-sm">{note}</span>}
     </div>
   )

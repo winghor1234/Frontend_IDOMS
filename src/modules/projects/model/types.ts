@@ -95,7 +95,16 @@ export interface ProjectListItem {
   license_expiry_date: string | null
   /** ຍອດຄ້າງ: what the open obligations still owe (whole kip). */
   owed: string
+  compliance: ComplianceView
   updated_at: string
+}
+
+/** ການປະຕິບັດຕາມ: this year's latest audit verdict (null = WAIT, not assessed). */
+export const COMPLIANCE = ['OK', 'PARTIAL', 'NON', 'WAIT'] as const
+export type Compliance = (typeof COMPLIANCE)[number]
+export interface ComplianceView {
+  verdict: Exclude<Compliance, 'WAIT'> | null
+  score: number | null
 }
 
 /** Tab counts of the list (`GET /projects/summary`). */
@@ -108,6 +117,8 @@ export interface ProjectSummary {
   pending: number
   /** DRAFT + RETURNED. */
   draft: number
+  /** This year's latest audit says NON. */
+  non: number
 }
 
 /** One line of the "ປະຫວັດ" tab: an audited change of the project or its company. */
@@ -212,6 +223,9 @@ export interface ProjectDetail {
   documents: ProjectDocument[]
   schedule: ProjectSchedule | null
   owed: string
+  compliance: ComplianceView
+  /** Open complaints about this business. */
+  open_complaints: number
   suspended_reason: string | null
   suspended_at: string | null
   sections: Record<SectionKey, boolean>
@@ -273,6 +287,7 @@ export interface ProjectListParams {
   province?: string
   company_id?: string
   expiring_within_days?: number
+  compliance?: Compliance
   sort?: ProjectSortField
   order?: SortOrder
   limit?: number
@@ -285,6 +300,7 @@ export const BIZ_TABS = [
   'active',
   'pending',
   'expiring',
+  'non',
   'suspended',
   'draft',
 ] as const
@@ -299,6 +315,7 @@ export interface BizListSearch {
   q?: string
   province?: string
   sector?: Sector
+  compliance?: Compliance
   view?: 'map'
   page?: number
   desc?: true
@@ -313,6 +330,7 @@ export function parseBizListSearch(
     q: searchText(raw.q),
     province: searchText(raw.province),
     sector: oneOf(SECTORS, raw.sector),
+    compliance: oneOf(COMPLIANCE, raw.compliance),
     view: raw.view === 'map' ? 'map' : undefined,
     page: searchPage(raw.page),
     desc: searchFlag(raw.desc),

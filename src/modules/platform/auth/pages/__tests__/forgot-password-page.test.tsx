@@ -40,7 +40,14 @@ afterEach(() => {
   mutateAsync.mockReset()
 })
 
-describe('ForgotPasswordPage — username or email', () => {
+describe('ForgotPasswordPage — email, phone or username', () => {
+  it('sends a phone number as it was typed — the server reads it', async () => {
+    mutateAsync.mockResolvedValue(undefined)
+    render(<ForgotPasswordPage />)
+    await request('020 5555 1234')
+    expect(mutateAsync).toHaveBeenCalledWith({ identifier: '020 5555 1234' })
+  })
+
   it('takes a username (no "@") and sends it as `identifier`', async () => {
     mutateAsync.mockResolvedValue(undefined)
     render(<ForgotPasswordPage />)
@@ -53,7 +60,7 @@ describe('ForgotPasswordPage — username or email', () => {
 
     expect(mutateAsync).toHaveBeenCalledWith({ identifier: 'noy.k' })
     expect(
-      await screen.findByText('forgotPassword.sentHint {"identifier":"noy.k"}')
+      await screen.findByText('forgotPassword.sentHint')
     ).toBeInTheDocument()
   })
 
@@ -82,7 +89,7 @@ describe('ForgotPasswordPage — username or email', () => {
     await request('somebody@shop.test')
 
     expect(
-      await screen.findByText('forgotPassword.sentTitle')
+      await screen.findByText('forgotPassword.sentHint')
     ).toBeInTheDocument()
     expect(screen.getByText('forgotPassword.noEmailNote')).toBeInTheDocument()
   })

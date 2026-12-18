@@ -19,7 +19,6 @@ export const SECTION_FIELDS: Record<
   regional: ['timezone', 'locale'],
   billing: ['vat_rate_bps', 'vat_id', 'prices_include_vat', 'billing_email'],
   account: [],
-  language: [],
 }
 
 /**

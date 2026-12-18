@@ -59,6 +59,11 @@ export const navGroups: readonly NavGroup[] = [
         icon: 'LayoutDashboard',
         matchExact: true,
       },
+      {
+        label: 'sidebar.moduleNav.myTasks',
+        path: ROUTES.DASHBOARD_TASKS,
+        icon: 'Inbox',
+      },
     ],
   },
   {
@@ -212,6 +217,56 @@ export const navGroups: readonly NavGroup[] = [
     ],
   },
   {
+    id: 'audits',
+    label: 'sidebar.group.audits',
+    items: [
+      {
+        label: 'sidebar.moduleNav.audits',
+        path: ROUTES.AUDITS,
+        icon: 'ShieldCheck',
+        matchExact: true,
+        permission: PERMISSIONS.AUDITS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.auditsList',
+        path: ROUTES.AUDITS_LIST,
+        icon: 'ClipboardList',
+        permission: PERMISSIONS.AUDITS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.auditsCriteria',
+        path: ROUTES.AUDITS_CRITERIA,
+        icon: 'ClipboardCheck',
+        permission: PERMISSIONS.AUDITS_READ,
+      },
+    ],
+  },
+  {
+    id: 'complaints',
+    label: 'sidebar.group.complaints',
+    items: [
+      {
+        label: 'sidebar.moduleNav.complaints',
+        path: ROUTES.COMPLAINTS,
+        icon: 'Megaphone',
+        matchExact: true,
+        permission: PERMISSIONS.COMPLAINTS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.complaintsList',
+        path: ROUTES.COMPLAINTS_LIST,
+        icon: 'MessageCircle',
+        permission: PERMISSIONS.COMPLAINTS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.complaintsReport',
+        path: ROUTES.COMPLAINTS_REPORT,
+        icon: 'BarChart3',
+        permission: PERMISSIONS.COMPLAINTS_READ,
+      },
+    ],
+  },
+  {
     id: 'reports',
     label: 'sidebar.group.reports',
     items: [
@@ -219,6 +274,19 @@ export const navGroups: readonly NavGroup[] = [
         label: 'sidebar.moduleNav.reports',
         path: ROUTES.REPORTS,
         icon: 'BarChart3',
+        matchExact: true,
+        permission: PERMISSIONS.REPORTS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.reportsView',
+        path: ROUTES.REPORTS_VIEW,
+        icon: 'FileText',
+        permission: PERMISSIONS.REPORTS_READ,
+      },
+      {
+        label: 'sidebar.moduleNav.reportsExports',
+        path: ROUTES.REPORTS_EXPORTS,
+        icon: 'History',
         permission: PERMISSIONS.REPORTS_READ,
       },
     ],

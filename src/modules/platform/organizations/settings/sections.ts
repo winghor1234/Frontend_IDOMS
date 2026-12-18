@@ -1,7 +1,6 @@
 import {
   Building2,
   Globe,
-  Languages as LanguagesIcon,
   Lock,
   type LucideIcon,
   ReceiptText,
@@ -17,7 +16,6 @@ export type SettingsSectionId =
   | 'regional'
   | 'billing'
   | 'account'
-  | 'language'
 
 export interface SettingsSectionDef {
   id: SettingsSectionId
@@ -66,15 +64,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionDef[] = [
     icon: Lock,
     accent: 'violet',
   },
-  {
-    id: 'language',
-    labelKey: 'organization.settings.nav.language.label',
-    captionKey: 'organization.settings.nav.language.caption',
-    keywordsKey: 'organization.settings.nav.language.keywords',
-    icon: LanguagesIcon,
-    accent: 'brand',
-    dividerBefore: true,
-  },
 ] as const
 
 /** Where a bare `/platform/settings` and a healed bad slug both land. */
@@ -86,9 +75,12 @@ const SECTION_IDS: ReadonlySet<string> = new Set(
 
 /**
  * Slugs retired by a section merge or rename heal here instead of falling through to the
- * default. Empty today; this is the seam a later merge/rename uses.
+ * default.
  */
-const RETIRED_SECTIONS: Record<string, SettingsSectionId> = {}
+const RETIRED_SECTIONS: Record<string, SettingsSectionId> = {
+  // The Language tab went with the removed /languages API (interface languages come from /me).
+  language: 'general',
+}
 
 export function isSettingsSectionId(value: string): value is SettingsSectionId {
   return SECTION_IDS.has(value)

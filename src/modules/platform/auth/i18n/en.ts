@@ -12,25 +12,26 @@ export const en = {
       invalidCode: "That code isn't right. Please try again.",
     },
     title: 'Sign in',
-    subtitle: 'Welcome — sign in to manage obligations',
-    identifier: 'Username or email',
-    identifierPlaceholder: 'e.g. somchai or you@company.com',
+    subtitle: 'Use the account the system administrator set up for you',
+    identifier: 'Email or phone number',
+    identifierPlaceholder: 'you@example.com or 020 5555 5555',
     password: 'Password',
     passwordPlaceholder: 'Enter your password',
     togglePasswordVisibility: 'Toggle password visibility',
-    forgotPassword: 'Forgot password?',
+    showPassword: 'Show password',
+    forgotPassword: 'Forgot password',
     submit: 'Sign in',
     submitting: 'Signing in…',
     rememberMe: 'Keep me signed in',
     rememberMeHint:
       "Turn this off on a shared computer — you'll be signed out when the browser closes.",
-    invalidCredentials: 'Invalid username/email or password',
+    invalidCredentials: 'Wrong email / phone number or password',
     tooManyAttempts: 'Too many attempts — please wait a minute and try again',
     networkError:
       'Could not reach the server. Check your connection and try again.',
     signInFailed: "Couldn't sign you in. Please try again.",
     errors: {
-      identifierRequired: 'Enter your username or email',
+      identifierRequired: 'Enter your email or phone number',
     },
     /** Biometric sign-in — shown only when the device has a platform authenticator. */
     biometric: {
@@ -50,6 +51,8 @@ export const en = {
       expiredHint: 'Sign in again to pick up where you left off.',
     },
     protectedAccess: 'Protected access only',
+    noAccount: 'No account yet?',
+    askAdmin: 'Ask the system administrator',
     eyebrow: 'One connected workspace',
     heroTitle: 'Run every part of your business with confidence',
     heroDescription:
@@ -58,6 +61,28 @@ export const en = {
     featureOperations: 'Connected daily operations',
     featureSecurity: 'Secure role-based access',
     tagline: 'Built for better business.',
+  },
+  /** Design `Auth`: the aside beside the sign-in and reset boxes. */
+  authFrame: {
+    mark: 'O',
+    org: 'Department of Environmental Inspection',
+    headline: 'Every obligation, end to end, in one place',
+    register: {
+      title: 'Register and create obligations',
+      text: 'Duplicates are checked before saving',
+    },
+    approve: {
+      title: 'Approve and notify',
+      text: 'The creator and the approver are different people',
+    },
+    chase: {
+      title: 'Follow up and chase',
+      text: 'SMS and email reminders on schedule',
+    },
+    close: {
+      title: 'Confirm payment and issue certificates',
+      text: 'Every step records who did it',
+    },
   },
   /** Shared by every credential page reached from an emailed link. */
   authShared: {
@@ -107,24 +132,21 @@ export const en = {
     failedGeneric: 'Failed to accept invite',
   },
   forgotPassword: {
-    title: 'Reset your password',
-    subtitle:
-      "Enter your username or email and we'll send a link to set a new password to the email on your account.",
-    identifier: 'Username or email',
-    identifierPlaceholder: 'e.g. somchai or you@company.com',
-    submit: 'Send reset link',
-    securityNote: 'The link works once and expires after 12 hours',
-    sentTitle: 'Check your inbox',
+    title: 'Set a new password',
+    subtitle: 'The system sends a link to set the password to the account',
+    identifier: 'Email or phone number',
+    identifierPlaceholder: 'you@example.com or 020 5555 5555',
+    submit: 'Send link',
     // Deliberately conditional — the endpoint answers the same for an unknown account, one
     // with no email and one it mailed, and this copy must not contradict that.
     sentHint:
-      'If the account for {{identifier}} has an email address, a reset link is on its way. It may take a minute to arrive.',
-    // Static, on the form and the confirmation alike: shown only to accounts without an
-    // email, it would tell a visitor which ones exist.
+      'If this account exists, the link is on its way and works for 30 minutes.',
+    // Static, on the form and after sending alike: shown only to accounts without an email,
+    // it would tell a visitor which ones exist.
     noEmailNote:
-      'No email on your account? Ask your manager to reset your password.',
+      'The link goes by email only. No email on the account? Ask the system administrator to set a new password.',
     errors: {
-      required: 'Enter your username or email',
+      required: 'Enter your email or phone number',
     },
   },
   /** The first-sign-in screen after an admin set this person's password (PasswordChangeGate). */

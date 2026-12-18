@@ -2,6 +2,8 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import {
   AlertTriangle,
   Ban,
+  Bell,
+  ClipboardCheck,
   Clock,
   FilePlus2,
   Info,
@@ -67,7 +69,16 @@ function DetailView({ p }: { p: ProjectDetail }) {
       value: kip(p.owed),
       className: Number(p.owed) > 0 ? 'text-(--tone-bad)' : undefined,
     },
-    { label: k('score'), value: k('notScored') },
+    {
+      label: k('score'),
+      value:
+        p.compliance.score === null ? k('notScored') : `${p.compliance.score}%`,
+    },
+    {
+      label: k('openComplaints'),
+      value: String(p.open_complaints),
+      className: p.open_complaints > 0 ? 'text-(--tone-warn)' : undefined,
+    },
     {
       label: k('licenseEnd'),
       value: dmy(licenseEnd),
@@ -92,7 +103,7 @@ function DetailView({ p }: { p: ProjectDetail }) {
         title={
           <>
             {p.company.name}
-            <ComplianceChip />
+            <ComplianceChip compliance={p.compliance} />
             {p.status !== 'ACTIVE' && <ProjectStatusChip status={p.status} />}
           </>
         }
@@ -137,6 +148,7 @@ function StatusBanners({
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.projects.detail',
   })
+  const canNotify = useCan('messaging.send')
   const draft = SUBMITTABLE.includes(p.status)
   return (
     <>
@@ -173,7 +185,17 @@ function StatusBanners({
         <Banner tone="warn" icon={AlertTriangle}>
           {days !== null && days < 0
             ? k('licenseExpired', { count: -days })
-            : k('licenseExpiring', { count: days ?? 0 })}
+            : k('licenseExpiring', { count: days ?? 0 })}{' '}
+          {canNotify && (
+            <Link
+              to="/messaging/new"
+              search={{ companies: p.company.id }}
+              className="inline-flex items-center gap-1 font-semibold underline"
+            >
+              <Bell aria-hidden className="size-3.5" />
+              {k('notify')}
+            </Link>
+          )}
         </Banner>
       )}
     </>
@@ -223,6 +245,7 @@ function HeaderActions({ p }: { p: ProjectDetail }) {
   const navigate = useNavigate()
   const canManage = useCan('projects.manage')
   const canCreate = useCan('obligations.manage')
+  const canAudit = useCan('audits.manage')
   const actions = useBizActions()
   const remove = useDeleteProject()
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -269,6 +292,17 @@ function HeaderActions({ p }: { p: ProjectDetail }) {
         >
           <Power className="mr-2 size-4" />
           {k('reactivate')}
+        </Button>
+      )}
+      {canAudit && (p.status === 'ACTIVE' || p.status === 'SUSPENDED') && (
+        <Button asChild variant="outline">
+          <Link
+            to="/audits/new"
+            search={{ project: p.id, label: p.company.name }}
+          >
+            <ClipboardCheck className="mr-2 size-4" />
+            {k('openAudit')}
+          </Link>
         </Button>
       )}
       {canCreate && p.status === 'ACTIVE' && (

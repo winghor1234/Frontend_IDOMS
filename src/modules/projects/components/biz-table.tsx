@@ -1,5 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { Ban, FilePlus2, MoreHorizontal, Pencil, Power } from 'lucide-react'
+import {
+  Ban,
+  ClipboardCheck,
+  FilePlus2,
+  MoreHorizontal,
+  Pencil,
+  Power,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCan } from '@/core/permissions/permission-hooks'
 import { cn } from '@/core/utils/cn'
@@ -141,7 +148,7 @@ function BizRow({
         <Sub>{p.province}</Sub>
       </TableCell>
       <TableCell>
-        <ComplianceChip />
+        <ComplianceChip compliance={p.compliance} />
       </TableCell>
       <TableCell>
         <span className="tabular-nums">{dmy(p.license_expiry_date)}</span>
@@ -181,6 +188,8 @@ function RowMenu({
   })
   const canManage = useCan('projects.manage')
   const canCreate = useCan('obligations.manage')
+  const canAudit = useCan('audits.manage')
+  const auditable = p.status === 'ACTIVE' || p.status === 'SUSPENDED'
   return (
     <div className="flex items-center gap-1">
       <Button asChild size="sm" variant="outline">
@@ -188,7 +197,7 @@ function RowMenu({
           {k('view')}
         </Link>
       </Button>
-      {(canManage || canCreate) && (
+      {(canManage || canCreate || canAudit) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="icon" variant="ghost" aria-label={k('more')}>
@@ -214,6 +223,17 @@ function RowMenu({
               >
                 <FilePlus2 className="size-4" />
                 {k('createObligation')}
+              </DropdownMenuItem>
+            )}
+            {canAudit && auditable && (
+              <DropdownMenuItem asChild>
+                <Link
+                  to="/audits/new"
+                  search={{ project: p.id, label: p.company.name }}
+                >
+                  <ClipboardCheck className="size-4" />
+                  {k('openAudit')}
+                </Link>
               </DropdownMenuItem>
             )}
             {canManage && p.status === 'ACTIVE' && (

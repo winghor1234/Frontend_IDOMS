@@ -1,7 +1,13 @@
-import { Clock } from 'lucide-react'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  type LucideIcon,
+  XCircle,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Chip, type Tone } from '@/modules/common/components/status-chip'
-import type { ProjectStatus } from '../model/types'
+import type { Compliance, ComplianceView, ProjectStatus } from '../model/types'
 
 const STATUS_TONE: Record<ProjectStatus, Tone> = {
   DRAFT: 'muted',
@@ -21,15 +27,21 @@ export function ProjectStatusChip({ status }: { status: ProjectStatus }) {
   )
 }
 
-/**
- * ການປະຕິບັດຕາມ — no inspection scoring exists yet, so every business is "ລໍຖ້າປະເມີນ"
- * (the design's `wait` state) until the audit module is built.
- */
-export function ComplianceChip() {
+const COMPLIANCE_CHIP: Record<Compliance, { tone: Tone; icon: LucideIcon }> = {
+  OK: { tone: 'ok', icon: CheckCircle2 },
+  PARTIAL: { tone: 'warn', icon: AlertTriangle },
+  NON: { tone: 'bad', icon: XCircle },
+  WAIT: { tone: 'muted', icon: Clock },
+}
+
+/** ການປະຕິບັດຕາມ — this year's latest audit verdict; "ລໍຖ້າປະເມີນ" until one is submitted. */
+export function ComplianceChip({ compliance }: { compliance: ComplianceView }) {
   const { t } = useTranslation()
+  const key: Compliance = compliance.verdict ?? 'WAIT'
+  const { tone, icon } = COMPLIANCE_CHIP[key]
   return (
-    <Chip tone="muted" icon={Clock}>
-      {t('modules.projects.compliance.wait')}
+    <Chip tone={tone} icon={icon}>
+      {t(`modules.projects.compliance.${key.toLowerCase()}`)}
     </Chip>
   )
 }

@@ -22,6 +22,9 @@ describe('listParams', () => {
     expect(listParams({ tab: 'suspended' }).status).toBe('SUSPENDED')
     expect(listParams({ tab: 'pending' }).status).toBe('PENDING_REVIEW')
     expect(listParams({ tab: 'draft' }).status).toBe('DRAFT,RETURNED')
+    expect(listParams({ tab: 'non' }).compliance).toBe('NON')
+    expect(listParams({ compliance: 'WAIT' }).compliance).toBe('WAIT')
+    expect(listParams({ tab: 'non', compliance: 'OK' }).compliance).toBe('NON')
     expect(listParams({ tab: 'expiring' })).toMatchObject({
       expiring_within_days: 90,
     })

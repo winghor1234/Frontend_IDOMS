@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { Building2, Download, Plus } from 'lucide-react'
+import { Bell, Building2, Download, FileUp, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -36,6 +36,8 @@ export function ProjectsPage() {
     keyPrefix: 'modules.projects.list',
   })
   const canManage = useCan('projects.manage')
+  const canImport = useCan('imports.run')
+  const canNotify = useCan('messaging.send')
   const search = useSearch({ from: '/_app/projects/' })
   const navigate = useNavigate({ from: '/projects/' })
   const setSearch = (patch: Partial<BizListSearch>) =>
@@ -53,7 +55,13 @@ export function ProjectsPage() {
   const rows = list.data?.items ?? []
   const total = list.data?.total ?? 0
   const page = search.page ?? 1
-  const filtered = Boolean(search.q || search.province || search.sector)
+  const filtered = Boolean(
+    search.q || search.province || search.sector || search.compliance
+  )
+  // The compose form picks companies; the ticks hold project ids (this page's rows).
+  const pickedCompanies = [
+    ...new Set(rows.filter((r) => selected.has(r.id)).map((r) => r.company.id)),
+  ].join(',')
 
   async function exportXlsx(ids?: string[]) {
     setExporting(true)
@@ -81,6 +89,7 @@ export function ProjectsPage() {
         description={k('description', {
           total: summary?.all ?? 0,
           expiring: summary?.expiring ?? 0,
+          non: summary?.non ?? 0,
         })}
         actions={
           <>
@@ -92,6 +101,14 @@ export function ProjectsPage() {
               <Download className="mr-2 size-4" />
               {k('export')}
             </Button>
+            {canImport && (
+              <Button asChild variant="outline">
+                <Link to="/imports/new" search={{ type: 'COMPANY' }}>
+                  <FileUp className="mr-2 size-4" />
+                  {k('importExcel')}
+                </Link>
+              </Button>
+            )}
             {canManage && (
               <Button asChild>
                 <Link to="/projects/register">
@@ -124,6 +141,14 @@ export function ProjectsPage() {
             <Download className="mr-2 size-4" />
             {t('modules.common.list.exportExcel')}
           </Button>
+          {canNotify && pickedCompanies && (
+            <Button size="sm" asChild>
+              <Link to="/messaging/new" search={{ companies: pickedCompanies }}>
+                <Bell className="mr-2 size-4" />
+                {k('notify')}
+              </Link>
+            </Button>
+          )}
         </SelectionBar>
 
         {list.isLoading ? (
@@ -150,6 +175,7 @@ export function ProjectsPage() {
                       q: undefined,
                       province: undefined,
                       sector: undefined,
+                      compliance: undefined,
                       tab: undefined,
                     })
                 : undefined

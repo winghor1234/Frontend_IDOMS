@@ -2,26 +2,37 @@ import { apiClient } from '@/core/api/api-client'
 import { endpoints } from '@/core/api/endpoints'
 import { toQuery } from '@/core/api/query-string'
 import { downloadFile } from '@/modules/common/api/download'
+import type { Paginated } from '@/modules/common/model/types'
 import type {
-  CollectionDetail,
-  CollectionParams,
-  CollectionReport,
+  ExportItem,
+  ExportsSearch,
+  ReportData,
+  ReportFilters,
+  ReportFormat,
+  ReportKind,
 } from '../model/types'
 
-/** ລາຍງານ — collection by sector / province. */
+const ep = endpoints.reports
+
+export interface NewExport {
+  kind: ReportKind
+  format: ReportFormat
+  filters: ReportFilters
+  filter_label: string
+  summary: boolean
+  chart: boolean
+}
+
+/** ລາຍງານ — figures per business, and the export history. */
 export const reportsApi = {
-  collection: (params: CollectionParams) =>
-    apiClient.get<CollectionReport>(
-      `${endpoints.reports.collection}${toQuery(params)}`
-    ),
-  detail: (params: CollectionParams & { key: string }) =>
-    apiClient.get<CollectionDetail>(
-      `${endpoints.reports.collectionDetail}${toQuery(params)}`
-    ),
-  /** Fetch the Excel file (needs the bearer token, so not a plain link) and save it. */
-  downloadXlsx: (params: CollectionParams): Promise<void> =>
-    downloadFile(
-      `${endpoints.reports.collectionXlsx}${toQuery(params)}`,
-      'report.xlsx'
-    ),
+  data: (f: ReportFilters) =>
+    apiClient.get<ReportData>(`${ep.data}${toQuery({ ...f })}`),
+  exports: (
+    p: Omit<ExportsSearch, 'page'> & { limit: number; offset: number }
+  ) =>
+    apiClient.get<Paginated<ExportItem>>(`${ep.exports}${toQuery({ ...p })}`),
+  createExport: (body: NewExport) =>
+    apiClient.post<ExportItem>(ep.exports, body),
+  download: (x: Pick<ExportItem, 'id' | 'file_name'>) =>
+    downloadFile(ep.exportFile(x.id), x.file_name),
 }
