@@ -12,6 +12,8 @@ export interface ApiErrorMeta {
   /** `duplicate_tin` (409): the company that already owns the TIN — offer "link" to it. */
   company_id?: string
   deleted?: boolean
+  /** `duplicate_tin` on a business of another branch: that branch's name (no id — data scope). */
+  other_branch?: string | null
   /** `incomplete_sections` (400): registration sections that block a submit. */
   missing_sections?: string[]
   /** `geo_conflict` (409): the area that already has this code / name. */

@@ -1,32 +1,6 @@
 import type { Tone } from '@/modules/common/components/status-chip'
 import type { BucketTab, DashboardTask } from './types'
 
-/** The design's 7 dashboards, picked from PERMISSIONS (not role names) so custom roles work too. */
-export type Persona =
-  | 'admin'
-  | 'officer'
-  | 'approver'
-  | 'finance'
-  | 'auditor'
-  | 'complaint'
-  | 'exec'
-
-/**
- * One desk (tracking / finance / complaint intake) → its dashboard; several → admin. Without a
- * desk: deciding approvals → approver, auditing → auditor, nothing to do → executive (read-only).
- */
-export function personaOf(has: (code: string) => boolean): Persona {
-  const desks: Persona[] = []
-  if (has('obligations.manage')) desks.push('officer')
-  if (has('payments.verify')) desks.push('finance')
-  if (has('complaints.manage')) desks.push('complaint')
-  if (desks.length > 1) return 'admin'
-  if (desks[0]) return desks[0]
-  if (has('obligations.review') || has('obligations.approve')) return 'approver'
-  if (has('audits.manage')) return 'auditor'
-  return 'exec'
-}
-
 /** Colour of a task's deadline: late = red, due today = amber. */
 export function taskTone(t: Pick<DashboardTask, 'bucket'>): Tone | null {
   if (t.bucket === 'over') return 'bad'

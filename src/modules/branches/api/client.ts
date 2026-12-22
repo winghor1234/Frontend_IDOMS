@@ -16,8 +16,13 @@ const e = endpoints.branches
 export const branchesApi = {
   list: (status: BranchTab, q?: string) =>
     apiClient.get<BranchList>(`${e.list}${toQuery({ status, q })}`),
-  options: () =>
-    apiClient.get<{ items: BranchOption[] }>(e.options).then((r) => r.items),
+  /** `mine` = only the branches the user may file a business under (data scope). */
+  options: (mine: boolean) =>
+    apiClient
+      .get<{ items: BranchOption[] }>(
+        `${e.options}${toQuery({ mine: mine ? 'true' : undefined })}`
+      )
+      .then((r) => r.items),
   check: (code: string, excludeId?: string) =>
     apiClient.get<BranchCheck>(
       `${e.check}${toQuery({ code, exclude_id: excludeId })}`

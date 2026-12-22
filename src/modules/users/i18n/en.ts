@@ -43,6 +43,7 @@ export const en: typeof lo = {
         actions: 'Actions',
       },
       noRole: 'Not assigned',
+      allBranches: 'All branches',
       unit: {
         TRACKING: 'Tracking',
         INSPECTION: 'Inspection',

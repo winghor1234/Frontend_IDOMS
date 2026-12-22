@@ -1752,7 +1752,6 @@ exports[`i18n effective (fallback-resolved) golden master > locale en effective 
       "picker": {
         "inactive": "(inactive)",
         "label": "Branch",
-        "none": "No branch",
       },
       "search": "Search name, code or province",
       "shown": "Showing {{n}} of {{total}} branches",
@@ -2935,6 +2934,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale en effective 
         "NO_OBLIGATION": "Obligation code not found",
         "NO_PROJECT": "Project not found",
         "NO_PROVINCE": "Province not found in the geography list",
+        "OTHER_BRANCH": "This business belongs to another branch ({{hint}})",
         "OVER_BALANCE": "Amount is more than the balance",
         "PENDING_REQUEST": "The obligation has a request waiting for approval",
         "PERIOD_MISMATCH": "Dates do not match the round",
@@ -4545,6 +4545,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale en effective 
       },
       "register": {
         "address": "Address",
+        "anotherBranch": "another branch",
         "back": "Back",
         "check": "Check duplicates",
         "checkFirst": "Check them before creating a new one.",
@@ -4561,6 +4562,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale en effective 
         "needOne": "Enter a name or a registration number (at least one)",
         "noHits": "No duplicates found. You can create a new profile.",
         "notSame": "Not the same business — create new",
+        "otherBranch": "Registered under {{branch}} — the record belongs to that branch, so you cannot open or link it. Contact that branch or head office.",
         "returned": "Sent back for changes: {{reason}}. Fix it, then review and send again.",
         "searchHint": "The system checks whether this business already exists to avoid duplicates",
         "searchTitle": "Search before registering",
@@ -5220,6 +5222,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale en effective 
       },
       "activate": "Activate",
       "add": "Add user",
+      "allBranches": "All branches",
       "allRoles": "All roles",
       "attention": {
         "invite_expired": "Invites expired {{n}}",
@@ -8422,7 +8425,6 @@ exports[`i18n effective (fallback-resolved) golden master > locale lo effective 
       "picker": {
         "inactive": "(ປິດໃຊ້ງານ)",
         "label": "ສາຂາ",
-        "none": "ບໍ່ລະບຸສາຂາ",
       },
       "search": "ຄົ້ນຫາຊື່, ລະຫັດ ຫຼືແຂວງ",
       "shown": "ສະແດງ {{n}} ຈາກ {{total}} ສາຂາ",
@@ -9605,6 +9607,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale lo effective 
         "NO_OBLIGATION": "ບໍ່ພົບເລກພັນທະນີ້",
         "NO_PROJECT": "ບໍ່ພົບໂຄງການ",
         "NO_PROVINCE": "ບໍ່ພົບແຂວງນີ້ໃນທະບຽນພູມສາດ",
+        "OTHER_BRANCH": "ໜ່ວຍທຸລະກິດນີ້ຢູ່ສາຂາອື່ນ ({{hint}})",
         "OVER_BALANCE": "ຍອດເກີນຍອດຄ້າງ",
         "PENDING_REQUEST": "ພັນທະມີຄຳຮ້ອງລໍຖ້າອະນຸມັດ",
         "PERIOD_MISMATCH": "ວັນທີບໍ່ກົງກັບຮອບ",
@@ -11215,6 +11218,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale lo effective 
       },
       "register": {
         "address": "ທີ່ຢູ່",
+        "anotherBranch": "ສາຂາອື່ນ",
         "back": "ກັບຄືນ",
         "check": "ກວດຂໍ້ມູນຊ້ຳ",
         "checkFirst": "ກວດເບິ່ງກ່ອນສ້າງໃໝ່.",
@@ -11231,6 +11235,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale lo effective 
         "needOne": "ປ້ອນຊື່ ຫຼືເລກທະບຽນຢ່າງໜ້ອຍໜຶ່ງຢ່າງ",
         "noHits": "ບໍ່ພົບຂໍ້ມູນຊ້ຳ. ສ້າງໂປຣໄຟລ໌ໃໝ່ໄດ້.",
         "notSame": "ບໍ່ແມ່ນລາຍດຽວກັນ — ສ້າງໃໝ່",
+        "otherBranch": "ຂຶ້ນທະບຽນຢູ່ {{branch}} ແລ້ວ — ຂໍ້ມູນເປັນຂອງສາຂານັ້ນ ທ່ານຈຶ່ງເບິ່ງ ຫຼືເຊື່ອມບໍ່ໄດ້. ກະລຸນາຕິດຕໍ່ສາຂານັ້ນ ຫຼືສຳນັກງານໃຫຍ່.",
         "returned": "ຖືກສົ່ງກັບແກ້ໄຂ: {{reason}}. ແກ້ໄຂແລ້ວກວດທວນ ແລະສົ່ງໃໝ່.",
         "searchHint": "ລະບົບກວດວ່າມີໜ່ວຍທຸລະກິດນີ້ຢູ່ແລ້ວ ເພື່ອບໍ່ໃຫ້ຂໍ້ມູນຊ້ຳກັນ",
         "searchTitle": "ຄົ້ນຫາກ່ອນຂຶ້ນທະບຽນ",
@@ -11890,6 +11895,7 @@ exports[`i18n effective (fallback-resolved) golden master > locale lo effective 
       },
       "activate": "ເປີດໃຊ້ງານ",
       "add": "ເພີ່ມຜູ້ໃຊ້",
+      "allBranches": "ທຸກສາຂາ",
       "allRoles": "ທຸກບົດບາດ",
       "attention": {
         "invite_expired": "ຄຳເຊີນໝົດອາຍຸ {{n}}",

@@ -137,7 +137,7 @@ export const notImported = (j: Pick<Job, 'total_rows' | 'imported_rows'>) =>
   Math.max(j.total_rows - j.imported_rows, 0)
 
 /** Errors whose hint is part of the sentence ("ຊ້ຳກັບແຖວ 5"); other hints are a suggested value. */
-const INLINE_HINT = ['DUP_IN_FILE', 'NOT_PAYABLE']
+const INLINE_HINT = ['DUP_IN_FILE', 'NOT_PAYABLE', 'OTHER_BRANCH']
 export const hintIsInline = (code: string): boolean =>
   INLINE_HINT.includes(code)
 

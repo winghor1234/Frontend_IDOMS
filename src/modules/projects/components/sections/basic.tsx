@@ -120,6 +120,7 @@ export function BasicSection({ project, formId, onSaved }: SectionProps) {
           id="b-branch"
           value={v.branch}
           current={c.branch}
+          mine
           onChange={(branch) => setV({ ...v, branch })}
         />
       </Field>

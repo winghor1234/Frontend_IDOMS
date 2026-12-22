@@ -146,11 +146,9 @@ function UserRow({
       </TableCell>
       <TableCell className="text-sm">
         {m.unit ? k(`unit.${m.unit}`) : '—'}
-        {m.branch && (
-          <span className="block text-muted-foreground text-xs">
-            {m.branch.name}
-          </span>
-        )}
+        <span className="block text-muted-foreground text-xs">
+          {m.branch?.name ?? k('allBranches')}
+        </span>
       </TableCell>
       <TableCell>
         <MfaStatus on={m.mfa_enabled} />

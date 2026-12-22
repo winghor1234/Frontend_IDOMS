@@ -41,6 +41,7 @@ export const lo = {
         actions: 'ການຈັດການ',
       },
       noRole: 'ຍັງບໍ່ໄດ້ມອບ',
+      allBranches: 'ທຸກສາຂາ',
       unit: {
         TRACKING: 'ຝ່າຍຕິດຕາມພັນທະ',
         INSPECTION: 'ຝ່າຍກວດກາ',

@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { authStore } from '@/core/auth/auth-store'
 import { KpiCard } from '@/modules/common/components/kpi-card'
 import { dmy, todayIso } from '@/modules/common/model/constants'
+import { type Persona, personaOf } from '@/modules/common/model/persona'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { EmptyState } from '@/shared/components/states/empty-state'
 import { LoadingState } from '@/shared/components/states/loading-state'
@@ -26,7 +27,6 @@ import {
 } from '../components/dashboard-cards'
 import { PipelineCard } from '../components/pipeline-card'
 import { useKpis } from '../hooks/use-kpis'
-import { type Persona, personaOf } from '../model/dashboard.rules'
 import type { DashboardSummary } from '../model/types'
 
 const URGENT = 4

@@ -203,7 +203,7 @@ function UserForm({
             <dt className="text-muted-foreground">{k('field.unit')}</dt>
             <dd className="m-0 mb-2">{d.unit ? k(`unit.${d.unit}`) : '—'}</dd>
             <dt className="text-muted-foreground">{k('field.branch')}</dt>
-            <dd className="m-0 mb-2">{branchName ?? '—'}</dd>
+            <dd className="m-0 mb-2">{branchName ?? k('allBranches')}</dd>
             <dt className="text-muted-foreground">{k('form.firstSignIn')}</dt>
             <dd className="m-0">
               {editing

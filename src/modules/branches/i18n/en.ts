@@ -173,7 +173,6 @@ export const en = {
       },
       picker: {
         label: 'Branch',
-        none: 'No branch',
         inactive: '(inactive)',
       },
     },

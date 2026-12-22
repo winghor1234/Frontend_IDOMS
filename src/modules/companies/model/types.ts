@@ -45,6 +45,8 @@ export interface Company {
 export interface DuplicateHit extends Company {
   match: 'TIN' | 'NAME'
   projects: CompanyProjectSummary[]
+  /** Registered under another branch: no contacts / projects, cannot be opened or linked. */
+  other_branch: boolean
 }
 
 export interface CompanyFields {

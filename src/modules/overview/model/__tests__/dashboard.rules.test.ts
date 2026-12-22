@@ -4,17 +4,11 @@ import {
   filterTasks,
   millions,
   monthBars,
-  personaOf,
   slaOf,
   slaPct,
   taskTone,
 } from '../dashboard.rules'
 import type { DashboardTask } from '../types'
-
-const can =
-  (...codes: string[]) =>
-  (c: string) =>
-    codes.includes(c)
 
 const task = (over: Partial<DashboardTask>): DashboardTask => ({
   key: 'k',
@@ -37,26 +31,6 @@ const task = (over: Partial<DashboardTask>): DashboardTask => ({
 })
 
 describe('dashboard rules', () => {
-  it('picks the persona from permissions', () => {
-    expect(personaOf(can('obligations.manage', 'payments.record'))).toBe(
-      'officer'
-    )
-    expect(personaOf(can('payments.verify'))).toBe('finance')
-    expect(personaOf(can('complaints.manage', 'complaints.work'))).toBe(
-      'complaint'
-    )
-    expect(personaOf(can('obligations.review', 'audits.manage'))).toBe(
-      'approver'
-    )
-    expect(personaOf(can('audits.manage'))).toBe('auditor')
-    expect(personaOf(can('obligations.read'))).toBe('exec')
-    expect(
-      personaOf(
-        can('obligations.manage', 'payments.verify', 'complaints.manage')
-      )
-    ).toBe('admin')
-  })
-
   it('describes the deadline', () => {
     expect(slaOf(task({ bucket: 'over', late_days: 3 }))).toEqual({
       key: 'late',

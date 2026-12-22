@@ -13,7 +13,7 @@ export const branchesKeys = {
   all: moduleKey('branches'),
   list: (tab: BranchTab, q?: string) =>
     [...branchesKeys.all, 'list', tab, q ?? null] as const,
-  options: () => [...branchesKeys.all, 'options'] as const,
+  options: (mine: boolean) => [...branchesKeys.all, 'options', mine] as const,
   check: (code: string, excludeId?: string) =>
     [...branchesKeys.all, 'check', code, excludeId ?? null] as const,
   detail: (id: string) => [...branchesKeys.all, 'detail', id] as const,
@@ -27,11 +27,11 @@ export function useBranches(tab: BranchTab, q?: string) {
   })
 }
 
-/** Active branches for a picker (staff form, registration). */
-export function useBranchOptions() {
+/** Active branches for a picker (staff form; registration passes `mine`). */
+export function useBranchOptions(mine = false) {
   return useQuery({
-    queryKey: branchesKeys.options(),
-    queryFn: branchesApi.options,
+    queryKey: branchesKeys.options(mine),
+    queryFn: () => branchesApi.options(mine),
     staleTime: 5 * 60_000,
   })
 }

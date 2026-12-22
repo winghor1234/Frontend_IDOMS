@@ -40,9 +40,13 @@ export function DuplicateHits({
           {k('noHits')}
         </Banner>
       )}
-      {hits.map((h) => (
-        <HitCard key={h.id} hit={h} onLink={() => onLink(h)} />
-      ))}
+      {hits.map((h) =>
+        h.other_branch ? (
+          <OtherBranchCard key={h.id} hit={h} />
+        ) : (
+          <HitCard key={h.id} hit={h} onLink={() => onLink(h)} />
+        )
+      )}
       {tinTaken && <p className="m-0 text-red-600 text-sm">{k('tinBlocks')}</p>}
       <div className="flex flex-wrap justify-between gap-2">
         <Button variant="outline" onClick={onBack}>
@@ -57,6 +61,32 @@ export function DuplicateHits({
         </Button>
       </div>
     </div>
+  )
+}
+
+/** A match registered under another branch: who and where only (branch data scope). */
+function OtherBranchCard({ hit: h }: { hit: DuplicateHit }) {
+  const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.projects.register',
+  })
+  return (
+    <section className="rounded-lg border bg-card">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+        <h3 className="m-0 font-semibold text-base">{h.name}</h3>
+        <Chip tone="warn">
+          {h.match === 'TIN' ? k('matchTin') : k('matchName')}
+        </Chip>
+      </header>
+      <div className="space-y-2 px-4 py-3 text-sm">
+        <p className="m-0">
+          {t('modules.common.tin')} <b className="tabular-nums">{h.tin}</b>
+        </p>
+        <p className="m-0 text-muted-foreground">
+          {k('otherBranch', { branch: h.branch?.name ?? k('anotherBranch') })}
+        </p>
+      </div>
+    </section>
   )
 }
 

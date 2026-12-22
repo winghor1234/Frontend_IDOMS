@@ -308,6 +308,7 @@ export const en: typeof lo = {
         PERIOD_MISMATCH: 'Dates do not match the round',
         DUE_BEFORE_START: 'Due date is before the start date',
         NO_AMOUNT: 'The business has no obligation amount yet (section 5)',
+        OTHER_BRANCH: 'This business belongs to another branch ({{hint}})',
       },
     },
   },

@@ -129,6 +129,9 @@ export const en = {
         continue: 'Continue to the profile',
         back: 'Back',
         linkTitle: 'New project of {{name}}',
+        otherBranch:
+          'Registered under {{branch}} — the record belongs to that branch, so you cannot open or link it. Contact that branch or head office.',
+        anotherBranch: 'another branch',
         returned:
           'Sent back for changes: {{reason}}. Fix it, then review and send again.',
       },

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { KpiTone } from '@/modules/common/components/kpi-card'
 import { dmy, kip } from '@/modules/common/model/constants'
-import type { Persona } from '../model/dashboard.rules'
+import type { Persona } from '@/modules/common/model/persona'
 import type { DashboardSummary } from '../model/types'
 
 export interface Kpi {

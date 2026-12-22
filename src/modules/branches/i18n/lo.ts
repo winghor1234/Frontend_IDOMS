@@ -169,7 +169,6 @@ export const lo = {
       },
       picker: {
         label: 'ສາຂາ',
-        none: 'ບໍ່ລະບຸສາຂາ',
         inactive: '(ປິດໃຊ້ງານ)',
       },
     },

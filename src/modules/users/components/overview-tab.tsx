@@ -12,7 +12,7 @@ export function OverviewTab({ member: m }: { member: Member }) {
     [k('field.email'), m.email ?? '—'],
     [k('field.phone'), m.phone ?? '—'],
     [k('field.unit'), m.unit ? k(`unit.${m.unit}`) : '—'],
-    [k('field.branch'), m.branch?.name ?? '—'],
+    [k('field.branch'), m.branch?.name ?? k('allBranches')],
     [k('field.role'), m.role?.name ?? k('noRole')],
     [k('field.created'), dmy(m.created_at)],
   ]

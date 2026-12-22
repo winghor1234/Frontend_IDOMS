@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { navGroups } from '@/app/config/sidebar-config'
 import { authStore } from '@/core/auth/auth-store'
+import { hasDuty, personaOf } from '@/modules/common/model/persona'
 
 export interface NavLeaf {
   /** Route to link to; also the React key. */
@@ -34,33 +35,32 @@ export interface NavSection {
 export function useNavSections(): NavSection[] {
   const permissions = authStore((s) => s.permissions)
 
-  return React.useMemo(
-    () =>
-      navGroups
-        .map<NavSection>((group) => ({
-          id: group.id,
-          label: group.label,
-          icon: group.icon,
-          defaultOpen: group.defaultOpen ?? true,
-          flat: group.flat ?? false,
-          items: group.items
-            .filter(
-              (item) =>
-                item.permission == null || permissions.includes(item.permission)
-            )
-            .map<NavLeaf>(
-              ({ path, label, icon, matchExact, excludePaths }) => ({
-                path,
-                label,
-                icon,
-                matchExact,
-                excludePaths,
-              })
-            ),
-        }))
-        .filter((section) => section.items.length > 0),
-    [permissions]
-  )
+  return React.useMemo(() => {
+    const persona = personaOf((code) => permissions.includes(code))
+    return navGroups
+      .map<NavSection>((group) => ({
+        id: group.id,
+        label: group.label,
+        icon: group.icon,
+        defaultOpen: group.defaultOpen ?? true,
+        flat: group.flat ?? false,
+        items: group.items
+          .filter(
+            (item) =>
+              (item.permission == null ||
+                permissions.includes(item.permission)) &&
+              hasDuty(item.personas, persona)
+          )
+          .map<NavLeaf>(({ path, label, icon, matchExact, excludePaths }) => ({
+            path,
+            label,
+            icon,
+            matchExact,
+            excludePaths,
+          })),
+      }))
+      .filter((section) => section.items.length > 0)
+  }, [permissions])
 }
 
 const STORAGE_KEY = 'nafri.sidebar.sections.v1'

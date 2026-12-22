@@ -68,6 +68,7 @@ export function WhoSection({
   /** The member's saved branch (kept in the picker even when switched off). */
   savedBranch?: { id: string; name: string } | null
 }) {
+  const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.users.form',
   })
@@ -144,6 +145,7 @@ export function WhoSection({
           <BranchPicker
             id="u-branch"
             value={d.branch_id}
+            none={t('modules.users.allBranches')}
             current={savedBranch}
             onChange={(branch_id) => set({ branch_id })}
           />
