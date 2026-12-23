@@ -24,11 +24,18 @@ export function ReceiptDoc({
     keyPrefix: 'modules.finance.receipt',
   })
   const o = p.obligations[0]
+  const last = p.obligations.at(-1)
+  const codes = p.obligations.map((x) => x.code)
   const rows: [string, string][] = [
     [k('payer'), p.company.name],
     ['TIN', p.company.tin],
-    [k('obligation'), o ? `${o.code} · ${o.type}` : '—'],
-    [k('cycle'), o ? `${dmy(o.period_start)} – ${dmy(o.period_end)}` : '—'],
+    [k('obligation'), o ? `${codes.join(', ')} · ${o.type}` : '—'],
+    [
+      k('cycle'),
+      o && last
+        ? `${dmy(o.period_start)} – ${dmy(last.period_end)}${codes.length > 1 ? ` (${k('cycles', { n: codes.length })})` : ''}`
+        : '—',
+    ],
     [k('paidDate'), dmy(p.paid_date)],
     [k('method'), methodLabel(t, p)],
     [k('reference'), p.bank_reference ?? '—'],

@@ -33,8 +33,8 @@ export function VerifyDialog({
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.finance' })
   const write = usePaymentWrite()
-  const o = p.obligations[0]
-  const remain = o ? matchOf(p, o).remain : 0
+  // A prepayment covers several cycles: what is left over all of them.
+  const remain = p.obligations.reduce((n, o) => n + matchOf(p, o).remain, 0)
 
   const confirm = () =>
     write.mutate(

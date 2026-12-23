@@ -31,6 +31,7 @@ import {
   methodLabel,
   PaymentStatusChip,
 } from '../components/payment-status-chip'
+import { coveredLabel } from '../model/finance.rules'
 import type { Payment, PaymentDetail } from '../model/types'
 
 /** One payment (design `Fin` detail): slip + amount check | next step + history. */
@@ -72,7 +73,8 @@ function PaymentView({ p }: { p: PaymentDetail }) {
         }
         sub={[
           p.company.name,
-          first?.code,
+          p.obligations.length &&
+            coveredLabel(p.obligations.map((o) => o.code)),
           p.recorded_by && k('recordedBy', { name: p.recorded_by.name }),
         ]
           .filter(Boolean)
@@ -98,7 +100,7 @@ function PaymentView({ p }: { p: PaymentDetail }) {
           { label: k('detail.amount'), value: kip(p.amount) },
           { label: k('detail.paidDate'), value: dmy(p.paid_date) },
           { label: k('detail.method'), value: methodLabel(t, p) },
-          { label: k('detail.reference'), value: p.bank_reference ?? '—' },
+          { label: k(`detail.referenceBy.${p.channel}`), value: p.bank_reference ?? '—' },
         ]}
       />
 

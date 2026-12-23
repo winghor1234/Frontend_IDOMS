@@ -65,47 +65,57 @@ export function PaymentSection({ project, formId, onSaved }: SectionProps) {
           </p>
         )}
       </Field>
-      <Pills
-        label={k('calcMethod')}
-        value={calc}
-        onChange={setCalc}
-        options={CALC_METHODS.map((v) => ({ value: v, label: k(`calc.${v}`) }))}
-      />
+      <div title="ຟັງຊັນນີ້ພຽງເເຕ່ສະເເດງຍັງບໍ່ທັນຖືກໃຊ້ງານ" style={{ cursor: 'not-allowed' }}>
+        <div style={{ pointerEvents: 'none' }}>
+          <Pills
+            label={k('calcMethod')}
+            value={calc}
+            onChange={setCalc}
+            options={CALC_METHODS.map((v) => ({ value: v, label: k(`calc.${v}`) }))}
+            disabled
+          />
+        </div>
+      </div>
       <Pills
         label={k('frequency')}
         value={frequency}
         onChange={setFrequency}
         options={FREQUENCIES.map((v) => ({ value: v, label: k(`freq.${v}`) }))}
       />
-      <fieldset className="m-0 space-y-2 border-0 p-0 sm:col-span-2">
-        <legend className="mb-2 p-0 font-bold text-sm">
-          {k('plan.label')}
-        </legend>
-        <div className="grid grid-cols-3 gap-2.5">
-          {PLAN_MONTHS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={plan === m}
-              onClick={() => setPlan(m)}
-              className={cn(
-                'rounded-lg border bg-background p-3 text-left',
-                plan === m && 'border-2 border-primary'
-              )}
-            >
-              <span className="block text-muted-foreground text-xs">
-                {k(`plan.${m}`)}
-              </span>
-              <b className="block text-lg text-primary leading-snug">
-                {kip(monthly * m)}
-              </b>
-              <span className="block text-muted-foreground text-xs">
-                {t('modules.projects.schedule.months', { count: m })}
-              </span>
-            </button>
-          ))}
+      <div title="ຟັງຊັນນີ້ພຽງເເຕ່ສະເເດງຍັງບໍ່ທັນຖືກໃຊ້ງານ" style={{ cursor: 'not-allowed' }}>
+        <div style={{ pointerEvents: 'none' }}>
+          <fieldset disabled className="m-0 space-y-2 border-0 p-0 sm:col-span-2">
+            <legend className="mb-2 p-0 font-bold text-sm">
+              {k('plan.label')}
+            </legend>
+            <div className="grid grid-cols-3 gap-2.5">
+              {PLAN_MONTHS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={plan === m}
+                  onClick={() => setPlan(m)}
+                  className={cn(
+                    'rounded-lg border bg-background p-3 text-left',
+                    plan === m && 'border-2 border-primary'
+                  )}
+                >
+                  <span className="block text-muted-foreground text-xs">
+                    {k(`plan.${m}`)}
+                  </span>
+                  <b className="block text-lg text-primary leading-snug">
+                    {kip(monthly * m)}
+                  </b>
+                  <span className="block text-muted-foreground text-xs">
+                    {t('modules.projects.schedule.months', { count: m })}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
         </div>
-      </fieldset>
+      </div>
+
       <Pills
         label={k('payChannel')}
         value={channel}

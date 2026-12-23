@@ -13,20 +13,32 @@ export function Field({
   label,
   full,
   htmlFor,
+  required,
   children,
 }: {
   label: string
   full?: boolean
   htmlFor?: string
+  /** Shows the red "*" of a required field. */
+  required?: boolean
   children: React.ReactNode
 }) {
   return (
     <div className={cn('space-y-1.5', full && 'sm:col-span-2')}>
       <Label htmlFor={htmlFor} className="font-semibold">
         {label}
+        {required && <RequiredMark />}
       </Label>
       {children}
     </div>
+  )
+}
+
+export function RequiredMark() {
+  return (
+    <span aria-hidden className="text-(--tone-bad)">
+      {' *'}
+    </span>
   )
 }
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { dmy, kip } from '@/modules/common/model/constants'
 import { Button } from '@/shared/components/ui/button'
+import { coveredLabel } from '../model/finance.rules'
 import type { Payment } from '../model/types'
 import { methodLabel, PaymentStatusChip } from './payment-status-chip'
 
@@ -52,7 +53,7 @@ function PaymentRow({ p }: { p: Payment }) {
         </Link>
         <small className="block text-muted-foreground">{p.code}</small>
       </div>
-      <div>{p.obligations[0]?.code ?? '—'}</div>
+      <div>{coveredLabel(p.obligations.map((o) => o.code))}</div>
       <div>
         {methodLabel(t, p)}
         {p.bank_reference && (

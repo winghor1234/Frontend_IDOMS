@@ -1,17 +1,19 @@
 import { Link, useSearch } from '@tanstack/react-router'
-import { CheckCircle2, Lock } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Lock } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useCan } from '@/core/permissions/permission-hooks'
 import { ConfirmDialog } from '@/modules/common/components/confirm-dialog'
 import { NoResults } from '@/modules/common/components/no-results'
+import { SaveBar } from '@/modules/common/components/save-bar'
 import { kip } from '@/modules/common/model/constants'
 import { PageHeader } from '@/shared/components/layout/page-header'
 import { Button } from '@/shared/components/ui/button'
 import {
   AmountSection,
   EvidenceSection,
+  MissingBanner,
   ObligationSection,
 } from '../components/record-sections'
 import { RecordSummary } from '../components/record-summary'
@@ -61,13 +63,17 @@ function RecordFormView({
     <>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
+          <MissingBanner form={form} />
           <ObligationSection form={form} />
           <AmountSection form={form} />
           <EvidenceSection form={form} />
         </div>
         <RecordSummary form={form} />
       </div>
-      <SaveBar form={form} onSend={() => setConfirming(true)} />
+      <RecordSaveBar
+        form={form}
+        onSend={() => form.attempt() && setConfirming(true)}
+      />
       <ConfirmDialog
         open={confirming && !form.done}
         title={k('confirmTitle')}
@@ -120,31 +126,35 @@ function Done({
   )
 }
 
-/** Sticky bottom bar: what is still missing, cancel, send to finance. */
-function SaveBar({ form, onSend }: { form: RecordForm; onSend: () => void }) {
+/** Sticky bottom bar (design `Fin` record): how many fields are missing, cancel, send. */
+function RecordSaveBar({
+  form,
+  onSend,
+}: {
+  form: RecordForm
+  onSend: () => void
+}) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.finance.record',
   })
-  const missing = form.problems.map((p) => k(`problem.${p}`)).join(', ')
+  const count = form.problems.length
+  const Icon = count ? AlertTriangle : CheckCircle2
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 px-6 py-3 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
-        <span className="mr-auto text-sm">
-          {missing ? (
-            <span className="text-(--tone-warn)">
-              {k('lacking', { list: missing })}
-            </span>
-          ) : (
-            <span className="text-(--tone-ok)">{k('ready')}</span>
-          )}
+    <SaveBar
+      ready={count === 0}
+      status={
+        <span className="inline-flex items-center gap-1.5">
+          <Icon aria-hidden className="size-4" />
+          {count ? k('lacking', { count }) : k('ready')}
         </span>
-        <Button asChild variant="ghost">
-          <Link to="/finance/payments">{k('cancel')}</Link>
-        </Button>
-        <Button disabled={missing !== '' || form.busy} onClick={onSend}>
-          {k('save')}
-        </Button>
-      </div>
-    </div>
+      }
+    >
+      <Button asChild variant="outline">
+        <Link to="/finance/payments">{k('cancel')}</Link>
+      </Button>
+      <Button disabled={form.busy} onClick={onSend}>
+        {k('save')}
+      </Button>
+    </SaveBar>
   )
 }

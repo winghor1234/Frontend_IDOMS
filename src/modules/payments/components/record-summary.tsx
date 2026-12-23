@@ -2,18 +2,29 @@ import { useTranslation } from 'react-i18next'
 
 import { dmy, kip } from '@/modules/common/model/constants'
 import type { RecordForm } from '../hooks/use-record-form'
+import { cyclesOf } from '../model/finance.rules'
 
 /** Aside "ສະຫຼຸບການຊຳລະ": the obligation's money before and after this payment. */
 export function RecordSummary({ form }: { form: RecordForm }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.finance.record',
   })
-  const { picked, amount, balance } = form
+  const { picked, amount, balance, ahead } = form
   const rows: [string, string][] = [
     [k('sum.payer'), picked?.company ?? '—'],
     [k('sum.obligation'), picked?.code ?? '—'],
     [k('sum.total'), picked ? kip(picked.amount) : '—'],
     [k('sum.paid'), picked ? kip(picked.paid_total) : '—'],
+    ...(ahead && picked && balance !== undefined
+      ? [
+          [
+            k('sum.ahead', {
+              n: cyclesOf(form.values.months, picked.prepay) - 1,
+            }),
+            kip(balance - Number(picked.balance)),
+          ] as [string, string],
+        ]
+      : []),
     [k('sum.due'), balance !== undefined ? kip(balance) : '—'],
     [k('sum.now'), amount ? kip(amount) : '—'],
     [

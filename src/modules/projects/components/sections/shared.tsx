@@ -64,7 +64,7 @@ export function SectionForm({
     >
       <FormGrid>{children}</FormGrid>
       {error && (
-        <p role="alert" className="mt-4 mb-0 text-red-600 text-sm">
+        <p role="alert" className=" mt-4 mb-0 text-red-600 text-sm">
           {error}
         </p>
       )}

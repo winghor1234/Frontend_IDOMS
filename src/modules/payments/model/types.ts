@@ -15,6 +15,12 @@ export const PAYMENT_CHANNELS = [
   'OTHER',
 ] as const
 export type PaymentChannel = (typeof PAYMENT_CHANNELS)[number]
+/** The three ways the record form offers (design `Fin` record); OTHER stays for old rows and filters. */
+export const RECORD_CHANNELS = [
+  'BANK_TRANSFER',
+  'TAXRIS',
+  'CASH',
+] as const satisfies readonly PaymentChannel[]
 
 export const PAYMENT_STATUSES = [
   'PENDING_VERIFY',
@@ -118,6 +124,17 @@ export interface PayableOption {
   due_date: string
   period_start: string
   period_end: string
+  /** Null when it cannot be paid ahead (not the latest cycle, …). */
+  prepay: PrepayInfo | null
+}
+
+/** "ຈ່າຍລ່ວງໜ້າ": the months offered besides this cycle, and what each next cycle owes. */
+export interface PrepayInfo {
+  months: number[]
+  cycle_amount: string
+  cycle_months: number
+  /** Registration section 5 "ຮອບຊຳລະ" — the default choice. */
+  plan_months: number | null
 }
 
 export interface ReferenceMatch {
@@ -158,6 +175,8 @@ export interface RecordPaymentPayload {
   bank_reference?: string
   evidence_file_id: string
   note?: string
+  /** ຈ່າຍລ່ວງໜ້າ 6 / 12 months; omitted = this cycle only. */
+  months?: number
 }
 
 export interface ResubmitPayload {

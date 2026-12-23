@@ -6,7 +6,7 @@ import { NoResults } from '@/modules/common/components/no-results'
 import { Chip } from '@/modules/common/components/status-chip'
 import { dmy, kip } from '@/modules/common/model/constants'
 import { Button } from '@/shared/components/ui/button'
-import { matchOf } from '../model/finance.rules'
+import { coveredLabel, matchOf } from '../model/finance.rules'
 import type { Payment } from '../model/types'
 import { methodLabel } from './payment-status-chip'
 
@@ -37,7 +37,8 @@ export function VerifyQueue({ items }: { items: Payment[] }) {
               <small className="text-muted-foreground">
                 {[
                   p.code,
-                  o?.code,
+                  p.obligations.length &&
+                    coveredLabel(p.obligations.map((x) => x.code)),
                   methodLabel(t, p),
                   k('recordedOn', { date: dmy(p.created_at) }),
                 ]

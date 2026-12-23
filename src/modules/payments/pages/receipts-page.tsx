@@ -16,7 +16,7 @@ import { LoadingState } from '@/shared/components/states/loading-state'
 import { Button } from '@/shared/components/ui/button'
 import { paymentsApi } from '../api/client'
 import { usePaymentsQuery } from '../api/queries'
-import { recentMonths } from '../model/finance.rules'
+import { coveredLabel, recentMonths } from '../model/finance.rules'
 import type { ReceiptListSearch } from '../model/types'
 
 const ALL = 'all'
@@ -160,7 +160,7 @@ export function ReceiptsPage() {
                       </td>
                       <td className="px-4 py-3">{p.company.name}</td>
                       <td className="px-4 py-3 tabular-nums">
-                        {p.obligations[0]?.code ?? '—'}
+                        {coveredLabel(p.obligations.map((o) => o.code))}
                       </td>
                       <td className="px-4 py-3 tabular-nums">
                         {dmy(p.verified_at)}

@@ -8,6 +8,7 @@ import { filesApi } from '@/modules/common/api/files'
 export interface Slip {
   id: string
   name: string
+  size: number
 }
 
 /** One uploaded proof of payment (record form, resend after "ຂໍຫຼັກຖານເພີ່ມ"). */
@@ -22,7 +23,7 @@ export function useSlip() {
     setUploading(true)
     try {
       const up = await filesApi.upload(file)
-      setSlip({ id: String(up.id), name: file.name })
+      setSlip({ id: String(up.id), name: file.name, size: file.size })
     } catch (e) {
       toast.error(errorText(e, t('modules.common.loadError')))
     } finally {

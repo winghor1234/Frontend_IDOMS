@@ -6,7 +6,7 @@ export function SaveBar({
   ready,
   children,
 }: {
-  status: string
+  status: React.ReactNode
   /** Green when ready, amber while something is missing. */
   ready: boolean
   children: React.ReactNode

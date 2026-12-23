@@ -4,6 +4,7 @@ import type {
   PaymentChannel,
   PaymentObligation,
   PaymentStatus,
+  PrepayInfo,
 } from './types'
 
 /** How a payment compares with what the obligation still owes. */
@@ -20,7 +21,8 @@ export function matchOf(
   p: { amount: string; status: PaymentStatus },
   o: PaymentObligation
 ) {
-  const amount = Number(p.amount)
+  // The part of the payment that went to THIS obligation (a prepayment splits over several).
+  const amount = Number(o.amount)
   const applied = p.status === 'VERIFIED'
   const balanceBefore = Number(o.balance) + (applied ? amount : 0)
   return {
@@ -69,13 +71,19 @@ export function recordProblems(
     date: string
     reference: string
     evidence: boolean
+    /** Paying months ahead must pay every cycle in full. */
+    ahead?: boolean
   },
   balance: number | undefined,
   today: string
 ): RecordProblem[] {
   const out: RecordProblem[] = []
   if (!f.obligationId) out.push('obligation')
-  if (f.amount <= 0 || (balance !== undefined && f.amount > balance))
+  if (
+    f.amount <= 0 ||
+    (balance !== undefined && f.amount > balance) ||
+    (f.ahead && f.amount !== balance)
+  )
     out.push('amount')
   if (!f.date || f.date > today) out.push('date')
   if (!f.reference.trim()) out.push('reference')
@@ -96,3 +104,31 @@ export function recentMonths(today: string, n: number): string[] {
     new Date(Date.UTC(y, m - 1 - i, 1)).toISOString().slice(0, 7)
   )
 }
+
+/** Cycles a choice of months covers: this one + the ones bought ahead (6 months monthly = 6). */
+export const cyclesOf = (months: number, prepay: PrepayInfo | null): number =>
+  months > 1 && prepay ? months / prepay.cycle_months : 1
+
+/** What is owed for a choice: this obligation's balance + each next cycle's amount. */
+export const prepayTotal = (
+  o: { balance: string; prepay: PrepayInfo | null },
+  months: number
+): number =>
+  Number(o.balance) +
+  (cyclesOf(months, o.prepay) - 1) * Number(o.prepay?.cycle_amount ?? 0)
+
+/** The choices offered: this cycle only, then the months the server allows. */
+export const monthChoices = (prepay: PrepayInfo | null): number[] => [
+  1,
+  ...(prepay?.months ?? []),
+]
+
+/** The registration's "ຮອບຊຳລະ" when it is offered, else this cycle only. */
+export const defaultMonths = (prepay: PrepayInfo | null): number =>
+  prepay?.plan_months && prepay.months.includes(prepay.plan_months)
+    ? prepay.plan_months
+    : 1
+
+/** "OB-2612-011 +5" — a payment that covers several cycles. */
+export const coveredLabel = (codes: string[]): string =>
+  codes.length > 1 ? `${codes[0]} +${codes.length - 1}` : (codes[0] ?? '—')

@@ -10,12 +10,19 @@ import {
   useRecordPayment,
   useReferenceCheck,
 } from '../api/queries'
-import { recordProblems, usesBank } from '../model/finance.rules'
+import {
+  defaultMonths,
+  prepayTotal,
+  recordProblems,
+  usesBank,
+} from '../model/finance.rules'
 import type { BankCode, PayableOption, PaymentChannel } from '../model/types'
 import { useSlip } from './use-slip'
 
 export interface RecordValues {
   obligationId: string
+  /** 1 = this cycle only; 6 / 12 = ຈ່າຍລ່ວງໜ້າ. */
+  months: number
   amount: string
   channel: PaymentChannel
   bank: BankCode
@@ -33,8 +40,10 @@ export function useRecordForm(obligationId = '') {
   const payable = usePayableQuery(useDebounce(search, 300))
   const [chosen, setChosen] = useState<PayableOption>()
   const [done, setDone] = useState(false)
+  const [tried, setTried] = useState(false)
   const [values, setValues] = useState<RecordValues>({
     obligationId,
+    months: 1,
     amount: '',
     channel: 'BANK_TRANSFER',
     bank: 'BCEL',
@@ -50,17 +59,28 @@ export function useRecordForm(obligationId = '') {
   const items = payable.data?.items ?? []
   // Kept apart from the list so a new search does not lose the chosen obligation.
   const picked = chosen ?? items.find((o) => o.id === values.obligationId)
-  const balance = picked ? Number(picked.balance) : undefined
+  // What the chosen months owe: this obligation's balance (+ the next cycles when paying ahead).
+  const balance = picked ? prepayTotal(picked, values.months) : undefined
+  const ahead = values.months > 1
   const amount = Number(values.amount || 0)
 
   const pick = (id: string) => {
     const o = items.find((x) => x.id === id)
     setChosen(o)
-    set({ obligationId: id, amount: o?.balance ?? '' })
+    const months = o ? defaultMonths(o.prepay) : 1
+    set({
+      obligationId: id,
+      months,
+      amount: o ? String(prepayTotal(o, months)) : '',
+    })
   }
 
+  /** "ຈຳນວນງວດທີ່ຊຳລະ": a new choice refills the amount with what it owes. */
+  const pickMonths = (months: number) =>
+    picked && set({ months, amount: String(prepayTotal(picked, months)) })
+
   const problems = recordProblems(
-    { ...values, amount, evidence: Boolean(slip.slip) },
+    { ...values, amount, ahead, evidence: Boolean(slip.slip) },
     balance,
     todayIso()
   )
@@ -78,6 +98,7 @@ export function useRecordForm(obligationId = '') {
           bank_reference: values.reference.trim(),
           evidence_file_id: slip.slip.id,
           note: values.note.trim() || undefined,
+          ...(ahead ? { months: values.months } : {}),
         },
       },
       {
@@ -95,12 +116,20 @@ export function useRecordForm(obligationId = '') {
     setSearch,
     items,
     pick,
+    pickMonths,
     picked,
     balance,
+    ahead,
     amount,
     slip,
     duplicate,
     problems,
+    tried,
+    /** True when the form can be sent; otherwise shows every missing field. */
+    attempt: () => {
+      setTried(true)
+      return problems.length === 0
+    },
     busy: record.isPending || slip.uploading,
     save,
     done,

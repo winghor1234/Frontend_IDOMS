@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   agingRows,
+  coveredLabel,
+  cyclesOf,
+  defaultMonths,
   matchKind,
   matchOf,
   monthBars,
+  monthChoices,
+  prepayTotal,
   recentMonths,
   recordProblems,
 } from '../finance.rules'
@@ -34,7 +39,12 @@ describe('finance rules', () => {
   })
 
   it('shows a pending payment against the current balance', () => {
-    expect(matchOf({ amount: '300', status: 'PENDING_VERIFY' }, ob())).toEqual({
+    expect(
+      matchOf(
+        { amount: '300', status: 'PENDING_VERIFY' },
+        ob({ amount: '300' })
+      )
+    ).toEqual({
       kind: 'PARTIAL',
       due: 1000,
       paidBefore: 200,
@@ -43,7 +53,7 @@ describe('finance rules', () => {
   })
 
   it('takes a verified payment back out of the obligation figures', () => {
-    const o = ob({ paid_total: '1000', balance: '0' })
+    const o = ob({ amount: '800', paid_total: '1000', balance: '0' })
     expect(matchOf({ amount: '800', status: 'VERIFIED' }, o)).toEqual({
       kind: 'FULL',
       due: 1000,
@@ -108,5 +118,60 @@ describe('finance rules', () => {
       '2026-12',
       '2026-11',
     ])
+  })
+
+  it('uses only the part of a prepayment that went to this obligation', () => {
+    expect(
+      matchOf(
+        { amount: '5000', status: 'PENDING_VERIFY' },
+        ob({ amount: '800' })
+      ).kind
+    ).toBe('FULL')
+  })
+
+  it('prices months ahead from the balance and the next cycles', () => {
+    const prepay = {
+      months: [6, 12],
+      cycle_amount: '1000',
+      cycle_months: 1,
+      plan_months: 6,
+    }
+    expect(cyclesOf(6, prepay)).toBe(6)
+    expect(prepayTotal({ balance: '400', prepay }, 1)).toBe(400)
+    expect(prepayTotal({ balance: '400', prepay }, 6)).toBe(5400)
+    expect(
+      prepayTotal(
+        {
+          balance: '3000',
+          prepay: { ...prepay, cycle_amount: '3000', cycle_months: 3 },
+        },
+        12
+      )
+    ).toBe(12000)
+    expect(monthChoices(prepay)).toEqual([1, 6, 12])
+    expect(monthChoices(null)).toEqual([1])
+    expect(defaultMonths(prepay)).toBe(6)
+    expect(defaultMonths({ ...prepay, plan_months: 12, months: [6] })).toBe(1)
+  })
+
+  it('asks a payment ahead for the full amount', () => {
+    const f = {
+      obligationId: '1',
+      amount: 300,
+      date: '2026-12-01',
+      reference: 'R',
+      evidence: true,
+      ahead: true,
+    }
+    expect(recordProblems(f, 5400, '2026-12-15')).toEqual(['amount'])
+    expect(recordProblems({ ...f, amount: 5400 }, 5400, '2026-12-15')).toEqual(
+      []
+    )
+  })
+
+  it('labels a payment that covers several cycles', () => {
+    expect(coveredLabel(['OB-1', 'OB-2', 'OB-3'])).toBe('OB-1 +2')
+    expect(coveredLabel(['OB-1'])).toBe('OB-1')
+    expect(coveredLabel([])).toBe('—')
   })
 })
