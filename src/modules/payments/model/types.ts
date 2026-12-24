@@ -126,6 +126,15 @@ export interface PayableOption {
   period_end: string
   /** Null when it cannot be paid ahead (not the latest cycle, …). */
   prepay: PrepayInfo | null
+  /** Registration section 5 — the form's defaults. */
+  terms: PayTerms
+}
+
+/** How the business said it pays (section 5); null = not set there. */
+export interface PayTerms {
+  channel: Exclude<PaymentChannel, 'OTHER'> | null
+  bank: BankCode | null
+  plan_months: number | null
 }
 
 /** "ຈ່າຍລ່ວງໜ້າ": the months offered besides this cycle, and what each next cycle owes. */

@@ -95,12 +95,17 @@ export const en = {
         parentLocked:
           'Businesses refer to it, so it cannot move to another area',
         pick: 'Choose a {{level}}',
+        searchParent: 'Search {{level}} (Lao, English name or code)',
+        noParent: 'No {{level}} matches',
         nameLo: 'Lao name',
         nameLoHint: 'e.g. ຈຳປາສັກ',
         nameEn: 'English name',
         code: 'Code',
         dupName: 'This name already exists in the same area',
         dupCode: 'This code is already used',
+        codeAuto:
+          'Made automatically: the next number after the last code, never a duplicate',
+        codeLocked: 'The code cannot be changed',
         active: 'In use',
         activeHint: 'When off, it no longer appears in pickers for new records',
         preview: 'Preview',
@@ -116,8 +121,7 @@ export const en = {
         save: 'Save changes',
         added: '{{name}} added',
         saved: '{{name}} saved',
-        field: { name_lo: 'Lao name', name_en: 'English name', code: 'Code' },
-        dupCodeShort: 'duplicate code',
+        field: { name_lo: 'Lao name', name_en: 'English name' },
         dupNameShort: 'duplicate name',
       },
       picker: {

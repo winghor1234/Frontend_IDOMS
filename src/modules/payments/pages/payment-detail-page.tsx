@@ -100,7 +100,10 @@ function PaymentView({ p }: { p: PaymentDetail }) {
           { label: k('detail.amount'), value: kip(p.amount) },
           { label: k('detail.paidDate'), value: dmy(p.paid_date) },
           { label: k('detail.method'), value: methodLabel(t, p) },
-          { label: k(`detail.referenceBy.${p.channel}`), value: p.bank_reference ?? '—' },
+          {
+            label: k(`detail.referenceBy.${p.channel}`),
+            value: p.bank_reference ?? '—',
+          },
         ]}
       />
 

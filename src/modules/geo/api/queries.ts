@@ -23,6 +23,8 @@ export const geoKeys = {
   summary: () => [...geoKeys.all, 'summary'] as const,
   check: (params: GeoCheckParams) => [...geoKeys.all, 'check', params] as const,
   detail: (id: string) => [...geoKeys.all, 'detail', id] as const,
+  nextCode: (level: GeoLevel, parentId: string) =>
+    [...geoKeys.all, 'next-code', level, parentId] as const,
 }
 
 /**
@@ -55,6 +57,19 @@ export function useGeoCheck(params: GeoCheckParams) {
     queryFn: () => geoApi.check(p),
     enabled: Boolean(p.code || p.name_lo),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** The code a new area under this parent will get (shown read-only on the add form). */
+export function useGeoNextCode(
+  level: GeoLevel,
+  parentId: string,
+  enabled: boolean
+) {
+  return useQuery({
+    queryKey: geoKeys.nextCode(level, parentId),
+    queryFn: () => geoApi.nextCode(level, parentId || undefined),
+    enabled,
   })
 }
 

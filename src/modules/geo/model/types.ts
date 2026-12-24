@@ -86,7 +86,8 @@ export interface GeoListParams {
 export interface GeoAreaPayload {
   level?: GeoLevel
   parent_id?: string | null
-  code: string
+  /** Left out on create: the server gives the next code under the parent. */
+  code?: string
   name_lo: string
   name_en: string
   is_active: boolean

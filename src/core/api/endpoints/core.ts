@@ -90,7 +90,6 @@ export const coreEndpoints = {
     logo: '/organizations/me/logo',
   },
 
-
   countries: {
     /** `?shape=grouped|flat` and `?search=` — compose with `toQuery`, never inline. */
     list: '/countries',
@@ -102,6 +101,7 @@ export const coreEndpoints = {
     areas: '/geo/areas',
     summary: '/geo/areas/summary',
     check: '/geo/areas/check',
+    nextCode: '/geo/areas/next-code',
     area: (id: string) => `/geo/areas/${id}`,
   },
   branches: {
@@ -324,7 +324,6 @@ export const coreEndpoints = {
     activityStats: '/system/activity/stats',
     history: (entity: string, id: string) => `/system/history/${entity}/${id}`,
   },
-
 
   trash: {
     root: '/trash',

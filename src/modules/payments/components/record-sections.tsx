@@ -49,7 +49,8 @@ const CHANNEL_ICON: Record<PaymentChannel, typeof Wallet> = {
   OTHER: Wallet,
 }
 
-const useRecordText = () => useTranslation(undefined, { keyPrefix: 'modules.finance.record' }).t
+const useRecordText = () =>
+  useTranslation(undefined, { keyPrefix: 'modules.finance.record' }).t
 
 /** A field is shown red once the user tried to send with it missing or wrong. */
 const invalid = (form: RecordForm, p: RecordProblem) =>
@@ -67,7 +68,6 @@ export function MissingBanner({ form }: { form: RecordForm }) {
     </Banner>
   )
 }
-
 
 /** 1. ພັນທະ ແລະງວດ — an obligation that can take a payment now. */
 export function ObligationSection({ form }: { form: RecordForm }) {
@@ -184,6 +184,7 @@ export function AmountSection({ form }: { form: RecordForm }) {
           <AmountNote amount={amount} balance={balance} ahead={form.ahead} />
         )}
         <ChannelCards form={form} />
+        <TermsNote form={form} />
         <FormGrid>
           <Field label={k('paidDate')} htmlFor="pm-date" required>
             <Input
@@ -329,6 +330,30 @@ function ChannelCards({ form }: { form: RecordForm }) {
         )
       })}
     </fieldset>
+  )
+}
+
+/** Says the channel / bank come from section 5, or warns when they were changed. */
+function TermsNote({ form }: { form: RecordForm }) {
+  const k = useRecordText()
+  const terms = form.picked?.terms
+  if (!terms?.channel) return null
+  const label = [
+    k(`channelName.${terms.channel}`),
+    terms.bank?.replace('_', ' '),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  if (form.offTerms)
+    return (
+      <Banner tone="warn" icon={AlertTriangle}>
+        {k('termsOff', { terms: label })}
+      </Banner>
+    )
+  return (
+    <small className="block text-muted-foreground">
+      {k('termsSame', { terms: label })}
+    </small>
   )
 }
 

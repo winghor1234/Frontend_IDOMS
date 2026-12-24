@@ -4,15 +4,17 @@ import {
   coveredLabel,
   cyclesOf,
   defaultMonths,
+  differsFromTerms,
   matchKind,
   matchOf,
   monthBars,
   monthChoices,
   prepayTotal,
   recentMonths,
+  recordDefaults,
   recordProblems,
 } from '../finance.rules'
-import type { PaymentObligation } from '../types'
+import type { PayableOption, PaymentObligation } from '../types'
 
 const ob = (patch: Partial<PaymentObligation> = {}): PaymentObligation => ({
   id: '1',
@@ -173,5 +175,81 @@ describe('finance rules', () => {
     expect(coveredLabel(['OB-1', 'OB-2', 'OB-3'])).toBe('OB-1 +2')
     expect(coveredLabel(['OB-1'])).toBe('OB-1')
     expect(coveredLabel([])).toBe('—')
+  })
+})
+
+describe('section 5 defaults', () => {
+  const option = (terms: PayableOption['terms']): PayableOption => ({
+    id: '1',
+    code: 'OB-2612-0001',
+    company: 'A',
+    type: 'T',
+    amount: '6000',
+    paid_total: '0',
+    balance: '6000',
+    due_date: '2026-12-15',
+    period_start: '2026-12-01',
+    period_end: '2026-12-31',
+    prepay: {
+      months: [6, 12],
+      cycle_amount: '6000',
+      cycle_months: 1,
+      plan_months: 6,
+    },
+    terms,
+  })
+  const current = { channel: 'BANK_TRANSFER', bank: 'BCEL' } as const
+
+  it('fills months, amount, channel and bank from section 5', () => {
+    expect(
+      recordDefaults(
+        option({ channel: 'BANK_TRANSFER', bank: 'LDB', plan_months: 6 }),
+        current
+      )
+    ).toEqual({
+      months: 6,
+      amount: '36000',
+      channel: 'BANK_TRANSFER',
+      bank: 'LDB',
+    })
+    expect(
+      recordDefaults(
+        option({ channel: 'CASH', bank: null, plan_months: null }),
+        current
+      )
+    ).toMatchObject({
+      channel: 'CASH',
+      bank: 'BCEL',
+    })
+  })
+
+  it('keeps the form values when section 5 is empty', () => {
+    expect(
+      recordDefaults(
+        option({ channel: null, bank: null, plan_months: null }),
+        current
+      )
+    ).toMatchObject(current)
+  })
+
+  it('flags a channel or bank other than section 5', () => {
+    const terms = {
+      channel: 'BANK_TRANSFER',
+      bank: 'LDB',
+      plan_months: 1,
+    } as const
+    expect(
+      differsFromTerms(terms, { channel: 'BANK_TRANSFER', bank: 'LDB' })
+    ).toBe(false)
+    expect(
+      differsFromTerms(terms, { channel: 'BANK_TRANSFER', bank: 'BCEL' })
+    ).toBe(true)
+    expect(differsFromTerms(terms, { channel: 'CASH', bank: 'LDB' })).toBe(true)
+    expect(
+      differsFromTerms(
+        { channel: null, bank: null, plan_months: null },
+        current
+      )
+    ).toBe(false)
   })
 })

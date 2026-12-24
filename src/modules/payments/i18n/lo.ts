@@ -239,6 +239,8 @@ export const lo = {
         noteAheadPartial: 'ຍັງຂາດ {{amount}} — ຈ່າຍລ່ວງໜ້າຕ້ອງຊຳລະເຕັມຍອດ',
         noteOver: 'ເກີນ {{amount}} — ກວດຍອດກັບຫຼັກຖານອີກຄັ້ງ',
         channel: 'ວິທີຊຳລະ',
+        termsSame: 'ຕາມສ່ວນ 5 ຂອງໜ່ວຍທຸລະກິດ: {{terms}}',
+        termsOff: 'ບໍ່ກົງກັບສ່ວນ 5 ຂອງໜ່ວຍທຸລະກິດ ({{terms}}) — ໃຫ້ກົງກັບຫຼັກຖານທີ່ຈ່າຍແທ້',
         channelName: {
           BANK_TRANSFER: 'ໂອນທະນາຄານ',
           TAXRIS: 'ລະບົບ TaxRIS',

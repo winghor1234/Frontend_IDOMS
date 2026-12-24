@@ -249,6 +249,9 @@ export const en = {
           '{{amount}} short — paying ahead needs the full amount',
         noteOver: '{{amount}} over — check the amount against the proof',
         channel: 'Method',
+        termsSame: "As in the business's section 5: {{terms}}",
+        termsOff:
+          "Not what the business's section 5 says ({{terms}}) — keep it as the proof shows",
         channelName: {
           BANK_TRANSFER: 'Bank transfer',
           TAXRIS: 'TaxRIS',

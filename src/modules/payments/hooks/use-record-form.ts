@@ -11,8 +11,9 @@ import {
   useReferenceCheck,
 } from '../api/queries'
 import {
-  defaultMonths,
+  differsFromTerms,
   prepayTotal,
+  recordDefaults,
   recordProblems,
   usesBank,
 } from '../model/finance.rules'
@@ -67,13 +68,23 @@ export function useRecordForm(obligationId = '') {
   const pick = (id: string) => {
     const o = items.find((x) => x.id === id)
     setChosen(o)
-    const months = o ? defaultMonths(o.prepay) : 1
-    set({
-      obligationId: id,
-      months,
-      amount: o ? String(prepayTotal(o, months)) : '',
-    })
+    set(
+      o
+        ? { obligationId: id, ...recordDefaults(o, values) }
+        : { obligationId: id, months: 1, amount: '' }
+    )
   }
+
+  // Opened from an obligation (`?obligation=`): fill section 5's defaults once the list has it
+  // (a state update during render — React's "adjust state when data arrives" pattern, no effect).
+  const preset = chosen
+    ? undefined
+    : items.find((o) => o.id === values.obligationId)
+  if (preset) {
+    setChosen(preset)
+    set(recordDefaults(preset, values))
+  }
+  const offTerms = picked ? differsFromTerms(picked.terms, values) : false
 
   /** "ຈຳນວນງວດທີ່ຊຳລະ": a new choice refills the amount with what it owes. */
   const pickMonths = (months: number) =>
@@ -118,6 +129,8 @@ export function useRecordForm(obligationId = '') {
     pick,
     pickMonths,
     picked,
+    /** Channel / bank differ from the business's section 5. */
+    offTerms,
     balance,
     ahead,
     amount,

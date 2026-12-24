@@ -1,9 +1,12 @@
 import type {
   AgingBucket,
+  BankCode,
   FinanceSummary,
+  PayableOption,
   PaymentChannel,
   PaymentObligation,
   PaymentStatus,
+  PayTerms,
   PrepayInfo,
 } from './types'
 
@@ -128,6 +131,32 @@ export const defaultMonths = (prepay: PrepayInfo | null): number =>
   prepay?.plan_months && prepay.months.includes(prepay.plan_months)
     ? prepay.plan_months
     : 1
+
+/**
+ * What picking an obligation fills in: section 5's months (when offered), channel and bank, and the
+ * amount those months owe. A field section 5 left empty keeps the form's current value.
+ */
+export function recordDefaults(
+  o: PayableOption,
+  current: { channel: PaymentChannel; bank: BankCode }
+): { months: number; amount: string; channel: PaymentChannel; bank: BankCode } {
+  const months = defaultMonths(o.prepay)
+  return {
+    months,
+    amount: String(prepayTotal(o, months)),
+    channel: o.terms.channel ?? current.channel,
+    bank: o.terms.bank ?? current.bank,
+  }
+}
+
+/** The chosen channel / bank is not what section 5 says (null = section 5 has no channel). */
+export const differsFromTerms = (
+  terms: PayTerms,
+  v: { channel: PaymentChannel; bank: BankCode }
+): boolean =>
+  terms.channel !== null &&
+  (v.channel !== terms.channel ||
+    (usesBank(v.channel) && terms.bank !== null && v.bank !== terms.bank))
 
 /** "OB-2612-011 +5" — a payment that covers several cycles. */
 export const coveredLabel = (codes: string[]): string =>

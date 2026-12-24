@@ -26,6 +26,10 @@ export const geoApi = {
     ),
   check: (params: GeoCheckParams) =>
     apiClient.get<GeoCheck>(`${endpoints.geo.check}${toQuery(params)}`),
+  nextCode: (level: GeoLevel, parentId?: string) =>
+    apiClient.get<{ code: string }>(
+      `${endpoints.geo.nextCode}${toQuery({ level, parent_id: parentId })}`
+    ),
   summary: () => apiClient.get<GeoSummary>(endpoints.geo.summary),
   get: (id: string) => apiClient.get<GeoAreaDetail>(endpoints.geo.area(id)),
   create: (body: GeoAreaPayload) =>

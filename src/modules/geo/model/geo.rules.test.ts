@@ -17,7 +17,7 @@ describe('geo rules', () => {
     expect(previewFull('ຈຳປາສັກ')).toBe('ຈຳປາສັກ')
   })
 
-  it('needs a parent below province, and every name and the code', () => {
+  it('needs a parent below province and every name; the code is made by the server', () => {
     const f = {
       level: 'DISTRICT' as const,
       parent_id: '',
@@ -25,10 +25,8 @@ describe('geo rules', () => {
       name_en: 'X',
       code: '',
     }
-    expect(missingFields(f)).toEqual(['parent_id', 'name_lo', 'code'])
-    expect(
-      missingFields({ ...f, level: 'PROVINCE', name_lo: 'ກ', code: 'P1' })
-    ).toEqual([])
+    expect(missingFields(f)).toEqual(['parent_id', 'name_lo'])
+    expect(missingFields({ ...f, level: 'PROVINCE', name_lo: 'ກ' })).toEqual([])
   })
 
   it('lists only the non-zero usage', () => {

@@ -13,13 +13,13 @@ import { Switch } from '@/shared/components/ui/switch'
 import {
   useGeoArea,
   useGeoCheck,
+  useGeoNextCode,
   useGeoOptions,
   useGeoWrite,
 } from '../api/queries'
 import { LevelSeg } from '../components/level-seg'
 import { type OptionGroup, ParentSelect } from '../components/parent-select'
 import {
-  CODE_HINT,
   displayName,
   type GeoFormValues,
   missingFields,
@@ -115,11 +115,9 @@ function GeoForm({
   const check = useGeoCheck({
     level: f.level,
     parent_id: f.parent_id || undefined,
-    code: f.code.trim() || undefined,
     name_lo: f.name_lo.trim() || undefined,
     exclude_id: area?.id,
   }).data
-  const dupCode = Boolean(f.code.trim() && check?.code_taken)
   const dupName = Boolean(f.name_lo.trim() && check?.name_taken)
 
   const set = (patch: Partial<FormState>) => setF((s) => ({ ...s, ...patch }))
@@ -129,9 +127,11 @@ function GeoForm({
     ...missing.map((m) =>
       m === 'parent_id' ? k(`level.${parentLevel}`) : k(`form.field.${m}`)
     ),
-    ...(dupCode ? [k('form.dupCodeShort')] : []),
     ...(dupName ? [k('form.dupNameShort')] : []),
   ]
+  const parentPicked = f.level === 'PROVINCE' || Boolean(f.parent_id)
+  const next = useGeoNextCode(f.level, f.parent_id, !editing && parentPicked)
+  const code = editing ? f.code : (next.data?.code ?? '')
   const invalid = (field: (typeof missing)[number]) =>
     tried && missing.includes(field)
 
@@ -165,7 +165,6 @@ function GeoForm({
     if (problems.length) return
     const body = {
       parent_id: f.level === 'PROVINCE' ? null : f.parent_id,
-      code: f.code.trim(),
       name_lo: f.name_lo.trim(),
       name_en: f.name_en.trim(),
       is_active: f.is_active,
@@ -187,6 +186,7 @@ function GeoForm({
         e instanceof ApiError && e.code === 'geo_conflict'
           ? e.meta?.field
           : undefined
+      if (field === 'code') next.refetch()
       toast.error(
         field
           ? k(field === 'code' ? 'form.dupCode' : 'form.dupName')
@@ -253,6 +253,12 @@ function GeoForm({
                 placeholder={k('form.pick', {
                   level: k(`level.${parentLevel}`),
                 })}
+                searchPlaceholder={k('form.searchParent', {
+                  level: k(`level.${parentLevel}`),
+                })}
+                emptyText={k('form.noParent', {
+                  level: k(`level.${parentLevel}`),
+                })}
                 lockedLabel={
                   parentLocked ? (area?.parent_name ?? '') : undefined
                 }
@@ -291,16 +297,25 @@ function GeoForm({
                 onChange={(e) => set({ name_en: e.target.value })}
               />
             </Field>
-            <Field label={`${k('form.code')} *`} htmlFor="geo-code">
+            <Field label={k('form.code')} htmlFor="geo-code">
               <Input
                 id="geo-code"
-                className="font-mono"
-                value={f.code}
-                placeholder={CODE_HINT[f.level]}
-                aria-invalid={dupCode || invalid('code')}
-                onChange={(e) => set({ code: e.target.value.toUpperCase() })}
+                className="bg-muted font-mono"
+                value={code}
+                readOnly
+                placeholder={
+                  parentPicked
+                    ? ''
+                    : k('form.pick', { level: k(`level.${parentLevel}`) })
+                }
+                aria-describedby="geo-code-hint"
               />
-              {dupCode && <FieldError>{k('form.dupCode')}</FieldError>}
+              <span
+                id="geo-code-hint"
+                className="text-muted-foreground text-xs"
+              >
+                {k(editing ? 'form.codeLocked' : 'form.codeAuto')}
+              </span>
             </Field>
           </FormGrid>
 

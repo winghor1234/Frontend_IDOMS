@@ -12,13 +12,6 @@ export const CHILD_LEVEL: Record<GeoLevel, GeoLevel | null> = {
   VILLAGE: null,
 }
 
-/** Placeholder code per level, in the seeded pattern (P01, D0101, V010101). */
-export const CODE_HINT: Record<GeoLevel, string> = {
-  PROVINCE: 'P18',
-  DISTRICT: 'D1603',
-  VILLAGE: 'V160102',
-}
-
 /** How an area reads in pickers: "ຈຳປາສັກ - Champasak". */
 export const displayName = (nameLo: string, nameEn: string | null) =>
   nameEn ? `${nameLo} - ${nameEn}` : nameLo
@@ -35,7 +28,8 @@ export interface GeoFormValues {
   code: string
 }
 
-export type GeoFormField = 'parent_id' | 'name_lo' | 'name_en' | 'code'
+/** The code is not typed: the server makes it (LA1804, LV10136 …). */
+export type GeoFormField = 'parent_id' | 'name_lo' | 'name_en'
 
 /** Required fields still empty, in form order. */
 export function missingFields(f: GeoFormValues): GeoFormField[] {
@@ -43,7 +37,6 @@ export function missingFields(f: GeoFormValues): GeoFormField[] {
   if (PARENT_LEVEL[f.level] && !f.parent_id) out.push('parent_id')
   if (!f.name_lo.trim()) out.push('name_lo')
   if (!f.name_en.trim()) out.push('name_en')
-  if (!f.code.trim()) out.push('code')
   return out
 }
 
