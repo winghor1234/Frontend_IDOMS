@@ -42,7 +42,7 @@ import {
 /** One audit (design `Aud_Detail`): score strip, tabs (criteria, findings, evidence, compare, log), team. */
 export function AuditDetailPage() {
   const { t } = useTranslation()
-  const { auditId } = useParams({ from: '/_app/audits/$auditId' })
+  const { auditId } = useParams({ from: '/_app/audits/$auditId/' })
   const audit = useAudit(auditId)
   if (audit.isLoading) return <LoadingState />
   if (!audit.data)
@@ -62,8 +62,8 @@ export function AuditDetailPage() {
 function Detail({ a }: { a: AuditDetail }) {
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.audits' })
-  const search = useSearch({ from: '/_app/audits/$auditId' })
-  const navigate = useNavigate({ from: '/audits/$auditId' })
+  const search = useSearch({ from: '/_app/audits/$auditId/' })
+  const navigate = useNavigate({ from: '/audits/$auditId/' })
   const tab: DetailTab = search.tab ?? 'crit'
   const canManage = useCan('audits.manage')
   const [reopening, setReopening] = useState(false)

@@ -40,7 +40,7 @@ import { type ProjectDetail, SUBMITTABLE } from '../model/types'
 
 /** ລາຍລະອຽດໜ່ວຍທຸລະກິດ (design `Biz` detail): header, banners, key facts, tabs, aside. */
 export function ProjectDetailPage() {
-  const { projectId } = useParams({ from: '/_app/projects/$projectId' })
+  const { projectId } = useParams({ from: '/_app/projects/$projectId/' })
   return (
     <ProjectLoader id={projectId}>{(p) => <DetailView p={p} />}</ProjectLoader>
   )

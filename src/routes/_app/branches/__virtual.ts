@@ -9,6 +9,8 @@ const re = '../../../modules/branches/route-exports'
 export default defineVirtualSubtreeConfig([
   index(`${re}/branches-index.tsx`),
   route('/new', `${re}/branches-new.tsx`),
-  route('/$branchId', `${re}/branch-detail.tsx`),
-  route('/$branchId/edit', `${re}/branch-edit.tsx`),
+  route('/$branchId', [
+    index(`${re}/branch-detail.tsx`),
+    route('/edit', `${re}/branch-edit.tsx`),
+  ]),
 ])

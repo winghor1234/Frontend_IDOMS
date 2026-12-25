@@ -12,6 +12,8 @@ export default defineVirtualSubtreeConfig([
   route('/annual', `${re}/periods-annual.tsx`),
   route('/calendar', `${re}/periods-calendar.tsx`),
   route('/reminders', `${re}/periods-reminders.tsx`),
-  route('/$periodId', `${re}/period-detail.tsx`),
-  route('/$periodId/edit', `${re}/period-edit.tsx`),
+  route('/$periodId', [
+    index(`${re}/period-detail.tsx`),
+    route('/edit', `${re}/period-edit.tsx`),
+  ]),
 ])

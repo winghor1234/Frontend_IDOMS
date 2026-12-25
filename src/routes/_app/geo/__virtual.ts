@@ -9,6 +9,8 @@ const re = '../../../modules/geo/route-exports'
 export default defineVirtualSubtreeConfig([
   index(`${re}/geo-index.tsx`),
   route('/new', `${re}/geo-new.tsx`),
-  route('/$areaId', `${re}/geo-detail.tsx`),
-  route('/$areaId/edit', `${re}/geo-edit.tsx`),
+  route('/$areaId', [
+    index(`${re}/geo-detail.tsx`),
+    route('/edit', `${re}/geo-edit.tsx`),
+  ]),
 ])

@@ -56,7 +56,7 @@ const STEPS = [
 /** One complaint (design `Cmp_Detail`): step bar, next step, facts, tabs, complainant / business / officer. */
 export function ComplaintDetailPage() {
   const { t } = useTranslation()
-  const { complaintId } = useParams({ from: '/_app/complaints/$complaintId' })
+  const { complaintId } = useParams({ from: '/_app/complaints/$complaintId/' })
   const q = useComplaint(complaintId)
   if (q.isLoading) return <LoadingState />
   if (!q.data)
@@ -77,8 +77,8 @@ function Detail({ c }: { c: ComplaintDetail }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.complaints',
   })
-  const search = useSearch({ from: '/_app/complaints/$complaintId' })
-  const navigate = useNavigate({ from: '/complaints/$complaintId' })
+  const search = useSearch({ from: '/_app/complaints/$complaintId/' })
+  const navigate = useNavigate({ from: '/complaints/$complaintId/' })
   const tab: DetailTab = search.tab ?? 'info'
   const abilities = useAbilities()
   const can = actionsFor(c.status, abilities)

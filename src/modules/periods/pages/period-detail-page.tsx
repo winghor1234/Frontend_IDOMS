@@ -32,7 +32,7 @@ import type { PeriodDetail } from '../model/types'
 /** One payment period (design `Per_Detail`): header, summary bar, tabs beside the progress aside. */
 export function PeriodDetailPage() {
   const { t } = useTranslation()
-  const { periodId } = useParams({ from: '/_app/periods/$periodId' })
+  const { periodId } = useParams({ from: '/_app/periods/$periodId/' })
   const { data: p, isLoading, isError, refetch } = usePeriod(periodId)
 
   if (isLoading) return <LoadingState />

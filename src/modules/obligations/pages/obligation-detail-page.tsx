@@ -22,7 +22,7 @@ import { STAGE_COUNT } from '../model/types'
 export function ObligationDetailPage() {
   const { t } = useTranslation()
   const { obligationId } = useParams({
-    from: '/_app/obligations/$obligationId',
+    from: '/_app/obligations/$obligationId/',
   })
   const {
     data: o,
@@ -30,7 +30,7 @@ export function ObligationDetailPage() {
     isError,
     refetch,
   } = useObligationQuery(obligationId)
-  const { act } = useSearch({ from: '/_app/obligations/$obligationId' })
+  const { act } = useSearch({ from: '/_app/obligations/$obligationId/' })
   const [verified, setVerified] = useState<Payment | null>(null)
 
   if (isLoading) return <LoadingState />

@@ -20,7 +20,7 @@ import type { BranchDetail } from '../model/types'
 
 /** One branch (design `Br` detail): facts, contact, heads and what belongs to it. */
 export function BranchDetailPage() {
-  const { branchId } = useParams({ from: '/_app/branches/$branchId' })
+  const { branchId } = useParams({ from: '/_app/branches/$branchId/' })
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.branches' })
   const navigate = useNavigate()

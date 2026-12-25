@@ -24,7 +24,7 @@ import type { GeoAreaDetail } from '../model/types'
 
 /** One area (design `Geo` detail): trail, children, where it is used, how it displays. */
 export function GeoDetailPage() {
-  const { areaId } = useParams({ from: '/_app/geo/$areaId' })
+  const { areaId } = useParams({ from: '/_app/geo/$areaId/' })
   const { t } = useTranslation()
   const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.geo' })
   const navigate = useNavigate()
