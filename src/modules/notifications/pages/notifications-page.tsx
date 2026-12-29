@@ -1,5 +1,6 @@
 import { Bell, CheckCircle2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { authStore } from '@/core/auth/auth-store'
@@ -33,6 +34,9 @@ export function NotificationsPage() {
   const markRead = useMarkNotificationReadMutation(user?.id)
   const openNotification = useOpenNotification(user?.id)
   const [tab, setTab] = useState<Tab>('all')
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.notifications',
+  })
 
   const counts = useMemo(() => {
     return {
@@ -53,11 +57,11 @@ export function NotificationsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Notifications"
+        title={k('title')}
         description={
           counts.unread > 0
-            ? `${counts.unread} unread ${counts.unread === 1 ? 'notification' : 'notifications'}`
-            : 'You are all caught up.'
+            ? k('unread', { n: counts.unread })
+            : k('caughtUp')
         }
         actions={
           counts.unread > 0 ? (
@@ -67,14 +71,14 @@ export function NotificationsPage() {
               onClick={async () => {
                 try {
                   await markAllRead.mutateAsync()
-                  toast.success('All caught up')
+                  toast.success(k('allDone'))
                 } catch (e) {
-                  toast.error(e instanceof Error ? e.message : 'Failed')
+                  toast.error(e instanceof Error ? e.message : k('failed'))
                 }
               }}
             >
               <CheckCircle2 className="mr-2 h-4 w-4" />
-              Mark all read
+              {k('markAllRead')}
             </Button>
           ) : undefined
         }
@@ -82,27 +86,21 @@ export function NotificationsPage() {
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
         <TabsList>
-          <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
-          <TabsTrigger value="unread">Unread ({counts.unread})</TabsTrigger>
-          <TabsTrigger value="read">Read ({counts.read})</TabsTrigger>
+          <TabsTrigger value="all">{k('tabs.all', { n: counts.all })}</TabsTrigger>
+          <TabsTrigger value="unread">
+            {k('tabs.unread', { n: counts.unread })}
+          </TabsTrigger>
+          <TabsTrigger value="read">{k('tabs.read', { n: counts.read })}</TabsTrigger>
         </TabsList>
 
-        {(['all', 'unread', 'read'] as const).map((t) => (
-          <TabsContent key={t} value={t} className="mt-4">
+        {(['all', 'unread', 'read'] as const).map((view) => (
+          <TabsContent key={view} value={view} className="mt-4">
             {filtered.length === 0 ? (
               <EmptyState
                 icon={<Bell className="h-10 w-10" />}
-                title={
-                  t === 'unread'
-                    ? 'Inbox zero'
-                    : t === 'read'
-                      ? 'Nothing archived'
-                      : 'No notifications yet'
-                }
+                title={k(`empty.${view}Title`)}
                 description={
-                  t === 'unread'
-                    ? 'Take a breath — there is nothing new to do right now.'
-                    : 'Notifications you read will appear here.'
+                  view === 'unread' ? k('empty.unreadDesc') : k('empty.otherDesc')
                 }
               />
             ) : (

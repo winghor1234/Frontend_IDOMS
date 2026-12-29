@@ -47,6 +47,10 @@ import { en as auditLogsEn } from '@/modules/platform/audit-logs/i18n/en'
 import { lo as auditLogsLo } from '@/modules/platform/audit-logs/i18n/lo'
 import { en as authEn } from '@/modules/platform/auth/i18n/en'
 import { lo as authLo } from '@/modules/platform/auth/i18n/lo'
+import { en as meEn } from '@/modules/platform/me/i18n/en'
+import { lo as meLo } from '@/modules/platform/me/i18n/lo'
+import { en as notificationsEn } from '@/modules/notifications/i18n/en'
+import { lo as notificationsLo } from '@/modules/notifications/i18n/lo'
 import { en as organizationsEn } from '@/modules/platform/organizations/i18n/en'
 import { lo as organizationsLo } from '@/modules/platform/organizations/i18n/lo'
 import { en as rolesEn } from '@/modules/platform/roles/i18n/en'
@@ -129,6 +133,8 @@ register({ en: rolesEn, lo: rolesLo })
 register({ en: activityEn, lo: activityLo })
 register({ en: authEn, lo: authLo })
 register({ en: auditLogsEn, lo: auditLogsLo })
+register({ en: meEn, lo: meLo })
+register({ en: notificationsEn, lo: notificationsLo })
 register({ en: usersEn, lo: usersLo })
 // AFTER the line above: a second bundle on the same users.* path (the import wizard).
 register({ en: usersImportEn, lo: usersImportLo })

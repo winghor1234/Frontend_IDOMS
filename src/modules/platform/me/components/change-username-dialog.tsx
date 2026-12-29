@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
@@ -19,16 +20,16 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { isValidUsername, normalizeUsername } from '@/shared/lib/username'
 
-const USERNAME_HINT =
-  '3–32 characters: letters, numbers, dots, dashes or underscores, starting and ending with a letter or number.'
-
 // The format only — the server alone knows the reserved names, and answers for them.
 const schema = z.object({
-  username: z.string().refine(isValidUsername, USERNAME_HINT),
-  current_password: z.string().min(1, 'Required'),
+  username: z.string().refine(isValidUsername, 'modules.me.username.hint'),
+  current_password: z.string().min(1, 'modules.me.common.required'),
 })
 
 type FormValues = z.infer<typeof schema>
+
+/** Schema messages are i18n keys; server / setError messages are already text. */
+const isKey = (m: string) => m.startsWith('modules.')
 
 interface ChangeUsernameDialogProps {
   open: boolean
@@ -47,6 +48,8 @@ export function ChangeUsernameDialog({
   onOpenChange,
   current,
 }: ChangeUsernameDialogProps) {
+  const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me' })
   const change = useChangeUsernameMutation()
   const [suggestion, setSuggestion] = useState<string | null>(null)
   const { register, handleSubmit, reset, setError, setValue, formState } =
@@ -68,33 +71,34 @@ export function ChangeUsernameDialog({
         username: normalizeUsername(values.username),
         current_password: values.current_password,
       })
-      toast.success(current ? 'Username changed' : 'Username added')
+      toast.success(current ? k('username.changed') : k('username.added'))
       onOpenChange(false)
     } catch (e) {
       const err = e instanceof ApiError ? e : null
       if (err?.status === 401) {
         setError('current_password', {
-          message: 'Your current password is incorrect',
+          message: k('common.wrongPassword'),
         })
       } else if (err?.status === 409) {
-        setError('username', { message: 'That username is already taken' })
+        setError('username', { message: k('username.taken') })
         setSuggestion(err.meta?.suggestion ?? null)
       } else if (err?.status === 422) {
         // e.g. a reserved name — the server's sentence names the actual problem.
         setError('username', { message: err.errorDetail })
       } else if (err?.status === 429) {
         setError('root', {
-          message: 'Too many attempts. Please wait a moment and try again.',
+          message: k('common.tooMany'),
         })
       } else {
         setError('root', {
-          message: err?.errorDetail ?? 'Could not save your username',
+          message: err?.errorDetail ?? k('username.saveFail'),
         })
       }
     }
   }
 
   const { errors } = formState
+  const say = (m?: string) => (m && isKey(m) ? t(m) : m)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -102,16 +106,13 @@ export function ChangeUsernameDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
-              {current ? 'Change username' : 'Add a username'}
+              {current ? k('username.titleChange') : k('username.titleAdd')}
             </DialogTitle>
-            <DialogDescription>
-              Sign in with your username instead of an email, on every NAFRI
-              app. It must be unique across NAFRI.
-            </DialogDescription>
+            <DialogDescription>{k('username.desc')}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-1.5">
-            <Label htmlFor="me-username">Username</Label>
+            <Label htmlFor="me-username">{k('username.label')}</Label>
             <Input
               id="me-username"
               autoComplete="off"
@@ -121,14 +122,16 @@ export function ChangeUsernameDialog({
             />
             {errors.username ? (
               <p className="text-destructive text-xs">
-                {errors.username.message}
+                {say(errors.username.message)}
               </p>
             ) : (
-              <p className="text-muted-foreground text-xs">{USERNAME_HINT}</p>
+              <p className="text-muted-foreground text-xs">
+                {k('username.hint')}
+              </p>
             )}
             {suggestion ? (
               <p className="text-muted-foreground text-xs">
-                Try{' '}
+                {k('username.try')}{' '}
                 <button
                   type="button"
                   className="font-medium text-primary underline-offset-2 hover:underline"
@@ -144,7 +147,9 @@ export function ChangeUsernameDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="me-username-pw">Current password</Label>
+            <Label htmlFor="me-username-pw">
+              {k('common.currentPassword')}
+            </Label>
             <Input
               id="me-username-pw"
               type="password"
@@ -153,7 +158,7 @@ export function ChangeUsernameDialog({
             />
             {errors.current_password ? (
               <p className="text-destructive text-xs">
-                {errors.current_password.message}
+                {say(errors.current_password.message)}
               </p>
             ) : null}
           </div>
@@ -168,10 +173,10 @@ export function ChangeUsernameDialog({
               variant="ghost"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {k('common.cancel')}
             </Button>
             <Button type="submit" isLoading={change.isPending}>
-              {current ? 'Change username' : 'Add username'}
+              {current ? k('username.submitChange') : k('username.submitAdd')}
             </Button>
           </DialogFooter>
         </form>

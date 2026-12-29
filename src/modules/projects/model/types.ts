@@ -185,10 +185,19 @@ export interface ProjectSchedule {
   auto_generate: boolean
   /** First day of the next automatic cycle; null until the first obligation is approved. */
   next_cycle_start: string | null
+  /** ວັນເລີ່ມນັບງວດ fixed by the first approved obligation (null = calendar cycles / not started). */
+  cycle_start: { mode: 'APPROVAL' | 'CUSTOM'; date: string } | null
+  /** Automatic cycles stop before this day: business licence expiry or project end. */
+  stop: { date: string; reason: 'LICENSE' | 'PROJECT_END' } | null
+  /** The next cycle would start on / after the stop: nothing more is created until it moves. */
+  stopped: boolean
 }
 
 export type SchedulePayload = Partial<
-  Omit<ProjectSchedule, 'id' | 'amount' | 'next_cycle_start'>
+  Omit<
+    ProjectSchedule,
+    'id' | 'amount' | 'next_cycle_start' | 'cycle_start' | 'stop' | 'stopped'
+  >
 > & {
   amount?: number
 }

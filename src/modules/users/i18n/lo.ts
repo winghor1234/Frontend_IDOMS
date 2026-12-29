@@ -44,7 +44,7 @@ export const lo = {
       allBranches: 'ທຸກສາຂາ',
       unit: {
         TRACKING: 'ຝ່າຍຕິດຕາມພັນທະ',
-        INSPECTION: 'ຝ່າຍກວດກາ',
+        INSPECTION: 'ກວດສອບ',
         FINANCE: 'ຝ່າຍການເງິນ',
         OFFICE: 'ຫ້ອງການ / ບໍລິຫານ',
       },

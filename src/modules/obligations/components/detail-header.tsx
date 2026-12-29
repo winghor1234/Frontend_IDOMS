@@ -1,12 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { AlertTriangle, Undo2 } from 'lucide-react'
+import { AlertTriangle, Bell, Undo2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { useCan } from '@/core/permissions/permission-hooks'
 import { Banner } from '@/modules/common/components/banner'
 import { DetailTitle } from '@/modules/common/components/detail-title'
 import { Chip } from '@/modules/common/components/status-chip'
 import { SummaryStrip } from '@/modules/common/components/summary-strip'
 import { dmy, kip, todayIso } from '@/modules/common/model/constants'
+import { Button } from '@/shared/components/ui/button'
 import { dueNote, holderOf, returnEntry } from '../model/detail.rules'
 import type { ObligationDetail } from '../model/types'
 import { ObligationStatusChip } from './obligation-status-chip'
@@ -27,6 +29,7 @@ export function DetailHeader({ o }: { o: ObligationDetail }) {
       ? k('dueToday')
       : k(note.kind, { n: note.days })
   const bad = 'text-(--tone-bad)'
+  const canNotify = useCan('messaging.send')
 
   return (
     <div className="space-y-3">
@@ -67,7 +70,20 @@ export function DetailHeader({ o }: { o: ObligationDetail }) {
         </Banner>
       )}
       {note?.kind === 'late' && (
-        <Banner tone="bad" icon={AlertTriangle}>
+        <Banner
+          tone="bad"
+          icon={AlertTriangle}
+          action={
+            canNotify && (
+              <Button asChild size="sm" variant="outline">
+                <Link to="/messaging/new" search={{ companies: o.company.id }}>
+                  <Bell aria-hidden className="size-4" />
+                  {k('notify')}
+                </Link>
+              </Button>
+            )
+          }
+        >
           {k('lateBanner', { n: note.days, date: dmy(o.due_date) })}
         </Banner>
       )}

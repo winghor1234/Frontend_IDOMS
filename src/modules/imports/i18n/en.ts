@@ -305,6 +305,8 @@ export const en: typeof lo = {
         BAD_YEAR: 'Invalid year',
         BAD_CYCLE: 'Round must be Q1–Q4, yearly or M1–M12',
         CYCLE_MISMATCH: "Round does not match the business's payment frequency",
+        ANCHORED_CYCLES:
+          'This business counts its cycles from a start day, not by calendar round',
         PERIOD_MISMATCH: 'Dates do not match the round',
         DUE_BEFORE_START: 'Due date is before the start date',
         NO_AMOUNT: 'The business has no obligation amount yet (section 5)',

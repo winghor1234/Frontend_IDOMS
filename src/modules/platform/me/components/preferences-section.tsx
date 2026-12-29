@@ -43,8 +43,9 @@ const LANGUAGES = [
   { tag: 'lo', label: 'ລາວ (Lao)' },
 ] as const
 
+/** i18n key (under `modules.me.prefs`) of each landing page. */
 const LANDING_LABELS: Record<LandingRoute, string> = {
-  '/dashboard': 'Dashboard',
+  '/dashboard': 'dashboard',
 }
 
 const NUMBER_LOCALES = [
@@ -77,13 +78,14 @@ function pickDraft(p: MePreferences): DraftFields {
 }
 
 function TierBadge({ tier }: { tier: 'now' | 'save' }) {
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me.prefs' })
   return tier === 'now' ? (
     <Badge variant="secondary" size="sm">
-      Applies now
+      {k('appliesNow')}
     </Badge>
   ) : (
     <Badge variant="warning" size="sm">
-      Needs save
+      {k('needsSave')}
     </Badge>
   )
 }
@@ -119,6 +121,7 @@ function PrefRow({
 
 export function PreferencesSection() {
   const { i18n } = useTranslation()
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me.prefs' })
   const { theme, setTheme } = useTheme()
   const { data: prefs, isLoading } = useMePreferencesQuery()
   const updatePrefs = useUpdateMePreferencesMutation()
@@ -149,7 +152,7 @@ export function PreferencesSection() {
     return (
       <Card>
         <CardContent className="p-6 text-sm text-muted-foreground">
-          Loading preferences…
+          {k('loading')}
         </CardContent>
       </Card>
     )
@@ -168,7 +171,7 @@ export function PreferencesSection() {
       await updatePrefs.mutateAsync(patch)
     } catch (e) {
       if (previous) queryClient.setQueryData(ME_PREFERENCES_KEY, previous)
-      toast.error(e instanceof Error ? e.message : 'Could not save — reverted.')
+      toast.error(e instanceof Error ? e.message : k('reverted'))
     }
   }
 
@@ -185,11 +188,9 @@ export function PreferencesSection() {
     for (const k of dirtyKeys) Object.assign(patch, { [k]: draft?.[k] })
     try {
       await updatePrefs.mutateAsync(patch)
-      toast.success(
-        `${dirtyKeys.length} preference${dirtyKeys.length === 1 ? '' : 's'} saved`
-      )
+      toast.success(k('savedN', { n: dirtyKeys.length }))
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to save')
+      toast.error(e instanceof Error ? e.message : k('saveFail'))
     }
   }
 
@@ -206,15 +207,13 @@ export function PreferencesSection() {
       {/* ── Applies now ─────────────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Appearance &amp; language</CardTitle>
-          <CardDescription>
-            These take effect the moment you change them.
-          </CardDescription>
+          <CardTitle>{k('appearance')}</CardTitle>
+          <CardDescription>{k('appearanceDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="divide-y p-0">
           <PrefRow
-            label="Theme"
-            description="Light, dark, or follow your system."
+            label={k('theme')}
+            description={k('themeDesc')}
             tier="now"
             control={
               <Select
@@ -227,16 +226,16 @@ export function PreferencesSection() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="light">Light</SelectItem>
-                  <SelectItem value="dark">Dark</SelectItem>
-                  <SelectItem value="system">System</SelectItem>
+                  <SelectItem value="light">{k('light')}</SelectItem>
+                  <SelectItem value="dark">{k('dark')}</SelectItem>
+                  <SelectItem value="system">{k('system')}</SelectItem>
                 </SelectContent>
               </Select>
             }
           />
           <PrefRow
-            label="Language"
-            description="Interface language across the app."
+            label={k('language')}
+            description={k('languageDesc')}
             tier="now"
             control={
               <Select
@@ -260,8 +259,8 @@ export function PreferencesSection() {
             }
           />
           <PrefRow
-            label="Density"
-            description="Comfortable spacing, or compact to fit more on screen."
+            label={k('density')}
+            description={k('densityDesc')}
             tier="now"
             control={
               <Select
@@ -270,13 +269,13 @@ export function PreferencesSection() {
                   void applyNow({ density: v as MePreferences['density'] })
                 }
               >
-                <SelectTrigger className="w-48 capitalize">
+                <SelectTrigger className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {DENSITIES.map((d) => (
-                    <SelectItem key={d} value={d} className="capitalize">
-                      {d}
+                    <SelectItem key={d} value={d}>
+                      {k(d)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -284,8 +283,8 @@ export function PreferencesSection() {
             }
           />
           <PrefRow
-            label="Reduce motion"
-            description="Minimize animations and transitions."
+            label={k('reduceMotion')}
+            description={k('reduceMotionDesc')}
             tier="now"
             htmlFor="pref-reduce-motion"
             control={
@@ -303,10 +302,8 @@ export function PreferencesSection() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-3">
           <div>
-            <CardTitle>Regional formats</CardTitle>
-            <CardDescription>
-              How dates, times and numbers are shown. Saved together.
-            </CardDescription>
+            <CardTitle>{k('regional')}</CardTitle>
+            <CardDescription>{k('regionalDesc')}</CardDescription>
           </div>
           <Button
             size="sm"
@@ -315,16 +312,16 @@ export function PreferencesSection() {
           >
             <Save className="mr-2 h-4 w-4" />
             {updatePrefs.isPending
-              ? 'Saving…'
+              ? k('saving')
               : dirtyKeys.length > 0
-                ? `Save (${dirtyKeys.length})`
-                : 'Saved'}
+                ? k('saveN', { n: dirtyKeys.length })
+                : k('saved')}
           </Button>
         </CardHeader>
         <CardContent className="divide-y p-0">
           <PrefRow
-            label="Time zone"
-            description="Used when showing dates and times. System default follows this device."
+            label={k('timezone')}
+            description={k('timezoneDesc')}
             tier="save"
             control={
               <TimezoneCombobox
@@ -334,8 +331,10 @@ export function PreferencesSection() {
             }
           />
           <PrefRow
-            label="Date format"
-            description={`Example: ${format(sample, draft.date_format)}`}
+            label={k('dateFormat')}
+            description={k('example', {
+              value: format(sample, draft.date_format),
+            })}
             tier="save"
             control={
               <Select
@@ -361,8 +360,10 @@ export function PreferencesSection() {
             }
           />
           <PrefRow
-            label="Time format"
-            description={`Example: ${format(sample, draft.time_format)}`}
+            label={k('timeFormat')}
+            description={k('example', {
+              value: format(sample, draft.time_format),
+            })}
             tier="save"
             control={
               <Select
@@ -380,8 +381,8 @@ export function PreferencesSection() {
                 <SelectContent>
                   {TIME_FORMATS.map((f) => (
                     <SelectItem key={f} value={f}>
-                      {format(sample, f)} (
-                      {f === 'HH:mm' ? '24-hour' : '12-hour'})
+                      {format(sample, f)} ({f === 'HH:mm' ? k('h24') : k('h12')}
+                      )
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -389,10 +390,12 @@ export function PreferencesSection() {
             }
           />
           <PrefRow
-            label="Number format"
-            description={`Example: ${new Intl.NumberFormat(
-              draft.number_locale
-            ).format(1234567.89)}`}
+            label={k('numberFormat')}
+            description={k('example', {
+              value: new Intl.NumberFormat(draft.number_locale).format(
+                1234567.89
+              ),
+            })}
             tier="save"
             control={
               <Select
@@ -413,8 +416,8 @@ export function PreferencesSection() {
             }
           />
           <PrefRow
-            label="Landing page"
-            description="Where you land right after signing in."
+            label={k('landing')}
+            description={k('landingDesc')}
             tier="save"
             control={
               <Select
@@ -429,7 +432,7 @@ export function PreferencesSection() {
                 <SelectContent>
                   {LANDING_ROUTES.map((r) => (
                     <SelectItem key={r} value={r}>
-                      {LANDING_LABELS[r]}
+                      {k(LANDING_LABELS[r])}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -441,8 +444,7 @@ export function PreferencesSection() {
 
       <p className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
         <Clock className="h-3.5 w-3.5" />
-        Regional formats change how existing dates and numbers render across the
-        app.
+        {k('footer')}
       </p>
     </div>
   )

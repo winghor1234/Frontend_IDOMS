@@ -6,6 +6,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { StatusTile } from '@/modules/platform/me/components/status-tile'
 
@@ -30,47 +31,47 @@ export function OverviewStatusTiles({
   activeKeyCount,
   onNavigate,
 }: OverviewStatusTilesProps) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.overview.tiles',
+  })
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <StatusTile
         icon={twoFactorOn ? <ShieldCheck /> : <ShieldAlert />}
-        label="Two-factor"
-        value={twoFactorOn ? 'On' : 'Off'}
+        label={k('mfa')}
+        value={twoFactorOn ? c('on') : c('off')}
         hint={
           twoFactorOn
-            ? `${recoveryRemaining} recovery code${recoveryRemaining === 1 ? '' : 's'} left`
-            : 'Not protected'
+            ? k('codesLeft', { n: recoveryRemaining })
+            : k('notProtected')
         }
         tone={twoFactorOn ? 'good' : 'warn'}
         onClick={() => onNavigate('security')}
       />
       <StatusTile
         icon={verified ? <MailCheck /> : <Mail />}
-        label="Email"
-        value={hasEmail ? (verified ? 'Verified' : 'Unverified') : 'None'}
-        hint={
-          hasEmail
-            ? verified
-              ? undefined
-              : 'Confirm your address'
-            : 'Needed to reset your password'
+        label={k('email')}
+        value={
+          hasEmail ? (verified ? c('verified') : c('unverified')) : k('none')
         }
+        hint={hasEmail ? (verified ? undefined : k('confirm')) : k('needed')}
         tone={verified ? 'good' : 'warn'}
         onClick={() => onNavigate('profile')}
       />
       <StatusTile
         icon={<Monitor />}
-        label="Active sessions"
+        label={k('sessions')}
         value={sessionCount || '—'}
-        hint="Signed-in devices"
+        hint={k('sessionsHint')}
         tone="neutral"
         onClick={() => onNavigate('security')}
       />
       <StatusTile
         icon={<KeyRound />}
-        label="API keys"
+        label={k('apiKeys')}
         value={activeKeyCount}
-        hint="Programmatic access"
+        hint={k('apiKeysHint')}
         tone="neutral"
         onClick={() => onNavigate('api-keys')}
       />

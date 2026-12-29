@@ -1,4 +1,5 @@
 import { KeyRound, Lock, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { authStore } from '@/core/auth/auth-store'
 import { cn } from '@/core/utils/cn'
 import {
@@ -23,6 +24,9 @@ export function OverviewSection({
 }: {
   onNavigate: (tab: string) => void
 }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.overview',
+  })
   const user = authStore((s) => s.user)
   const { data: mfa } = useMfaStatusQuery()
   const { data: sessions } = useSessionsQuery()
@@ -39,36 +43,35 @@ export function OverviewSection({
   const posture =
     score === 2
       ? {
-          label: 'Strong',
+          label: k('strong'),
           tone: 'good' as StatusTone,
           icon: ShieldCheck,
-          note: 'Your account has the key protections in place.',
+          note: k('strongNote'),
         }
       : score === 1
         ? {
-            label: 'Could be stronger',
+            label: k('could'),
             tone: 'warn' as StatusTone,
             icon: ShieldAlert,
-            note: 'A quick step or two will harden your account.',
+            note: k('couldNote'),
           }
         : {
-            label: 'Needs attention',
+            label: k('needs'),
             tone: 'danger' as StatusTone,
             icon: ShieldAlert,
-            note: 'Add these protections to secure your account.',
+            note: k('needsNote'),
           }
 
   const checklist: ChecklistItem[] = [
     {
       key: 'mfa',
       done: twoFactorOn,
-      title: 'Two-factor authentication',
-      description: twoFactorOn
-        ? 'An authenticator code is required at sign-in.'
-        : 'Add a second step at sign-in to block account takeover.',
-      action: twoFactorOn
-        ? { label: 'Manage', onClick: () => onNavigate('security') }
-        : { label: 'Set up', onClick: () => onNavigate('security') },
+      title: k('mfaTitle'),
+      description: twoFactorOn ? k('mfaOn') : k('mfaOff'),
+      action: {
+        label: twoFactorOn ? k('manage') : k('setUp'),
+        onClick: () => onNavigate('security'),
+      },
     },
     // No email at all is a different gap from an unconfirmed one: "Forgot password" has
     // nowhere to send its link, so only a manager could reset this password.
@@ -76,34 +79,34 @@ export function OverviewSection({
       ? {
           key: 'email',
           done: verified,
-          title: 'Verified email address',
-          description: verified
-            ? 'Your sign-in email is confirmed.'
-            : 'Confirm your email so account recovery can reach you.',
+          title: k('emailTitle'),
+          description: verified ? k('emailOn') : k('emailOff'),
           action: verified
             ? undefined
-            : { label: 'Review', onClick: () => onNavigate('profile') },
+            : { label: k('review'), onClick: () => onNavigate('profile') },
         }
       : {
           key: 'email',
           done: false,
-          title: 'Add an email to reset your password yourself',
-          description:
-            'Without one, only your manager can reset your password.',
-          action: { label: 'Add email', onClick: () => onNavigate('profile') },
+          title: k('noEmailTitle'),
+          description: k('noEmailDesc'),
+          action: {
+            label: k('addEmail'),
+            onClick: () => onNavigate('profile'),
+          },
         },
     ...(twoFactorOn
       ? [
           {
             key: 'recovery',
             done: recoveryRemaining > LOW_RECOVERY_CODES,
-            title: 'Recovery codes',
+            title: k('recoveryTitle'),
             description:
               recoveryRemaining > 0
-                ? `${recoveryRemaining} unused code${recoveryRemaining === 1 ? '' : 's'} left for when you lose your device.`
-                : 'No recovery codes left — generate a new set.',
+                ? k('recoveryLeft', { n: recoveryRemaining })
+                : k('recoveryNone'),
             action: {
-              label: 'Regenerate',
+              label: k('regenerate'),
               onClick: () => onNavigate('security'),
             },
           } satisfies ChecklistItem,
@@ -136,7 +139,7 @@ export function OverviewSection({
                 <PostureIcon />
               </span>
               <div className="space-y-1">
-                <p className="text-eyebrow">Account security</p>
+                <p className="text-eyebrow">{k('eyebrow')}</p>
                 <p className="font-semibold text-xl tracking-tight">
                   {posture.label}
                 </p>
@@ -169,7 +172,7 @@ export function OverviewSection({
           onClick={() => onNavigate('security')}
         >
           <Lock className="mr-1.5 size-3.5" />
-          Change password
+          {k('changePassword')}
         </Button>
         <Button
           variant="outline"
@@ -177,7 +180,7 @@ export function OverviewSection({
           onClick={() => onNavigate('api-keys')}
         >
           <KeyRound className="mr-1.5 size-3.5" />
-          Create API key
+          {k('createKey')}
         </Button>
       </div>
     </div>

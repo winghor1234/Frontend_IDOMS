@@ -16,6 +16,8 @@ import {
   isPreviewableImageFile,
   MAX_IMAGE_BYTES,
 } from '@/shared/lib/image-accept'
+import type { TFunction } from 'i18next'
+
 
 export type AvatarUploadProps = {
   value?: string | null // preview URL (when immediate mode)
@@ -32,7 +34,8 @@ export type AvatarUploadProps = {
     change?: string
     invalidType?: string
     tooLarge?: string
-  }
+  },
+  k: TFunction
 }
 
 export function AvatarUpload({
@@ -45,6 +48,7 @@ export function AvatarUpload({
   disabled = false,
   className,
   labels,
+  k
 }: AvatarUploadProps) {
   const [preview, setPreview] = useState<string | null>(value ?? null)
   const [error, setError] = useState<string | null>(null)
@@ -142,7 +146,7 @@ export function AvatarUpload({
         {preview ? (
           <AvatarImage src={preview} alt="avatar" />
         ) : (
-          <AvatarFallback>AV</AvatarFallback>
+          <AvatarFallback>{k('profile.image')}</AvatarFallback>
         )}
       </Avatar>
       <div className="flex flex-col gap-2">
@@ -155,8 +159,8 @@ export function AvatarUpload({
             onClick={onPick}
           >
             {preview
-              ? (labels?.change ?? 'Change')
-              : (labels?.upload ?? 'Upload')}
+              ? (labels?.change ?? k('profile.change'))
+              : (labels?.upload ??  k('profile.upload'))}
           </Button>
           {preview ? (
             <Button
@@ -167,7 +171,7 @@ export function AvatarUpload({
               onClick={clear}
             >
               <XIcon className="mr-1 h-4 w-4" />
-              {labels?.remove ?? 'Remove'}
+              {labels?.remove ??  k('profile.removed')}
             </Button>
           ) : null}
           <input

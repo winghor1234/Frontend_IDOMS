@@ -7,6 +7,7 @@ import {
   User as UserIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { authStore } from '@/core/auth/auth-store'
 import { AccountHeader } from '@/modules/platform/me/components/account-header'
@@ -29,14 +30,15 @@ import {
 const TABS = ['overview', 'profile', 'preferences', 'security', 'api-keys']
 
 const TAB_META = [
-  { value: 'overview', label: 'Overview', icon: LayoutGrid },
-  { value: 'profile', label: 'Profile', icon: UserIcon },
-  { value: 'preferences', label: 'Preferences', icon: SlidersHorizontal },
-  { value: 'security', label: 'Security', icon: ShieldCheck },
-  { value: 'api-keys', label: 'API keys', icon: KeyRound },
+  { value: 'overview', label: 'overview', icon: LayoutGrid },
+  { value: 'profile', label: 'profile', icon: UserIcon },
+  { value: 'preferences', label: 'preferences', icon: SlidersHorizontal },
+  { value: 'security', label: 'security', icon: ShieldCheck },
+  { value: 'api-keys', label: 'apiKeys', icon: KeyRound },
 ] as const
 
 export function ProfilePage() {
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me.tabs' })
   const user = authStore((s) => s.user)
   const search = useSearch({ strict: false }) as { tab?: string }
   const [tab, setTab] = useState(
@@ -59,7 +61,7 @@ export function ProfilePage() {
           {TAB_META.map(({ value, label, icon: Icon }) => (
             <TabsTrigger key={value} value={value} className="gap-1.5">
               <Icon className="size-3.5" />
-              {label}
+              {k(label)}
             </TabsTrigger>
           ))}
         </TabsList>

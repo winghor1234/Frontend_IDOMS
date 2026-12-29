@@ -46,7 +46,7 @@ export const en: typeof lo = {
       allBranches: 'All branches',
       unit: {
         TRACKING: 'Tracking',
-        INSPECTION: 'Inspection',
+        INSPECTION: 'Audit',
         FINANCE: 'Finance',
         OFFICE: 'Office / management',
       },

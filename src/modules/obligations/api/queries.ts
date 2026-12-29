@@ -10,6 +10,7 @@ import { type DecisionInput, sendDecision } from '@/modules/common/api/decision'
 import { paymentsKeys } from '@/modules/payments/api/queries'
 import type {
   CreateObligationPayload,
+  CycleStartPayload,
   FollowUpPayload,
   ObjectionPayload,
   ObligationDetail,
@@ -25,8 +26,18 @@ export const obligationsKeys = {
     [...obligationsKeys.lists(), params] as const,
   detail: (id: string) => [...obligationsKeys.all, 'detail', id] as const,
   types: () => [...obligationsKeys.all, 'types'] as const,
-  terms: (projectId: string, typeId?: string) =>
-    [...obligationsKeys.all, 'terms', projectId, typeId ?? null] as const,
+  terms: (
+    projectId: string,
+    typeId?: string,
+    cycle?: CycleStartPayload | null
+  ) =>
+    [
+      ...obligationsKeys.all,
+      'terms',
+      projectId,
+      typeId ?? null,
+      cycle ?? null,
+    ] as const,
   summary: (filters: ObligationFilters) =>
     [...obligationsKeys.lists(), 'summary', filters] as const,
 }
@@ -72,11 +83,16 @@ export function useObligationSummary(filters: ObligationFilters) {
 }
 
 /** The form's defaults for a business (and a type): cycle, amount, due date — from a period when one applies. */
-export function useDefaultTerms(projectId?: string, typeId?: string) {
+export function useDefaultTerms(
+  projectId?: string,
+  typeId?: string,
+  cycle?: CycleStartPayload | null
+) {
   return useQuery({
-    queryKey: obligationsKeys.terms(projectId ?? '', typeId),
-    queryFn: () => obligationsApi.defaultTerms(projectId ?? '', typeId),
+    queryKey: obligationsKeys.terms(projectId ?? '', typeId, cycle),
+    queryFn: () => obligationsApi.defaultTerms(projectId ?? '', typeId, cycle),
     enabled: Boolean(projectId),
+    placeholderData: keepPreviousData,
   })
 }
 

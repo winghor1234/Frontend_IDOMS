@@ -5,6 +5,7 @@ import { downloadFile } from '@/modules/common/api/download'
 import type { Paginated } from '@/modules/common/model/types'
 import type {
   CreateObligationPayload,
+  CycleStartPayload,
   DefaultTerms,
   FollowUpPayload,
   ObjectionPayload,
@@ -27,9 +28,18 @@ export const obligationsApi = {
     ),
   types: () =>
     apiClient.get<{ items: ObligationType[] }>(endpoints.obligations.types),
-  defaultTerms: (projectId: string, typeId?: string) =>
+  defaultTerms: (
+    projectId: string,
+    typeId?: string,
+    cycle?: CycleStartPayload | null
+  ) =>
     apiClient.get<DefaultTerms>(
-      `${ep.defaultTerms}${toQuery({ project_id: projectId, obligation_type_id: typeId })}`
+      `${ep.defaultTerms}${toQuery({
+        project_id: projectId,
+        obligation_type_id: typeId,
+        cycle_mode: cycle?.mode,
+        cycle_date: cycle?.mode === 'CUSTOM' ? cycle.date : undefined,
+      })}`
     ),
   stats: () => apiClient.get<ObligationStats>(endpoints.obligations.stats),
   summary: (filters: ObligationFilters) =>

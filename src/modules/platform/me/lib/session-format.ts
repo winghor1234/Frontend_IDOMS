@@ -7,52 +7,45 @@ import type { Session, SessionStatus } from '@/modules/platform/me/api/types'
  * the details dialog.
  *
  * Device and network iconography is shared with Activity via
- * `@/shared/lib/device-format`; what stays here is session-specific. The labels below
- * are plain English on purpose — `/platform/me` is an internal English-only surface,
- * whereas the shared module deals in i18n keys for the five-language screens.
+ * `@/shared/lib/device-format`; what stays here is session-specific. Every label is an
+ * i18n key under `modules.me.sessions`, resolved through the caller's translator `k`;
+ * an unknown server value falls back to itself.
  */
 
 export { deviceIcon } from '@/shared/lib/device-format'
 
-/** How the session was authenticated — "Signed in with…". */
-const LOGIN_METHODS: Record<string, string> = {
-  PASSWORD: 'Password',
-  MFA_TOTP: 'Password + 2FA code',
-  RECOVERY_CODE: 'Password + recovery code',
-  INVITE: 'Invitation link',
-  REGISTER: 'Sign-up',
-  PLATFORM: 'Platform console',
-}
+/** `t` scoped to `modules.me.sessions`. */
+export type SessionTr = (
+  key: string,
+  options?: Record<string, unknown>
+) => string
 
-export function loginMethodLabel(method: string | null): string | null {
+/** How the session was authenticated — "Signed in with…". */
+export function loginMethodLabel(
+  method: string | null,
+  k: SessionTr
+): string | null {
   if (!method) return null
-  return LOGIN_METHODS[method] ?? method
+  return k(`method.${method}`, { defaultValue: method })
 }
 
 /** Why an ended session ended — only ever shown in the history view. */
-const REVOKE_REASONS: Record<string, string> = {
-  USER: 'Signed out from this page',
-  USER_OTHERS: 'Caught by "sign out others"',
-  PASSWORD_CHANGE: 'Password was changed',
-  EMAIL_CHANGE: 'Email address was changed',
-  LOGOUT: 'Signed out',
-  LOGOUT_ALL: 'Signed out everywhere',
-  ADMIN: 'Ended by an administrator',
-  EXPIRED: 'Session expired',
-}
-
-export function revokeReasonLabel(reason: string | null): string | null {
+export function revokeReasonLabel(
+  reason: string | null,
+  k: SessionTr
+): string | null {
   if (!reason) return null
-  return REVOKE_REASONS[reason] ?? reason
+  return k(`reason.${reason}`, { defaultValue: reason })
 }
 
-export const STATUS_META: Record<
+/** Badge colour of each status; its word is `k(`status.${status}`)`. */
+export const STATUS_VARIANT: Record<
   SessionStatus,
-  { label: string; variant: 'success' | 'muted' | 'outline' }
+  'success' | 'muted' | 'outline'
 > = {
-  ACTIVE: { label: 'Active', variant: 'success' },
-  REVOKED: { label: 'Signed out', variant: 'muted' },
-  EXPIRED: { label: 'Expired', variant: 'outline' },
+  ACTIVE: 'success',
+  REVOKED: 'muted',
+  EXPIRED: 'outline',
 }
 
 /** A one-line "where from": location when the edge knew it, else the network class. */
@@ -66,25 +59,26 @@ export function placeLabel(session: Session): string {
  * start reporting something new before this file learns about it, and silently hiding
  * it would make the details view quietly lie about being complete.
  */
-const CLIENT_INFO_LABELS: Record<string, string> = {
-  platform: 'Platform',
-  platform_version: 'Platform version',
-  model: 'Model',
-  arch: 'Architecture',
-  browser_version: 'Browser build',
-  cores: 'CPU cores',
-  memory_gb: 'Memory',
-  touch: 'Touch screen',
-  display_mode: 'Display mode',
-  color_scheme: 'Appearance',
-  network: 'Connection',
-  viewport: 'Window size',
-  languages: 'Languages',
-  timezone_offset: 'UTC offset',
-  version: 'App version',
-  locale: 'Locale',
-  screen: 'Screen',
-}
+/** Known keys in display order; each has a label at `info.<key>`. */
+const CLIENT_INFO_ORDER = [
+  'platform',
+  'platform_version',
+  'model',
+  'arch',
+  'browser_version',
+  'cores',
+  'memory_gb',
+  'touch',
+  'display_mode',
+  'color_scheme',
+  'network',
+  'viewport',
+  'languages',
+  'timezone_offset',
+  'version',
+  'locale',
+  'screen',
+]
 
 /** Keys already shown as first-class fields elsewhere in the dialog. */
 const CLIENT_INFO_SKIP = new Set(['version', 'locale', 'timezone', 'screen'])
@@ -93,8 +87,8 @@ function titleCase(key: string): string {
   return key.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
 }
 
-function displayValue(key: string, value: unknown): string {
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+function displayValue(key: string, value: unknown, k: SessionTr): string {
+  if (typeof value === 'boolean') return value ? k('info.yes') : k('info.no')
   if (Array.isArray(value)) return value.join(', ')
   if (key === 'memory_gb' && typeof value === 'number') return `${value} GB`
   if (key === 'timezone_offset' && typeof value === 'number') {
@@ -109,10 +103,11 @@ function displayValue(key: string, value: unknown): string {
 }
 
 export function clientInfoRows(
-  info: Record<string, unknown> | null
+  info: Record<string, unknown> | null,
+  k: SessionTr
 ): Array<{ label: string; value: string }> {
   if (!info) return []
-  const order = Object.keys(CLIENT_INFO_LABELS)
+  const order = CLIENT_INFO_ORDER
   return Object.entries(info)
     .filter(
       ([key, value]) =>
@@ -124,7 +119,7 @@ export function clientInfoRows(
       return (ia < 0 ? order.length : ia) - (ib < 0 ? order.length : ib)
     })
     .map(([key, value]) => ({
-      label: CLIENT_INFO_LABELS[key] ?? titleCase(key),
-      value: displayValue(key, value),
+      label: k(`info.${key}`, { defaultValue: titleCase(key) }),
+      value: displayValue(key, value, k),
     }))
 }

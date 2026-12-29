@@ -64,6 +64,22 @@ export const en = {
         period: 'Period',
         periodHint:
           'The system sets the period by the month / quarter / year of the chosen type.',
+        periodHintAnchored:
+          'A period runs from its start day to the same day of the next cycle (e.g. 26/12 → 26/01) and is due on its last day.',
+        stopHint:
+          'Automatic cycles until {{date}} (licence expiry / project end).',
+        cycle: {
+          label: 'Cycles start on',
+          APPROVAL: 'Approval day',
+          CUSTOM: 'Choose a day',
+          approvalHint:
+            'The first cycle starts on the day the head approves this obligation (the period shown assumes today).',
+          customHint:
+            'Pick the first day of the cycles — it can change until the first obligation is approved.',
+          date: 'Start day',
+          beforeLicence: 'May not be before the licence start {{date}}',
+          pickDate: 'Choose the start day',
+        },
         dueFromPeriod: 'Due date from {{name}} (periods and due dates)',
         amount: 'Amount (₭)',
         due: 'Due date',
@@ -78,6 +94,7 @@ export const en = {
         problem: {
           project: 'business',
           type: 'type',
+          cycle: 'cycle start',
           amount: 'amount',
           due: 'due date after today',
           evidence: 'evidence',
@@ -189,6 +206,7 @@ export const en = {
         CERTIFICATE_REVOKED: 'Certificate revoked',
         CANCEL: 'Obligation cancelled',
         IMPORT_DUE_DATE: 'Due date changed by an Excel import',
+        PERIOD_FROM_APPROVAL: 'Period set from the approval day',
       },
       details: {
         title: 'Details',
@@ -239,7 +257,7 @@ export const en = {
       escalate: {
         button: 'Request escalation',
         title: 'Request escalation',
-        text: '{{company}} has not paid after chasing — this request goes to inspection and the head for a decision.',
+        text: '{{company}} has not paid after chasing — this request goes to the head for a decision.',
         reason: 'Reason (the chasing done so far)',
         confirm: 'Send for approval',
       },
@@ -277,13 +295,14 @@ export const en = {
         closedOn: 'Closed {{date}}',
         holderName: {
           tracking: 'Tracking',
-          inspection: 'Inspection / head',
+          inspection: 'Head',
           finance: 'Finance',
           none: '—',
         },
         returnedBy: '{{who}} sent it back:',
         someone: 'The reviewer',
         lateBanner: '{{n}} days past the due date ({{date}}).',
+        notify: 'Send reminder',
         tab: {
           followUps: 'Follow-ups',
           details: 'Details',

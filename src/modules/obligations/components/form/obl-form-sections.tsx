@@ -6,6 +6,7 @@ import {
   SimpleSelect,
 } from '@/modules/common/components/field'
 import { FormSection } from '@/modules/common/components/form-section'
+import { Pills } from '@/modules/common/components/pills'
 import { dmy } from '@/modules/common/model/constants'
 import { ProjectPicker } from '@/modules/projects/components/project-picker'
 import { Input } from '@/shared/components/ui/input'
@@ -52,11 +53,65 @@ export function BusinessSection({
             {period ? `${dmy(period.start)} – ${dmy(period.end)}` : '—'}
           </p>
         </Field>
+        {form.cycleStart && <CycleStartField cycle={form.cycleStart} />}
       </FormGrid>
       <p className="mt-2 mb-0 text-muted-foreground text-xs">
-        {k('periodHint')}
+        {k(
+          form.anchored || form.cycleStart ? 'periodHintAnchored' : 'periodHint'
+        )}
+        {form.stopDate && ` ${k('stopHint', { date: dmy(form.stopDate) })}`}
       </p>
     </FormSection>
+  )
+}
+
+/** ວັນເລີ່ມນັບງວດ of the business's first obligation: the head's approval day, or a chosen day. */
+function CycleStartField({
+  cycle,
+}: {
+  cycle: NonNullable<Form['cycleStart']>
+}) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.obligations.form.cycle',
+  })
+  const { offered, choice, ok, pick } = cycle
+  const min = offered.min_date ?? undefined
+  return (
+    <>
+      <Pills
+        label={k('label')}
+        options={[
+          { value: 'APPROVAL' as const, label: k('APPROVAL') },
+          { value: 'CUSTOM' as const, label: k('CUSTOM') },
+        ]}
+        value={choice.mode}
+        onChange={(mode) =>
+          pick(
+            mode === 'CUSTOM'
+              ? { mode, date: choice.date ?? offered.date }
+              : { mode }
+          )
+        }
+        hint={k(choice.mode === 'APPROVAL' ? 'approvalHint' : 'customHint')}
+      />
+      {choice.mode === 'CUSTOM' && (
+        <Field label={k('date')} htmlFor="obl-cycle-date">
+          <Input
+            id="obl-cycle-date"
+            type="date"
+            min={min}
+            value={choice.date ?? ''}
+            aria-invalid={!ok}
+            onChange={(e) => pick({ mode: 'CUSTOM', date: e.target.value })}
+          />
+          {!ok && (
+            <small className="text-destructive">
+              {min ? k('beforeLicence', { date: dmy(min) }) : k('pickDate')}
+            </small>
+          )}
+        </Field>
+      )}
+    </>
   )
 }
 

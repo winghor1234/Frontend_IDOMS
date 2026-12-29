@@ -1,9 +1,11 @@
 import { Clock, Globe, Hourglass, LogIn, MapPin, Network } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { tokenStorage } from '@/core/auth/token'
-import { formatDateTime, formatRelative } from '@/core/utils/date'
+import { formatDateTime } from '@/core/utils/date'
 import type { Session } from '@/modules/platform/me/api/types'
+import { useRelativeTime } from '@/modules/platform/me/lib/relative-time'
 import {
   deviceIcon,
   loginMethodLabel,
@@ -53,8 +55,13 @@ export function CurrentSessionPanel({
   session: Session
   onDetails: () => void
 }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.sessions',
+  })
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
+  const relativeTime = useRelativeTime()
   const Icon = deviceIcon(session.device.type)
-  const method = loginMethodLabel(session.login_method)
+  const method = loginMethodLabel(session.login_method, k)
   /**
    * Only THIS browser can know its own session is tab-scoped — it is a fact about local
    * storage, not something the server records. So it is stated here, on the current-device
@@ -69,14 +76,16 @@ export function CurrentSessionPanel({
   // Kept short because this sits in a narrow stat column that truncates — the full sentence,
   // and the server's own outer deadline, live in the tooltip.
   const endsValue = tabScoped
-    ? 'On browser close'
+    ? k('panel.onClose')
     : expiresAt
-      ? formatRelative(expiresAt)
-      : 'Not set'
+      ? relativeTime(expiresAt)
+      : k('panel.notSet')
   const endsTitle = tabScoped
     ? [
-        'Ends when you close this browser.',
-        expiresAt ? `At the latest: ${formatDateTime(expiresAt)}` : null,
+        k('panel.endsOnClose'),
+        expiresAt
+          ? k('panel.atLatest', { when: formatDateTime(expiresAt) })
+          : null,
       ]
         .filter(Boolean)
         .join(' ')
@@ -100,7 +109,7 @@ export function CurrentSessionPanel({
                 {session.device.label}
               </span>
               <Badge variant="success" size="sm">
-                This device
+                {c('thisDevice')}
               </Badge>
               {session.client.app_label && (
                 <Badge variant="muted" size="sm">
@@ -109,41 +118,45 @@ export function CurrentSessionPanel({
               )}
             </div>
             <p className="text-muted-foreground text-xs">
-              You are signed in on this device right now.
+              {k('panel.youAreHere')}
             </p>
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={onDetails}>
-          View details
+          {c('viewDetails')}
         </Button>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-primary/15 border-t pt-4 sm:grid-cols-3 lg:grid-cols-6">
         <Stat
           icon={<Globe />}
-          label="IP address"
-          value={session.network.ip_address ?? 'Unknown'}
+          label={k('panel.ip')}
+          value={session.network.ip_address ?? c('unknown')}
         />
         <Stat
           icon={<Network />}
-          label="Network"
+          label={k('panel.network')}
           value={session.network.label}
         />
         <Stat
           icon={<MapPin />}
-          label="Location"
-          value={session.network.location ?? 'Not available'}
+          label={k('panel.location')}
+          value={session.network.location ?? k('panel.notAvailable')}
         />
         <Stat
           icon={<LogIn />}
-          label="Signed in"
-          value={formatRelative(session.created_at)}
+          label={k('panel.signedIn')}
+          value={relativeTime(session.created_at)}
           title={formatDateTime(session.created_at)}
         />
-        <Stat icon={<Clock />} label="Signed in with" value={method ?? '—'} />
+        <Stat
+          icon={<Clock />}
+          label={k('panel.signedInWith')}
+          value={method ?? '—'}
+        />
         <Stat
           icon={<Hourglass />}
-          label="Session ends"
+          label={k('panel.ends')}
           title={endsTitle}
           value={endsValue}
         />

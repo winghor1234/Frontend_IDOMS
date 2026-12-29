@@ -8,6 +8,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/core/api/api-error'
 import { endpoints } from '@/core/api/endpoints'
 import { authStore } from '@/core/auth/auth-store'
@@ -89,26 +90,33 @@ export function VerifyEmailChangePage({ token }: { token?: string }) {
 }
 
 function StateCard({ state }: { state: VerifyState }) {
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me.verify' })
   const view = VIEWS[state.kind]
   const email = state.kind === 'success' ? state.email : undefined
   return (
     <Card>
       <CardHeader className="items-center text-center">
         <div className={view.tint}>{view.icon}</div>
-        <CardTitle>{view.title}</CardTitle>
-        <CardDescription>{view.description(email)}</CardDescription>
+        <CardTitle>{k(`${state.kind}Title`)}</CardTitle>
+        <CardDescription>
+          {email
+            ? k('successDesc', { email })
+            : state.kind === 'success'
+              ? k('successDescNone')
+              : k(`${state.kind}Desc`)}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-2">
         {state.kind !== 'loading' && (
           <Button asChild className="w-full">
-            <Link to="/login">Continue to sign in</Link>
+            <Link to="/login">{k('continue')}</Link>
           </Button>
         )}
         {(state.kind === 'expired' ||
           state.kind === 'invalid' ||
           state.kind === 'used') && (
           <p className="text-center text-xs text-muted-foreground">
-            You can start a new email change from your account settings.
+            {k('newChange')}
           </p>
         )}
       </CardContent>
@@ -116,11 +124,10 @@ function StateCard({ state }: { state: VerifyState }) {
   )
 }
 
+/** Icon + colour per state; the words are `modules.me.verify.<state>Title|Desc`. */
 type ViewDef = {
   icon: ReactNode
   tint: string
-  title: string
-  description: (email?: string) => string
 }
 
 const iconClass = 'h-8 w-8'
@@ -129,49 +136,29 @@ const VIEWS: Record<VerifyState['kind'], ViewDef> = {
   loading: {
     icon: <Loader2 className={`${iconClass} animate-spin`} />,
     tint: 'text-muted-foreground',
-    title: 'Confirming your email…',
-    description: () => 'Hang tight while we verify the link.',
   },
   success: {
     icon: <CheckCircle2 className={iconClass} />,
     tint: 'text-success',
-    title: 'Email confirmed',
-    description: (email) =>
-      email
-        ? `Your sign-in email is now ${email}.`
-        : 'Your email address has been updated.',
   },
   expired: {
     icon: <Clock className={iconClass} />,
     tint: 'text-warning',
-    title: 'This link has expired',
-    description: () =>
-      'Confirmation links are only valid for a short time. Request a new one.',
   },
   used: {
     icon: <MailX className={iconClass} />,
     tint: 'text-muted-foreground',
-    title: 'This link was already used',
-    description: () => 'This email change has already been confirmed.',
   },
   taken: {
     icon: <TriangleAlert className={iconClass} />,
     tint: 'text-destructive',
-    title: 'Address no longer available',
-    description: () =>
-      'That email address has since been claimed by another account.',
   },
   invalid: {
     icon: <XCircle className={iconClass} />,
     tint: 'text-destructive',
-    title: 'Invalid confirmation link',
-    description: () => "We couldn't verify this link. It may be malformed.",
   },
   missing: {
     icon: <XCircle className={iconClass} />,
     tint: 'text-destructive',
-    title: 'Missing confirmation token',
-    description: () =>
-      'This page needs a confirmation link from your email to continue.',
   },
 }

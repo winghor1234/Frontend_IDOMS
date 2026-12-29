@@ -8,8 +8,8 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-
 import { authStore } from '@/core/auth/auth-store'
+import { cn } from '@/core/utils/cn'
 import { KpiCard } from '@/modules/common/components/kpi-card'
 import { dmy, todayIso } from '@/modules/common/model/constants'
 import { type Persona, personaOf } from '@/modules/common/model/persona'
@@ -128,7 +128,12 @@ function Board({
   const { stage } = useSearch({ from: '/_app/dashboard/' })
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-3',
+          kpis.length > 4 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'lg:grid-cols-4'
+        )}
+      >
         {kpis.map((x, i) => (
           <Link key={x.id} to={x.to} search={x.search} className="text-left">
             <KpiCard

@@ -16,7 +16,7 @@ export const en = {
       readOnly: 'Read only. Only the administrator can change workflows.',
       typesLabel: 'Request type',
       builtinNote:
-        'Never published — requests use the built-in chain (Inspection → Head) by role permission. Assign people to every stage and publish to use this workflow.',
+        'Never published — requests use the built-in chain (Head) by role permission. Assign people to every stage and publish to use this workflow.',
       pendingNote:
         '{{count}} requests are in progress — each keeps the version it started on.',
       unassigned:
@@ -63,7 +63,7 @@ export const en = {
       },
       builtinStep: {
         PROPOSER: 'Submit',
-        REVIEWER: 'Review (Inspection)',
+        REVIEWER: 'Review',
         APPROVER: 'Approve (Head)',
       },
       problem: {

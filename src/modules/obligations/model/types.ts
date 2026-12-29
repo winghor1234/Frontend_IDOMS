@@ -211,6 +211,7 @@ export interface ObligationSummary {
 
 /** "ສ້າງພັນທະ" — omitted fields get the type's defaults. */
 export interface CreateObligationPayload {
+  cycle_start?: CycleStartPayload
   project_id: string
   obligation_type_id?: string
   amount?: number
@@ -221,6 +222,7 @@ export interface CreateObligationPayload {
 }
 
 export interface UpdateObligationPayload {
+  cycle_start?: CycleStartPayload
   obligation_type_id?: string
   amount?: number
   period_start?: string
@@ -258,7 +260,27 @@ export interface FollowUpPayload {
 }
 
 /** GET /obligations/default-terms — what "ສ້າງພັນທະ" proposes for a business. */
+/** ວັນເລີ່ມນັບງວດ of a business's first obligation: the head's approval day, or a chosen day. */
+export type CycleMode = 'APPROVAL' | 'CUSTOM'
+export interface CycleStartPayload {
+  mode: CycleMode
+  /** CUSTOM only (YYYY-MM-DD). */
+  date?: string
+}
+
 export interface DefaultTerms {
+  /** Offered only for the business's first obligation (null = already fixed, or calendar cycles). */
+  cycle_start: {
+    mode: CycleMode
+    date: string
+    /** The business licence start — a chosen day may not be before it. */
+    min_date: string | null
+    before_licence: boolean
+  } | null
+  /** Cycles counted from a start day: each ends the day the next begins, which is its due date. */
+  anchored: boolean
+  /** Automatic cycles stop here (business licence expiry / project end). */
+  stop_date: string | null
   obligation_type_id: string
   period_start: string
   period_end: string

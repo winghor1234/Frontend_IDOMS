@@ -17,6 +17,7 @@ import {
   SimpleSelect,
 } from '@/modules/common/components/field'
 import { PlacePicker } from '@/modules/geo/components/place-picker'
+import { LocationPicker } from '@/modules/projects/components/location-picker'
 import { FieldError } from '@/modules/users/components/user-form-sections'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -262,6 +263,12 @@ export function ContactSection({
           <MapPin className="mr-1 size-4" />
           {k('useGps')}
         </Button>
+        <LocationPicker
+          size="sm"
+          lat={d.lat}
+          lng={d.lng}
+          onChange={(lat, lng) => set({ lat, lng })}
+        />
         <Button
           type="button"
           size="sm"

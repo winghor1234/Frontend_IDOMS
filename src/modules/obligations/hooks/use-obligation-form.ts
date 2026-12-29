@@ -13,10 +13,11 @@ import {
 } from '../api/queries'
 import {
   canSaveDraft,
+  cycleStartOk,
   formProblems,
   type OblFormValues,
 } from '../model/form.rules'
-import type { ObligationDetail } from '../model/types'
+import type { CycleStartPayload, ObligationDetail } from '../model/types'
 import { useEvidence } from './use-evidence'
 
 const valuesOf = (o: ObligationDetail): OblFormValues => ({
@@ -34,6 +35,9 @@ const EMPTY: OblFormValues = {
   due_date: '',
   note: '',
 }
+
+const sentCycle = (c: CycleStartPayload): CycleStartPayload =>
+  c.mode === 'CUSTOM' ? c : { mode: c.mode }
 
 /**
  * State of the obligation form (design `Obl` create / edit): the fields, defaults from the
@@ -55,32 +59,45 @@ export function useObligationForm(o?: ObligationDetail, projectId?: string) {
     o ? undefined : values.project_id || undefined
   ).data
   const evidence = useEvidence(o)
-  // A new obligation starts from the server's terms for the business: its cycle type, amount
-  // and due date (set by a department period when one covers the cycle).
+  // ວັນເລີ່ມນັບງວດ picked in the form; null = what the server proposes / saved.
+  const [cycle, setCycle] = useState<CycleStartPayload | null>(null)
+  // The server's terms for the business: its cycle type, amount and due date (set by a department
+  // period when one covers the cycle) and, for its first obligation, the cycle start choice.
   const terms = useDefaultTerms(
-    o ? undefined : values.project_id || undefined,
-    values.obligation_type_id || undefined
+    values.project_id || undefined,
+    values.obligation_type_id || undefined,
+    cycle
   ).data
+  const offered = terms?.cycle_start ?? null
+  const choice: CycleStartPayload | null =
+    cycle ?? (offered && { mode: offered.mode, date: offered.date })
 
+  // New: take every default. Edit: only the due date of a changed cycle start.
   useEffect(() => {
     if (!terms) return
+    if (o) {
+      if (cycle) setValues((v) => ({ ...v, due_date: terms.due_date }))
+      return
+    }
     setValues((v) => ({
       ...v,
       obligation_type_id: terms.obligation_type_id,
       due_date: terms.due_date,
       amount: terms.amount === '0' ? v.amount : terms.amount,
     }))
-  }, [terms])
+  }, [terms, o, cycle])
 
   const pickType = (id: string) => set({ obligation_type_id: id })
 
-  const period = o
-    ? { start: o.period_start, end: o.period_end }
-    : terms && { start: terms.period_start, end: terms.period_end }
+  const period =
+    o && !(offered && cycle)
+      ? { start: o.period_start, end: o.period_end }
+      : terms && { start: terms.period_start, end: terms.period_end }
+  const cycleOk = cycleStartOk(offered, choice)
 
   const save = useSaveObligation()
   const submit = useSubmitObligation()
-  const problems = formProblems(values, evidence.items.length, today)
+  const problems = formProblems(values, evidence.items.length, today, cycleOk)
 
   async function persist(send: boolean) {
     try {
@@ -88,6 +105,7 @@ export function useObligationForm(o?: ObligationDetail, projectId?: string) {
         id: o?.id,
         create: {
           ...values,
+          cycle_start: offered && choice ? sentCycle(choice) : undefined,
           amount: Number(values.amount || 0),
           due_date: values.due_date || undefined,
           obligation_type_id: values.obligation_type_id || undefined,
@@ -123,11 +141,19 @@ export function useObligationForm(o?: ObligationDetail, projectId?: string) {
     types,
     type,
     period,
+    /** ວັນເລີ່ມນັບງວດ — offered for the business's first obligation only. */
+    cycleStart:
+      offered && choice
+        ? { offered, choice, ok: cycleOk, pick: setCycle }
+        : null,
+    /** Cycles end the day the next begins; automatic ones stop at `stopDate`. */
+    anchored: terms?.anchored ?? false,
+    stopDate: terms?.stop_date ?? null,
     /** The department period that set the proposed due date, if any. */
     duePeriod: o ? null : (terms?.period ?? null),
     evidence,
     problems,
-    canSaveDraft: canSaveDraft(values),
+    canSaveDraft: canSaveDraft(values) && cycleOk,
     busy: save.isPending || submit.isPending,
     saveDraft: () => persist(false),
     saveAndSend: () => persist(true),

@@ -1,5 +1,6 @@
 import { Fingerprint } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { BiometricError, useBiometricSupport } from '@/core/webauthn'
@@ -16,22 +17,20 @@ import { Button } from '@/shared/components/ui/button'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
 /** What went wrong, in words the person at the keyboard can act on. */
-function enrolMessage(error: unknown): string {
+function enrolMessage(error: unknown, k: (key: string) => string): string {
   if (error instanceof BiometricError) {
     switch (error.kind) {
       case 'cancelled':
-        return 'Setup was cancelled.'
+        return k('cancelled')
       case 'already-registered':
-        return 'This device is already set up for biometric sign-in.'
+        return k('already')
       case 'unsupported':
-        return 'This device cannot use biometric sign-in.'
+        return k('unsupported')
       default:
-        return "Couldn't set up biometric sign-in. Please try again."
+        return k('fail')
     }
   }
-  return error instanceof Error
-    ? error.message
-    : "Couldn't set up biometric sign-in."
+  return error instanceof Error ? error.message : k('failShort')
 }
 
 function LoadingRows() {
@@ -59,6 +58,10 @@ function LoadingRows() {
  * the one thing a security screen must never do.
  */
 export function BiometricSection() {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.passkey',
+  })
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
   const supported = useBiometricSupport()
   const { data, isLoading } = usePasskeysQuery()
   const register = useRegisterPasskeyMutation()
@@ -73,7 +76,7 @@ export function BiometricSection() {
   function enrol() {
     register.mutate(undefined, {
       onSuccess: (device) =>
-        toast.success(`${device.device_name} can now sign you in`),
+        toast.success(k('added', { name: device.device_name })),
     })
   }
 
@@ -81,28 +84,26 @@ export function BiometricSection() {
     if (!pendingRemoval) return
     try {
       await remove.mutateAsync(pendingRemoval.id)
-      toast.success(`${pendingRemoval.name} removed`)
+      toast.success(k('removed', { name: pendingRemoval.name }))
       setPendingRemoval(null)
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Couldn't remove that device"
-      )
+      toast.error(error instanceof Error ? error.message : k('removeFail'))
     }
   }
 
   return (
     <SectionCard
       icon={<Fingerprint />}
-      title="Biometric sign-in"
-      description="Use Face ID, Touch ID or Windows Hello instead of typing your password. Your password keeps working either way."
+      title={k('title')}
+      description={k('desc')}
       action={
         devices.length > 0 ? (
           <Badge variant="success" size="sm">
-            On
+            {c('on')}
           </Badge>
         ) : (
           <Badge variant="outline" size="sm">
-            Off
+            {c('off')}
           </Badge>
         )
       }
@@ -129,10 +130,7 @@ export function BiometricSection() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              No devices set up yet. Add this one to sign in with a look or a
-              fingerprint.
-            </p>
+            <p className="text-sm text-muted-foreground">{k('none')}</p>
           )}
 
           <div
@@ -148,17 +146,12 @@ export function BiometricSection() {
                 onClick={enrol}
                 variant="outline"
               >
-                {devices.length > 0
-                  ? 'Add this device'
-                  : 'Set up biometric sign-in'}
+                {devices.length > 0 ? k('addThis') : k('setUp')}
               </Button>
             ) : supported === false ? (
               // Say why there is no button. A missing control with no explanation reads as
               // a bug, and this one is a property of the machine, not of the account.
-              <p className="text-sm text-muted-foreground">
-                This device doesn’t have a fingerprint or face sensor available
-                to the browser.
-              </p>
+              <p className="text-sm text-muted-foreground">{k('noSensor')}</p>
             ) : null}
 
             {register.isError ? (
@@ -170,7 +163,7 @@ export function BiometricSection() {
                     : 'text-sm text-destructive'
                 }
               >
-                {enrolMessage(register.error)}
+                {enrolMessage(register.error, k)}
               </p>
             ) : null}
           </div>
@@ -178,10 +171,10 @@ export function BiometricSection() {
       )}
 
       <ConfirmDialog
-        confirmLabel="Remove device"
+        confirmLabel={k('removeLabel')}
         description={
           pendingRemoval
-            ? `${pendingRemoval.name} will no longer be able to sign in with biometrics. You can set it up again at any time.`
+            ? k('removeDesc', { name: pendingRemoval.name })
             : undefined
         }
         isLoading={remove.isPending}
@@ -190,7 +183,7 @@ export function BiometricSection() {
           if (!open) setPendingRemoval(null)
         }}
         open={pendingRemoval !== null}
-        title="Remove this device?"
+        title={k('removeTitle')}
       />
     </SectionCard>
   )

@@ -22,7 +22,7 @@ export function personaOf(has: (code: string) => boolean): Persona {
   if (has('complaints.manage')) desks.push('complaint')
   if (desks.length > 1) return 'admin'
   if (desks[0]) return desks[0]
-  // ຫົວໜ້າ approves → approver; ຝ່າຍກວດກາ audits (it also reviews) → the design's ຜູ້ກວດສອບ.
+  // ຫົວໜ້າ approves → approver; ຜູ້ກວດສອບ audits (it also reviews) → the design's ຜູ້ກວດສອບ.
   if (has('obligations.approve')) return 'approver'
   if (has('audits.manage')) return 'auditor'
   if (has('obligations.review')) return 'approver'

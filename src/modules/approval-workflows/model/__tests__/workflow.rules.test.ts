@@ -33,7 +33,7 @@ const version = (n: number): WorkflowVersion => ({
       position: 1,
       name: 'ກວດຍອດ',
       kind: 'REVIEW',
-      role: { id: '4', name: 'ຝ່າຍກວດກາ' },
+      role: { id: '4', name: 'ຜູ້ກວດສອບ' },
       sla_days: 2,
       allow_return: true,
       require_comment: false,

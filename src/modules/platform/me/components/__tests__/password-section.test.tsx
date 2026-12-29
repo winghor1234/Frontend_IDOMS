@@ -39,10 +39,10 @@ function renderSection() {
 
 async function submitPasswords(current: string, next: string, confirm = next) {
   const user = userEvent.setup()
-  await user.type(screen.getByLabelText('Current password'), current)
-  await user.type(screen.getByLabelText('New password'), next)
-  await user.type(screen.getByLabelText('Confirm new password'), confirm)
-  await user.click(screen.getByRole('button', { name: 'Change password' }))
+  await user.type(screen.getByLabelText('common.currentPassword'), current)
+  await user.type(screen.getByLabelText('password.newPassword'), next)
+  await user.type(screen.getByLabelText('password.confirm'), confirm)
+  await user.click(screen.getByRole('button', { name: 'password.submit' }))
 }
 
 beforeAll(() => {
@@ -62,7 +62,7 @@ afterEach(() => {
 describe('PasswordSection', () => {
   it('lists the rules under the new password as it is typed', async () => {
     renderSection()
-    await userEvent.type(screen.getByLabelText('New password'), 'abc')
+    await userEvent.type(screen.getByLabelText('password.newPassword'), 'abc')
 
     expect(screen.getByText('authShared.rules.length')).toBeInTheDocument()
     expect(screen.getByText('authShared.rules.letter')).toBeInTheDocument()
@@ -97,7 +97,7 @@ describe('PasswordSection', () => {
         revoke_other_sessions: true,
       })
     )
-    expect(h.toastSuccess).toHaveBeenCalledWith('Password changed')
+    expect(h.toastSuccess).toHaveBeenCalledWith('password.changed')
   })
 
   it("puts the server's refusal under the new password instead of a toast", async () => {
@@ -121,7 +121,7 @@ describe('PasswordSection', () => {
 
     await waitFor(() =>
       expect(h.toastError).toHaveBeenCalledWith(
-        'Your current password is incorrect'
+        'common.wrongPassword'
       )
     )
   })

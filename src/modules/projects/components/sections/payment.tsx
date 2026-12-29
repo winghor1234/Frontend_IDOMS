@@ -65,13 +65,19 @@ export function PaymentSection({ project, formId, onSaved }: SectionProps) {
           </p>
         )}
       </Field>
-      <div title="ຟັງຊັນນີ້ພຽງເເຕ່ສະເເດງຍັງບໍ່ທັນຖືກໃຊ້ງານ" style={{ cursor: 'not-allowed' }}>
+      <div
+        title="ຟັງຊັນນີ້ພຽງເເຕ່ສະເເດງຍັງບໍ່ທັນຖືກໃຊ້ງານ"
+        style={{ cursor: 'not-allowed' }}
+      >
         <div style={{ pointerEvents: 'none' }}>
           <Pills
             label={k('calcMethod')}
             value={calc}
             onChange={setCalc}
-            options={CALC_METHODS.map((v) => ({ value: v, label: k(`calc.${v}`) }))}
+            options={CALC_METHODS.map((v) => ({
+              value: v,
+              label: k(`calc.${v}`),
+            }))}
             disabled
           />
         </div>
@@ -82,9 +88,15 @@ export function PaymentSection({ project, formId, onSaved }: SectionProps) {
         onChange={setFrequency}
         options={FREQUENCIES.map((v) => ({ value: v, label: k(`freq.${v}`) }))}
       />
-      <div title="ຟັງຊັນນີ້ພຽງເເຕ່ສະເເດງຍັງບໍ່ທັນຖືກໃຊ້ງານ" style={{ cursor: 'not-allowed' }}>
+      <div
+        title="ຟັງຊັນນີ້ພຽງເເຕ່ສະເເດງຍັງບໍ່ທັນຖືກໃຊ້ງານ"
+        style={{ cursor: 'not-allowed' }}
+      >
         <div style={{ pointerEvents: 'none' }}>
-          <fieldset disabled className="m-0 space-y-2 border-0 p-0 sm:col-span-2">
+          <fieldset
+            disabled
+            className="m-0 space-y-2 border-0 p-0 sm:col-span-2"
+          >
             <legend className="mb-2 p-0 font-bold text-sm">
               {k('plan.label')}
             </legend>

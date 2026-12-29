@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from 'date-fns'
 import {
   Check,
   Copy,
@@ -9,6 +8,7 @@ import {
 } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import {
@@ -19,6 +19,7 @@ import {
 } from '@/modules/platform/me/api/mutations'
 import { useMfaStatusQuery } from '@/modules/platform/me/api/queries'
 import type { MfaEnrollPayload } from '@/modules/platform/me/api/types'
+import { useRelativeTime } from '@/modules/platform/me/lib/relative-time'
 import { SectionCard } from '@/shared/components/layout/section-card'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
@@ -38,13 +39,20 @@ import {
 } from '@/shared/components/ui/input-otp'
 import { Label } from '@/shared/components/ui/label'
 
-function copyText(text: string, label: string) {
-  void navigator.clipboard.writeText(text)
-  toast.success(`${label} copied`)
+type Tr = (key: string, options?: Record<string, unknown>) => string
+
+function useMfaText(): Tr {
+  return useTranslation(undefined, { keyPrefix: 'modules.me.mfa' }).t
 }
 
-function downloadRecoveryCodes(codes: string[]) {
-  const body = `NAFRI — two-factor recovery codes\nGenerated ${new Date().toISOString()}\n\n${codes.join('\n')}\n\nEach code works once. Keep them somewhere safe.\n`
+function copyText(text: string, label: string, k: Tr) {
+  void navigator.clipboard.writeText(text)
+  toast.success(k('copied', { label }))
+}
+
+function downloadRecoveryCodes(codes: string[], k: Tr) {
+  const generated = k('fileGenerated', { when: new Date().toISOString() })
+  const body = `${k('fileTitle')}\n${generated}\n\n${codes.join('\n')}\n\n${k('fileFooter')}\n`
   const url = URL.createObjectURL(new Blob([body], { type: 'text/plain' }))
   const a = document.createElement('a')
   a.href = url
@@ -55,6 +63,7 @@ function downloadRecoveryCodes(codes: string[]) {
 
 /** The 10-code grid plus copy/download — shared by enrollment and regeneration. */
 function RecoveryCodes({ codes }: { codes: string[] }) {
+  const k = useMfaText()
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg border bg-muted/40 p-3 font-mono text-sm">
@@ -68,18 +77,18 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => copyText(codes.join('\n'), 'Recovery codes')}
+          onClick={() => copyText(codes.join('\n'), k('codesLabel'), k)}
         >
           <Copy className="mr-1.5 size-3.5" />
-          Copy all
+          {k('copyAll')}
         </Button>
         <Button
           variant="outline"
           size="sm"
-          onClick={() => downloadRecoveryCodes(codes)}
+          onClick={() => downloadRecoveryCodes(codes, k)}
         >
           <Download className="mr-1.5 size-3.5" />
-          Download
+          {k('download')}
         </Button>
       </div>
     </div>
@@ -94,6 +103,7 @@ function MfaSetup({
   data: MfaEnrollPayload
   onCancel: () => void
 }) {
+  const k = useMfaText()
   const verify = useMfaVerifyMutation()
   const [code, setCode] = useState('')
   const [qr, setQr] = useState<string | null>(null)
@@ -110,9 +120,9 @@ function MfaSetup({
 
   function confirm() {
     verify.mutate(code.trim(), {
-      onSuccess: () => toast.success('Two-factor authentication is on'),
+      onSuccess: () => toast.success(k('enabledToast')),
       onError: (e) =>
-        toast.error(e instanceof Error ? e.message : 'That code is not valid'),
+        toast.error(e instanceof Error ? e.message : k('badCode')),
     })
   }
 
@@ -120,24 +130,20 @@ function MfaSetup({
     <div className="space-y-6">
       <ol className="space-y-6">
         <li className="space-y-3">
-          <StepHeading n={1} title="Scan with your authenticator app" />
+          <StepHeading n={1} title={k('scan')} />
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="grid size-52 shrink-0 place-items-center overflow-hidden rounded-xl border bg-white p-2">
               {qr ? (
-                <img src={qr} alt="Two-factor QR code" className="size-full" />
+                <img src={qr} alt={k('qrAlt')} className="size-full" />
               ) : (
                 <span className="text-muted-foreground text-xs">
-                  Preparing QR…
+                  {k('preparing')}
                 </span>
               )}
             </div>
             <div className="min-w-0 space-y-1.5 text-sm">
-              <p className="text-muted-foreground">
-                Use Google Authenticator, 1Password, Authy or similar.
-              </p>
-              <p className="text-muted-foreground">
-                Can't scan? Enter this key manually:
-              </p>
+              <p className="text-muted-foreground">{k('apps')}</p>
+              <p className="text-muted-foreground">{k('cantScan')}</p>
               <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-2.5 py-1.5">
                 <code className="flex-1 truncate font-mono text-xs">
                   {data.secret}
@@ -145,8 +151,8 @@ function MfaSetup({
                 <button
                   type="button"
                   className="text-muted-foreground hover:text-foreground"
-                  onClick={() => copyText(data.secret, 'Setup key')}
-                  aria-label="Copy setup key"
+                  onClick={() => copyText(data.secret, k('keyLabel'), k)}
+                  aria-label={k('copyKey')}
                 >
                   <Copy className="size-3.5" />
                 </button>
@@ -156,16 +162,13 @@ function MfaSetup({
         </li>
 
         <li className="space-y-3">
-          <StepHeading n={2} title="Save your recovery codes" />
-          <p className="text-muted-foreground text-sm">
-            Each code works once if you lose your device. We won't show them
-            again.
-          </p>
+          <StepHeading n={2} title={k('saveCodes')} />
+          <p className="text-muted-foreground text-sm">{k('saveCodesDesc')}</p>
           <RecoveryCodes codes={data.recovery_codes} />
         </li>
 
         <li className="space-y-3">
-          <StepHeading n={3} title="Enter the 6-digit code to confirm" />
+          <StepHeading n={3} title={k('enterCode')} />
           <div className="flex flex-wrap items-center gap-3">
             <InputOTP
               maxLength={6}
@@ -184,14 +187,14 @@ function MfaSetup({
               isLoading={verify.isPending}
               disabled={code.length !== 6}
             >
-              Verify &amp; enable
+              {k('verify')}
             </Button>
           </div>
         </li>
       </ol>
 
       <Button variant="ghost" size="sm" onClick={onCancel}>
-        Cancel setup
+        {k('cancelSetup')}
       </Button>
     </div>
   )
@@ -216,6 +219,9 @@ function MfaEnabled({
   lastUsedAt: string | null
   recoveryRemaining: number
 }) {
+  const k = useMfaText()
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
+  const relativeTime = useRelativeTime()
   const disable = useMfaDisableMutation()
   const regenerate = useMfaRegenerateRecoveryCodesMutation()
   const [disablePassword, setDisablePassword] = useState('')
@@ -223,23 +229,20 @@ function MfaEnabled({
   const [regenPassword, setRegenPassword] = useState('')
   const [newCodes, setNewCodes] = useState<string[] | null>(null)
 
-  const lastUsed =
-    lastUsedAt && !Number.isNaN(new Date(lastUsedAt).getTime())
-      ? formatDistanceToNow(new Date(lastUsedAt), { addSuffix: true })
-      : null
+  const lastUsed = relativeTime(lastUsedAt)
 
   function turnOff() {
     if (!disablePassword) {
-      toast.error('Enter your password to turn off 2FA')
+      toast.error(k('enterPwOff'))
       return
     }
     disable.mutate(disablePassword, {
       onSuccess: () => {
-        toast.success('Two-factor authentication turned off')
+        toast.success(k('offToast'))
         setDisablePassword('')
       },
       onError: (e) =>
-        toast.error(e instanceof Error ? e.message : 'Could not disable 2FA'),
+        toast.error(e instanceof Error ? e.message : k('disableFail')),
     })
   }
 
@@ -248,10 +251,10 @@ function MfaEnabled({
       onSuccess: (res) => {
         setNewCodes(res.recovery_codes)
         setRegenPassword('')
-        toast.success('New recovery codes generated')
+        toast.success(k('regenToast'))
       },
       onError: (e) =>
-        toast.error(e instanceof Error ? e.message : 'Could not regenerate'),
+        toast.error(e instanceof Error ? e.message : k('regenFail')),
     })
   }
 
@@ -261,9 +264,11 @@ function MfaEnabled({
     <div className="space-y-4">
       <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm">
         <Check className="size-4 shrink-0 text-success" />
-        <span className="font-medium text-success">Enabled</span>
+        <span className="font-medium text-success">{k('enabled')}</span>
         {lastUsed && (
-          <span className="text-muted-foreground">· last used {lastUsed}</span>
+          <span className="text-muted-foreground">
+            {k('lastUsed', { when: lastUsed })}
+          </span>
         )}
       </div>
 
@@ -271,12 +276,12 @@ function MfaEnabled({
         <div className="flex items-start gap-2.5">
           <KeyRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div>
-            <p className="font-medium text-sm">Recovery codes</p>
+            <p className="font-medium text-sm">{k('codesLabel')}</p>
             <p className="text-muted-foreground text-xs">
               <span className={lowCodes ? 'font-medium text-warning' : ''}>
-                {recoveryRemaining} unused
+                {k('unused', { n: recoveryRemaining })}
               </span>{' '}
-              — regenerate to replace the whole set.
+              {k('regenHint')}
             </p>
           </div>
         </div>
@@ -290,23 +295,21 @@ function MfaEnabled({
             setRegenOpen(true)
           }}
         >
-          Regenerate
+          {k('regenerate')}
         </Button>
       </div>
 
       <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
         <div className="flex items-center gap-2">
           <ShieldOff className="size-4 text-destructive" />
-          <p className="font-medium text-sm">Turn off two-factor</p>
+          <p className="font-medium text-sm">{k('offTitle')}</p>
         </div>
-        <p className="text-muted-foreground text-xs">
-          Confirm your password. Your account will rely on its password alone.
-        </p>
+        <p className="text-muted-foreground text-xs">{k('offDesc')}</p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             type="password"
             autoComplete="current-password"
-            placeholder="Current password"
+            placeholder={c('currentPassword')}
             value={disablePassword}
             onChange={(e) => setDisablePassword(e.target.value)}
             className="sm:max-w-xs"
@@ -316,7 +319,7 @@ function MfaEnabled({
             onClick={turnOff}
             isLoading={disable.isPending}
           >
-            Disable
+            {k('disable')}
           </Button>
         </div>
       </div>
@@ -324,11 +327,9 @@ function MfaEnabled({
       <Dialog open={regenOpen} onOpenChange={setRegenOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Regenerate recovery codes</DialogTitle>
+            <DialogTitle>{k('regenTitle')}</DialogTitle>
             <DialogDescription>
-              {newCodes
-                ? "Save these now — your old codes no longer work and we won't show these again."
-                : 'Your existing recovery codes will stop working. Confirm your password to continue.'}
+              {newCodes ? k('regenSaved') : k('regenWarn')}
             </DialogDescription>
           </DialogHeader>
 
@@ -336,7 +337,7 @@ function MfaEnabled({
             <RecoveryCodes codes={newCodes} />
           ) : (
             <div className="space-y-1.5">
-              <Label htmlFor="regen-pw">Current password</Label>
+              <Label htmlFor="regen-pw">{c('currentPassword')}</Label>
               <Input
                 id="regen-pw"
                 type="password"
@@ -349,18 +350,18 @@ function MfaEnabled({
 
           <DialogFooter>
             {newCodes ? (
-              <Button onClick={() => setRegenOpen(false)}>Done</Button>
+              <Button onClick={() => setRegenOpen(false)}>{c('done')}</Button>
             ) : (
               <>
                 <Button variant="ghost" onClick={() => setRegenOpen(false)}>
-                  Cancel
+                  {c('cancel')}
                 </Button>
                 <Button
                   onClick={runRegenerate}
                   isLoading={regenerate.isPending}
                   disabled={!regenPassword}
                 >
-                  Generate new codes
+                  {k('generate')}
                 </Button>
               </>
             )}
@@ -372,6 +373,8 @@ function MfaEnabled({
 }
 
 export function MfaSection() {
+  const k = useMfaText()
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
   const { data: status, isLoading } = useMfaStatusQuery()
   const enroll = useMfaEnrollMutation()
   const [pending, setPending] = useState<MfaEnrollPayload | null>(null)
@@ -380,7 +383,7 @@ export function MfaSection() {
     enroll.mutate(undefined, {
       onSuccess: (data) => setPending(data),
       onError: (e) =>
-        toast.error(e instanceof Error ? e.message : 'Could not start setup'),
+        toast.error(e instanceof Error ? e.message : k('startFail')),
     })
   }
 
@@ -397,22 +400,22 @@ export function MfaSection() {
   return (
     <SectionCard
       icon={<ShieldCheck />}
-      title="Two-factor authentication"
-      description="Require a one-time code from your authenticator app at sign-in."
+      title={k('title')}
+      description={k('desc')}
       action={
         enabled ? (
           <Badge variant="success" size="sm">
-            On
+            {c('on')}
           </Badge>
         ) : (
           <Badge variant="outline" size="sm">
-            Off
+            {c('off')}
           </Badge>
         )
       }
     >
       {isLoading ? (
-        <p className="text-muted-foreground text-sm">Loading…</p>
+        <p className="text-muted-foreground text-sm">{c('loading')}</p>
       ) : enabled ? (
         <MfaEnabled
           lastUsedAt={status?.last_used_at ?? null}
@@ -422,13 +425,10 @@ export function MfaSection() {
         <MfaSetup data={pending} onCancel={() => setPending(null)} />
       ) : (
         <div className="space-y-3">
-          <p className="text-muted-foreground text-sm">
-            Two-factor authentication adds a second step at sign-in, so a leaked
-            password alone can't get into your account.
-          </p>
+          <p className="text-muted-foreground text-sm">{k('intro')}</p>
           <Button onClick={start} isLoading={enroll.isPending}>
             <ShieldCheck className="mr-1.5 size-4" />
-            Set up two-factor authentication
+            {k('setUp')}
           </Button>
         </div>
       )}

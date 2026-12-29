@@ -52,10 +52,12 @@ export function LocationPicker({
   lat,
   lng,
   onChange,
+  size,
 }: {
   lat: string | number
   lng: string | number
   onChange: (lat: string, lng: string) => void
+  size?: 'sm'
 }) {
   const { t: k } = useTranslation(undefined, {
     keyPrefix: 'modules.projects.form',
@@ -94,7 +96,7 @@ export function LocationPicker({
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={openPicker}>
+      <Button type="button" variant="outline" size={size} onClick={openPicker}>
         <MapIcon className="mr-2 h-4 w-4" />
         {k('pickOnMap')}
       </Button>

@@ -91,6 +91,8 @@ export interface ComplaintFigures {
 export interface DashboardSummary {
   branch: string | null
   businesses: number | null
+  /** Registrations sent back for fixing. */
+  returned_projects: { count: number; first_code: string | null } | null
   obligations: ObligationFigures | null
   approvals: ApprovalFigures | null
   payments: PaymentFigures | null

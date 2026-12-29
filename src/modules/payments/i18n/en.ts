@@ -147,7 +147,7 @@ export const en = {
         },
         needEvidence: {
           title: 'Ask for more proof',
-          text: 'The payment goes back to tracking to attach new proof and send it again.',
+          text: 'The payment goes back to the finance officer who recorded it to attach new proof and send it again.',
           confirm: 'Send request',
         },
         reject: {

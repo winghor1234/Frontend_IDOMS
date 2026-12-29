@@ -1,5 +1,6 @@
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/core/utils/cn'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -27,6 +28,7 @@ export function TimezoneCombobox({
   onChange: (tz: string | null) => void
   disabled?: boolean
 }) {
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me.prefs' })
   const [open, setOpen] = useState(false)
   const zones = useMemo(listTimeZones, [])
 
@@ -41,15 +43,15 @@ export function TimezoneCombobox({
           disabled={disabled}
           className="w-64 justify-between font-normal"
         >
-          <span className="truncate">{value ?? 'System default'}</span>
+          <span className="truncate">{value ?? k('tzSystem')}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0" align="start">
         <Command>
-          <CommandInput placeholder="Search time zone…" />
+          <CommandInput placeholder={k('tzSearch')} />
           <CommandList>
-            <CommandEmpty>No time zone found.</CommandEmpty>
+            <CommandEmpty>{k('tzNone')}</CommandEmpty>
             <CommandGroup>
               <CommandItem
                 value="System default"
@@ -64,7 +66,7 @@ export function TimezoneCombobox({
                     value === null ? 'opacity-100' : 'opacity-0'
                   )}
                 />
-                System default
+                {k('tzSystem')}
               </CommandItem>
               {zones.map((zone) => (
                 <CommandItem

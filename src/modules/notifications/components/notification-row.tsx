@@ -10,12 +10,12 @@ import {
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { formatRelative } from '@/core/utils/date'
 import type { PlatformNotification } from '@/modules/notifications/api/queries'
 import {
   notificationHref,
   notificationTitle,
 } from '@/modules/notifications/model/notification-titles'
+import { useRelativeTime } from '@/modules/platform/me/lib/relative-time'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 
@@ -40,6 +40,10 @@ export function NotificationRow({
   onOpen: () => void
 }) {
   const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.notifications.row',
+  })
+  const relativeTime = useRelativeTime()
   const { Icon, tint } = iconFor(notification.type)
   const isUnread = !notification.read_at
   // A row with somewhere to go is a button over its whole text; one without stays plain text.
@@ -47,16 +51,16 @@ export function NotificationRow({
   const text = (
     <>
       <div className="flex items-center gap-2">
-        <p className="truncate text-sm font-medium">
+        <p className="truncate text-sm font-medium ">
           {notificationTitle(notification, t)}
         </p>
         {isUnread && (
           <Badge variant="default" className="text-[10px]">
-            New
+            {k('new')}
           </Badge>
         )}
         <Badge variant="outline" className="text-[10px] capitalize">
-          {notification.type.replace(/_/g, ' ')}
+          {notification.title.replace(/_/g, ' ')}
         </Badge>
       </div>
       {notification.body && (
@@ -65,7 +69,7 @@ export function NotificationRow({
         </p>
       )}
       <p className="mt-1 text-xs text-muted-foreground">
-        {formatRelative(notification.created_at)}
+        {relativeTime(notification.created_at)}
       </p>
     </>
   )
@@ -85,7 +89,7 @@ export function NotificationRow({
           {text}
         </button>
       ) : (
-        <div className="min-w-0 flex-1">{text}</div>
+        <div className="min-w-0 flex-1 ">{text}</div>
       )}
       <NotificationAction isUnread={isUnread} onMarkRead={onMarkRead} />
     </div>
@@ -99,13 +103,16 @@ function NotificationAction({
   isUnread: boolean
   onMarkRead: () => void
 }): ReactNode {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.notifications.row',
+  })
   if (!isUnread) {
     return (
       <span
         role="img"
         className="mt-2 text-xs text-muted-foreground"
-        title="Already read"
-        aria-label="Read"
+        title={k('alreadyRead')}
+        aria-label={k('read')}
       >
         <CheckCircle2 className="h-4 w-4" />
       </span>
@@ -116,7 +123,7 @@ function NotificationAction({
       size="icon"
       variant="ghost"
       onClick={onMarkRead}
-      aria-label="Mark as read"
+      aria-label={k('markRead')}
       className="mt-1"
     >
       <CircleDot className="h-4 w-4" />

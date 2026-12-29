@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from 'date-fns'
 import {
   CheckCircle2,
   Clock,
@@ -7,9 +6,11 @@ import {
   ShieldOff,
   UserRound,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { authStore } from '@/core/auth/auth-store'
 import { useMfaStatusQuery } from '@/modules/platform/me/api/queries'
+import { useRelativeTime } from '@/modules/platform/me/lib/relative-time'
 import {
   Avatar,
   AvatarFallback,
@@ -22,15 +23,6 @@ import {
   usernameHandle,
 } from '@/shared/lib/user-label'
 
-/** "3 days ago" with a graceful fallback for a missing/invalid timestamp. */
-function relativeTime(value: string | null | undefined): string | null {
-  if (!value) return null
-  const d = new Date(value)
-  return Number.isNaN(d.getTime())
-    ? null
-    : formatDistanceToNow(d, { addSuffix: true })
-}
-
 /**
  * Identity banner for the account page: avatar, name, `@username` and email (with a
  * verified badge) — either may be missing, a username-only account has no email — org +
@@ -41,6 +33,8 @@ export function AccountHeader() {
   const user = authStore((s) => s.user)
   const org = authStore((s) => s.organization)
   const { data: mfa } = useMfaStatusQuery()
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me' })
+  const relativeTime = useRelativeTime()
 
   if (!user) return null
 
@@ -60,7 +54,7 @@ export function AccountHeader() {
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 space-y-1.5">
-            <p className="text-eyebrow">My account</p>
+            <p className="text-eyebrow">{k('header.eyebrow')}</p>
             <h1 className="truncate font-semibold text-2xl/tight tracking-tight">
               {userLabel(user)}
             </h1>
@@ -80,11 +74,11 @@ export function AccountHeader() {
                   {verified ? (
                     <Badge variant="success" size="sm" className="ml-0.5 gap-1">
                       <CheckCircle2 className="size-3" />
-                      Verified
+                      {k('common.verified')}
                     </Badge>
                   ) : (
                     <Badge variant="warning" size="sm" className="ml-0.5">
-                      Unverified
+                      {k('common.unverified')}
                     </Badge>
                   )}
                 </span>
@@ -92,8 +86,10 @@ export function AccountHeader() {
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {org?.name && <Badge variant="outline">{org.name}</Badge>}
-              <Badge variant="outline" className="capitalize">
-                {user.status.toLowerCase()}
+              <Badge variant="outline">
+                {k(`header.status.${user.status}`, {
+                  defaultValue: user.status.toLowerCase(),
+                })}
               </Badge>
             </div>
           </div>
@@ -112,12 +108,12 @@ export function AccountHeader() {
             ) : (
               <ShieldOff className="size-3.5" />
             )}
-            {twoFactorOn ? '2FA on' : '2FA off'}
+            {twoFactorOn ? k('header.mfaOn') : k('header.mfaOff')}
           </span>
           {lastLogin && (
             <span className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
               <Clock className="size-3.5" />
-              Last sign-in {lastLogin}
+              {k('header.lastSignIn', { when: lastLogin })}
             </span>
           )}
         </div>

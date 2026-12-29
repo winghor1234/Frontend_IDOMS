@@ -1,5 +1,6 @@
 import { MonitorSmartphone, ShieldAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { cn } from '@/core/utils/cn'
@@ -20,9 +21,10 @@ import { SectionCard } from '@/shared/components/layout/section-card'
 import { Button } from '@/shared/components/ui/button'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
+/** `label` = i18n key under `modules.me.sessions`. */
 const SCOPES: Array<{ value: SessionScope; label: string }> = [
-  { value: 'active', label: 'Active' },
-  { value: 'all', label: 'History' },
+  { value: 'active', label: 'active' },
+  { value: 'all', label: 'history' },
 ]
 
 /** Segmented switch between the device list and the sign-in history. */
@@ -33,11 +35,14 @@ function ScopeSwitch({
   value: SessionScope
   onChange: (value: SessionScope) => void
 }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.sessions',
+  })
   return (
     <div
       className="inline-flex rounded-lg bg-muted p-0.5"
       role="tablist"
-      aria-label="Session view"
+      aria-label={k('viewLabel')}
     >
       {SCOPES.map((scope) => (
         <button
@@ -53,7 +58,7 @@ function ScopeSwitch({
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          {scope.label}
+          {k(scope.label)}
         </button>
       ))}
     </div>
@@ -87,6 +92,9 @@ function LoadingRows() {
  * noticeable after the fact.
  */
 export function SessionsSection() {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.sessions',
+  })
   const [scope, setScope] = useState<SessionScope>('active')
   const { data, isLoading } = useSessionsQuery(scope)
   const revoke = useRevokeSessionMutation()
@@ -107,19 +115,17 @@ export function SessionsSection() {
     try {
       await revoke.mutateAsync(id)
       setDetailId((open) => (open === id ? null : open))
-      toast.success('Signed out that device')
+      toast.success(k('signedOutDevice'))
     } catch (e) {
-      toast.error(
-        e instanceof Error ? e.message : 'Could not sign out that device'
-      )
+      toast.error(e instanceof Error ? e.message : k('signOutFail'))
     }
   }
 
   return (
     <SectionCard
       icon={<MonitorSmartphone />}
-      title="Active sessions"
-      description="Every device signed in to your account, where it connected from, and when it was last used."
+      title={k('title')}
+      description={k('desc')}
       action={
         <div className="flex items-center gap-2">
           <ScopeSwitch value={scope} onChange={setScope} />
@@ -129,7 +135,7 @@ export function SessionsSection() {
               size="sm"
               onClick={() => setOthersOpen(true)}
             >
-              Sign out others
+              {k('signOutOthers')}
             </Button>
           )}
         </div>
@@ -142,14 +148,10 @@ export function SessionsSection() {
           <p className="text-pretty">
             <span className="font-medium">
               {suspicious === 1
-                ? 'One session looks unusual.'
-                : `${suspicious} sessions look unusual.`}
+                ? k('unusualOne')
+                : k('unusualMany', { n: suspicious })}
             </span>{' '}
-            <span className="text-muted-foreground">
-              They have been used from a different browser than the one they
-              signed in with. If that was not you, sign them out and change your
-              password.
-            </span>
+            <span className="text-muted-foreground">{k('unusualDesc')}</span>
           </p>
         </div>
       )}
@@ -167,19 +169,17 @@ export function SessionsSection() {
         <LoadingRows />
       ) : sessions.length === 0 ? (
         <p className="px-4 pb-6 text-muted-foreground text-sm sm:px-6">
-          {scope === 'all'
-            ? 'No sign-ins recorded yet.'
-            : 'No active sessions.'}
+          {scope === 'all' ? k('noHistory') : k('noActive')}
         </p>
       ) : (
         <>
           <div className="flex items-center justify-between gap-2 border-t px-4 pt-4 pb-2 sm:px-6">
             <p className="text-eyebrow">
               {scope === 'all'
-                ? `Sign-in history · ${sessions.length}`
+                ? k('historyCount', { n: sessions.length })
                 : otherActive === 0
-                  ? 'No other devices'
-                  : `Other devices · ${otherActive}`}
+                  ? k('noOthers')
+                  : k('othersCount', { n: otherActive })}
             </p>
           </div>
           <ul className="divide-y border-t">
@@ -208,25 +208,21 @@ export function SessionsSection() {
       <ConfirmDialog
         open={othersOpen}
         onOpenChange={setOthersOpen}
-        title="Sign out other sessions?"
-        description="All devices except this one will be signed out immediately."
-        confirmLabel="Sign out others"
+        title={k('othersTitle')}
+        description={k('othersDesc')}
+        confirmLabel={k('signOutOthers')}
         isLoading={revokeOthers.isPending}
         onConfirm={async () => {
           try {
             const res = await revokeOthers.mutateAsync()
             toast.success(
               res?.revoked_sessions
-                ? `Signed out ${res.revoked_sessions} other ${res.revoked_sessions === 1 ? 'session' : 'sessions'}`
-                : 'Other sessions signed out'
+                ? k('othersDone', { n: res.revoked_sessions })
+                : k('othersDoneNone')
             )
             setOthersOpen(false)
           } catch (e) {
-            toast.error(
-              e instanceof Error
-                ? e.message
-                : 'Could not sign out other sessions'
-            )
+            toast.error(e instanceof Error ? e.message : k('othersFail'))
           }
         }}
       />

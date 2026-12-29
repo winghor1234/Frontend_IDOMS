@@ -1,12 +1,15 @@
 import { AlertTriangle, Info, LogOut, MoreHorizontal } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
-import { formatDateTime, formatRelative } from '@/core/utils/date'
+import { formatDateTime } from '@/core/utils/date'
 import type { Session } from '@/modules/platform/me/api/types'
+import { useRelativeTime } from '@/modules/platform/me/lib/relative-time'
 import {
   deviceIcon,
   placeLabel,
   revokeReasonLabel,
-  STATUS_META,
+  type SessionTr,
+  STATUS_VARIANT,
 } from '@/modules/platform/me/lib/session-format'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
@@ -19,13 +22,17 @@ import {
 } from '@/shared/components/ui/dropdown-menu'
 
 /** "203.0.113.9 · Vientiane, LA · active 10 minutes ago · expires in 29 days" */
-function metaLine(session: Session): string {
+function metaLine(
+  session: Session,
+  k: SessionTr,
+  relativeTime: (v: string) => string | null
+): string {
   const when =
     session.status !== 'ACTIVE'
-      ? (revokeReasonLabel(session.revoked_reason) ?? 'Ended')
+      ? (revokeReasonLabel(session.revoked_reason, k) ?? k('row.ended'))
       : session.last_active_at
-        ? `active ${formatRelative(session.last_active_at)}`
-        : `started ${formatRelative(session.created_at)}`
+        ? k('row.active', { when: relativeTime(session.last_active_at) })
+        : k('row.started', { when: relativeTime(session.created_at) })
   // The session's real remaining lifetime, straight from the server. Shown for every row
   // because it is a FACT about that session — unlike "ends when the browser closes", which
   // only this browser can know about itself and which is therefore confined to the current
@@ -33,10 +40,10 @@ function metaLine(session: Session): string {
   // would be worse than saying nothing.
   const expiry =
     session.status === 'ACTIVE' && session.expires_at
-      ? `expires ${formatRelative(session.expires_at)}`
+      ? k('row.expires', { when: relativeTime(session.expires_at) })
       : null
   return [
-    session.network.ip_address ?? 'Unknown IP',
+    session.network.ip_address ?? k('row.unknownIp'),
     placeLabel(session),
     when,
     expiry,
@@ -63,8 +70,12 @@ export function SessionRow({
   onRevoke: () => void
   revoking: boolean
 }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.sessions',
+  })
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
+  const relativeTime = useRelativeTime()
   const Icon = deviceIcon(session.device.type)
-  const status = STATUS_META[session.status]
   const canRevoke = session.status === 'ACTIVE' && !session.is_current
 
   return (
@@ -87,12 +98,12 @@ export function SessionRow({
             </span>
             {session.is_current && (
               <Badge variant="success" size="sm">
-                This device
+                {c('thisDevice')}
               </Badge>
             )}
             {showStatus && !session.is_current && (
-              <Badge variant={status.variant} size="sm">
-                {status.label}
+              <Badge variant={STATUS_VARIANT[session.status]} size="sm">
+                {k(`status.${session.status}`)}
               </Badge>
             )}
             {session.client.app_label && (
@@ -106,7 +117,7 @@ export function SessionRow({
                 size="sm"
                 leadingIcon={<AlertTriangle />}
               >
-                Unusual
+                {k('row.unusual')}
               </Badge>
             )}
           </div>
@@ -114,7 +125,7 @@ export function SessionRow({
             className="truncate text-muted-foreground text-xs"
             title={formatDateTime(session.last_active_at ?? session.created_at)}
           >
-            {metaLine(session)}
+            {metaLine(session, k, relativeTime)}
           </p>
         </div>
       </button>
@@ -125,7 +136,7 @@ export function SessionRow({
             variant="ghost"
             size="icon"
             className="size-8 shrink-0"
-            aria-label={`Actions for ${session.device.label}`}
+            aria-label={k('row.actions', { name: session.device.label })}
           >
             <MoreHorizontal />
           </Button>
@@ -133,7 +144,7 @@ export function SessionRow({
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={onDetails}>
             <Info />
-            View details
+            {c('viewDetails')}
           </DropdownMenuItem>
           {canRevoke && (
             <>
@@ -144,7 +155,7 @@ export function SessionRow({
                 onSelect={onRevoke}
               >
                 <LogOut />
-                Sign out
+                {c('signOut')}
               </DropdownMenuItem>
             </>
           )}

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Bell, CheckCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { authStore } from '@/core/auth/auth-store'
 import {
   type PlatformNotification,
@@ -28,10 +29,12 @@ export function NotificationsPopover() {
   const markAll = useMarkAllNotificationsReadMutation(userId)
   const openNotification = useOpenNotification(userId)
   const [open, setOpen] = useState(false)
+  const  { t } = useTranslation()
 
   const items = query.data ?? []
   const unread = useMemo(() => items.filter((n) => !n.read_at).length, [items])
   const previewItems = items.slice(0, MAX_PREVIEW)
+
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -62,7 +65,7 @@ export function NotificationsPopover() {
         aria-label="Notifications"
       >
         <header className="flex items-center justify-between gap-2 border-b px-4 py-2">
-          <h2 className="font-semibold text-sm">Notifications</h2>
+          <h2 className="font-semibold text-sm">{t('topBar.notifications.notification')}</h2>
           <Button
             type="button"
             variant="ghost"
@@ -72,7 +75,7 @@ export function NotificationsPopover() {
             className="h-8 gap-1.5 px-2 text-xs"
           >
             <CheckCheck className="h-3.5 w-3.5" />
-            Mark all read
+            {t('topBar.notifications.markAllRead')}
           </Button>
         </header>
 
@@ -105,7 +108,7 @@ export function NotificationsPopover() {
             size="sm"
             className="h-8 text-muted-foreground hover:text-foreground"
           >
-            <Link to="/notifications">View all</Link>
+            <Link to="/notifications">{t('topBar.notifications.viewAll')}</Link>
           </Button>
         </footer>
       </PopoverContent>
@@ -137,7 +140,7 @@ function Row({
         className="mt-1 block text-muted-foreground text-[10px]"
         dateTime={item.created_at}
       >
-        {formatRelative(item.created_at)}
+        {formatRelative(item.created_at, t)}
       </time>
     </>
   )
@@ -170,16 +173,16 @@ function Empty({ label }: { label: string }) {
   )
 }
 
-function formatRelative(iso: string): string {
+function formatRelative(iso: string , t: TFunction): string {
   const then = new Date(iso).getTime()
   if (Number.isNaN(then)) return ''
   const diff = Date.now() - then
   const min = Math.round(diff / 60_000)
-  if (min < 1) return 'Just now'
-  if (min < 60) return `${min}m ago`
+  if (min < 1) return t('topBar.notifications.justNow')
+  if (min < 60) return t('topBar.notifications.minAgo', { n: min })
   const hr = Math.round(min / 60)
-  if (hr < 24) return `${hr}h ago`
+  if (hr < 24) return t('topBar.notifications.hourAgo', { n: hr })
   const day = Math.round(hr / 24)
-  if (day < 7) return `${day}d ago`
+  if (day < 7) return t('topBar.notifications.dayAgo', { n: day })
   return new Date(iso).toLocaleDateString()
 }

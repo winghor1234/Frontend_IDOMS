@@ -1,5 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { ApiError } from '@/core/api/api-error'
@@ -16,15 +17,14 @@ import {
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 
-function removeErrorMessage(e: unknown): string {
+function removeErrorMessage(e: unknown, k: (key: string) => string): string {
   if (ApiError.isApiError(e)) {
-    if (e.status === 401) return 'Your current password is incorrect'
-    if (e.status === 429)
-      return 'Too many attempts. Please wait a moment and try again.'
+    if (e.status === 401) return k('common.wrongPassword')
+    if (e.status === 429) return k('common.tooMany')
     // 400: no username to sign in with, or no email left — the server says which.
     return e.errorDetail
   }
-  return e instanceof Error ? e.message : 'Could not remove your email'
+  return e instanceof Error ? e.message : k('removeEmail.fail')
 }
 
 interface RemoveEmailDialogProps {
@@ -46,6 +46,7 @@ export function RemoveEmailDialog({
   email,
   username,
 }: RemoveEmailDialogProps) {
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me' })
   const remove = useRemoveEmailMutation()
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -58,15 +59,15 @@ export function RemoveEmailDialog({
 
   function confirm() {
     if (!password) {
-      setError('Enter your current password')
+      setError(k('common.enterPassword'))
       return
     }
     remove.mutate(password, {
       onSuccess: () => {
-        toast.success('Email removed')
+        toast.success(k('removeEmail.removed'))
         onOpenChange(false)
       },
-      onError: (e) => setError(removeErrorMessage(e)),
+      onError: (e) => setError(removeErrorMessage(e, k)),
     })
   }
 
@@ -74,25 +75,19 @@ export function RemoveEmailDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove your email?</DialogTitle>
+          <DialogTitle>{k('removeEmail.title')}</DialogTitle>
           <DialogDescription>
-            <span className="font-medium text-foreground">{email}</span> will no
-            longer sign you in. You'll sign in with{' '}
-            <span className="font-medium text-foreground">@{username}</span>.
+            {k('removeEmail.desc', { email, username })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-          <p>
-            "Forgot password" will stop working for you — it sends the reset
-            link by email. If you forget your password, only your manager can
-            reset it.
-          </p>
+          <p>{k('removeEmail.warn')}</p>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="remove-email-pw">Current password</Label>
+          <Label htmlFor="remove-email-pw">{k('common.currentPassword')}</Label>
           <Input
             id="remove-email-pw"
             type="password"
@@ -108,14 +103,14 @@ export function RemoveEmailDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {k('common.cancel')}
           </Button>
           <Button
             variant="destructive"
             onClick={confirm}
             isLoading={remove.isPending}
           >
-            Remove email
+            {k('email.remove')}
           </Button>
         </DialogFooter>
       </DialogContent>

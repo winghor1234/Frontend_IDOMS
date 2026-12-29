@@ -29,27 +29,26 @@ import { Label } from '@/shared/components/ui/label'
 // are i18n keys, resolved where they render.
 const schema = z
   .object({
-    current_password: z.string().min(1, 'Required'),
+    current_password: z.string().min(1, 'modules.me.common.required'),
     ...passwordFormShape,
   })
   .refine(passwordsMatch.check, passwordsMatch.options)
 
 type FormValues = z.infer<typeof schema>
 
-function passwordErrorMessage(e: unknown): string {
+function passwordErrorMessage(e: unknown, k: (key: string) => string): string {
   if (ApiError.isApiError(e)) {
-    if (e.status === 401) return 'Your current password is incorrect'
-    if (e.status === 400)
-      return 'This account has no password yet — use the "Forgot password" reset link to set one.'
-    if (e.status === 429)
-      return 'Too many attempts. Please wait a moment and try again.'
+    if (e.status === 401) return k('common.wrongPassword')
+    if (e.status === 400) return k('password.noPassword')
+    if (e.status === 429) return k('common.tooMany')
     return e.errorDetail
   }
-  return e instanceof Error ? e.message : 'Failed to change password'
+  return e instanceof Error ? e.message : k('password.fail')
 }
 
 export function PasswordSection() {
   const { t } = useTranslation()
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me' })
   const qc = useQueryClient()
   const rulesId = useId()
   const [revokeOthers, setRevokeOthers] = useState(true)
@@ -85,14 +84,14 @@ export function PasswordSection() {
       const n = res?.revoked_sessions ?? 0
       toast.success(
         revokeOthers && n > 0
-          ? `Password changed. Signed out ${n} other session${n === 1 ? '' : 's'}.`
-          : 'Password changed'
+          ? k('password.changedOthers', { n })
+          : k('password.changed')
       )
       reset()
     } catch (e) {
       // The server turning down the new password is about that field, so it goes under it.
       if (!applyNewPasswordRejection(e, setError)) {
-        toast.error(passwordErrorMessage(e))
+        toast.error(passwordErrorMessage(e, k))
       }
     } finally {
       setPending(false)
@@ -102,13 +101,13 @@ export function PasswordSection() {
   return (
     <SectionCard
       icon={<Lock />}
-      title="Password"
-      description="Update your sign-in password."
+      title={k('password.title')}
+      description={k('password.desc')}
     >
       <div>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="pw-old">Current password</Label>
+            <Label htmlFor="pw-old">{k('common.currentPassword')}</Label>
             <Input
               id="pw-old"
               type="password"
@@ -117,13 +116,13 @@ export function PasswordSection() {
             />
             {formState.errors.current_password && (
               <p className="text-xs text-destructive">
-                {formState.errors.current_password.message}
+                {t(formState.errors.current_password.message ?? '')}
               </p>
             )}
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="pw-new">New password</Label>
+              <Label htmlFor="pw-new">{k('password.newPassword')}</Label>
               <Input
                 id="pw-new"
                 type="password"
@@ -136,7 +135,7 @@ export function PasswordSection() {
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="pw-confirm">Confirm new password</Label>
+              <Label htmlFor="pw-confirm">{k('password.confirm')}</Label>
               <Input
                 id="pw-confirm"
                 type="password"
@@ -165,12 +164,12 @@ export function PasswordSection() {
               checked={revokeOthers}
               onCheckedChange={(c) => setRevokeOthers(c === true)}
             />
-            Sign out my other sessions
+            {k('password.revokeOthers')}
           </label>
 
           <div className="flex justify-end">
             <Button type="submit" disabled={pending} isLoading={pending}>
-              Change password
+              {k('password.submit')}
             </Button>
           </div>
         </form>

@@ -11,7 +11,7 @@ export const en = {
       },
       dept: {
         TRACKING: 'Tracking',
-        INSPECTION: 'Inspection',
+        INSPECTION: 'Head',
         FINANCE: 'Finance',
       },
       decision: {
@@ -34,7 +34,7 @@ export const en = {
       approve: 'Approve',
       blocked: {
         ownRequest:
-          'You submitted this — someone else (Inspection) must approve it',
+          'You submitted this — the head (someone else) must approve it',
         otherStep:
           'You already decided another step of this request — this one needs someone else',
         noPermission: 'Waiting for someone with the right permission to decide',

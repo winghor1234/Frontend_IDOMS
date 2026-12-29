@@ -49,21 +49,41 @@ export function AutoGenerateCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-base">{k('title')}</CardTitle>
-        <Chip tone={!on ? 'warn' : started ? 'ok' : 'muted'}>
-          {!on ? k('off') : started ? k('on') : k('waiting')}
+        <Chip tone={!on || s.stopped ? 'warn' : started ? 'ok' : 'muted'}>
+          {!on
+            ? k('off')
+            : s.stopped
+              ? k('stopped')
+              : started
+                ? k('on')
+                : k('waiting')}
         </Chip>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p className="m-0 text-muted-foreground">
-          {started && on
-            ? k('next', {
-                date: dmy(s.next_cycle_start),
-                cycle: t(`modules.projects.schedule.freq.${s.frequency}`),
-              })
-            : started
-              ? k('pausedHint')
-              : k('waitingHint')}
+          {s.stopped && s.stop
+            ? k(`stoppedHint.${s.stop.reason}`, { date: dmy(s.stop.date) })
+            : started && on
+              ? k('next', {
+                  date: dmy(s.next_cycle_start),
+                  cycle: t(`modules.projects.schedule.freq.${s.frequency}`),
+                })
+              : started
+                ? k('pausedHint')
+                : k('waitingHint')}
         </p>
+        {s.cycle_start && (
+          <p className="m-0 text-muted-foreground">
+            {k(`cycleStart.${s.cycle_start.mode}`, {
+              date: dmy(s.cycle_start.date),
+            })}
+          </p>
+        )}
+        {s.stop && !s.stopped && (
+          <p className="m-0 text-muted-foreground">
+            {k(`until.${s.stop.reason}`, { date: dmy(s.stop.date) })}
+          </p>
+        )}
         {canManage && started && (
           <Button
             size="sm"

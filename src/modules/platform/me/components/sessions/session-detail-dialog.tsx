@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { formatDateTime, formatRelative } from '@/core/utils/date'
+import { formatDateTime } from '@/core/utils/date'
 import { useSessionQuery } from '@/modules/platform/me/api/queries'
 import type { Session } from '@/modules/platform/me/api/types'
+import { useRelativeTime } from '@/modules/platform/me/lib/relative-time'
 import {
   clientInfoRows,
   deviceIcon,
   loginMethodLabel,
   revokeReasonLabel,
-  STATUS_META,
+  STATUS_VARIANT,
 } from '@/modules/platform/me/lib/session-format'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
@@ -67,6 +69,11 @@ export function SessionDetailDialog({
   onRevoke: (id: string) => void
   revoking: boolean
 }) {
+  const { t: k } = useTranslation(undefined, {
+    keyPrefix: 'modules.me.sessions',
+  })
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
+  const relativeTime = useRelativeTime()
   const { data } = useSessionQuery(
     open ? (session?.id ?? null) : null,
     session ?? undefined
@@ -75,8 +82,7 @@ export function SessionDetailDialog({
   if (!s) return null
 
   const Icon = deviceIcon(s.device.type)
-  const status = STATUS_META[s.status]
-  const info = clientInfoRows(s.client.info)
+  const info = clientInfoRows(s.client.info, k)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -94,17 +100,17 @@ export function SessionDetailDialog({
                 {s.device.label}
               </DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-1.5">
-                <Badge variant={status.variant} size="sm">
-                  {status.label}
+                <Badge variant={STATUS_VARIANT[s.status]} size="sm">
+                  {k(`status.${s.status}`)}
                 </Badge>
                 {s.is_current && (
                   <Badge variant="success" size="sm">
-                    This device
+                    {c('thisDevice')}
                   </Badge>
                 )}
                 {s.is_suspicious && (
                   <Badge variant="destructive" size="sm">
-                    Unusual activity
+                    {k('detail.unusual')}
                   </Badge>
                 )}
                 {s.client.app_label && (
@@ -118,9 +124,9 @@ export function SessionDetailDialog({
         </DialogHeader>
 
         <div className="mt-5 space-y-6">
-          <Group title="Device">
+          <Group title={k('detail.device')}>
             <Fact
-              label="Browser"
+              label={k('detail.browser')}
               value={
                 [s.device.browser, s.device.browser_version]
                   .filter(Boolean)
@@ -128,41 +134,44 @@ export function SessionDetailDialog({
               }
             />
             <Fact
-              label="Operating system"
+              label={k('detail.os')}
               value={
                 [s.device.os, s.device.os_version].filter(Boolean).join(' ') ||
                 null
               }
             />
-            <Fact label="Device type" value={s.device.type ?? null} />
-            <Fact label="Model" value={s.device.model} />
-            <Fact label="Engine" value={s.device.engine} />
-            <Fact label="Screen" value={s.client.screen} />
+            <Fact
+              label={k('detail.deviceType')}
+              value={s.device.type ?? null}
+            />
+            <Fact label={k('detail.model')} value={s.device.model} />
+            <Fact label={k('detail.engine')} value={s.device.engine} />
+            <Fact label={k('detail.screen')} value={s.client.screen} />
           </Group>
 
           {info.length > 0 && (
-            <Group title="System">
+            <Group title={k('detail.system')}>
               {info.map((row) => (
                 <Fact key={row.label} label={row.label} value={row.value} />
               ))}
             </Group>
           )}
 
-          <Group title="Network">
+          <Group title={k('detail.network')}>
             <Fact
-              label="IP address"
+              label={k('panel.ip')}
               value={
                 s.network.ip_address ? (
                   <CopyValue value={s.network.ip_address} />
                 ) : null
               }
             />
-            <Fact label="Network" value={s.network.label} />
-            <Fact label="IP version" value={s.network.ip_version} />
-            <Fact label="Location" value={s.network.location} />
+            <Fact label={k('detail.network')} value={s.network.label} />
+            <Fact label={k('detail.ipVersion')} value={s.network.ip_version} />
+            <Fact label={k('panel.location')} value={s.network.location} />
             {s.network.ip_changed && (
               <Fact
-                label="Last seen from"
+                label={k('detail.lastSeen')}
                 value={
                   <span className="text-warning">
                     {s.network.last_ip_address}
@@ -172,39 +181,41 @@ export function SessionDetailDialog({
             )}
           </Group>
 
-          <Group title="Session">
+          <Group title={k('detail.session')}>
             <Fact
-              label="Signed in with"
-              value={loginMethodLabel(s.login_method)}
+              label={k('panel.signedInWith')}
+              value={loginMethodLabel(s.login_method, k)}
             />
-            <Fact label="App" value={s.client.app_label} />
-            <Fact label="App version" value={s.client.version} />
-            <Fact label="Language" value={s.client.locale} />
-            <Fact label="Time zone" value={s.client.timezone} />
+            <Fact label={k('detail.app')} value={s.client.app_label} />
+            <Fact label={k('detail.appVersion')} value={s.client.version} />
+            <Fact label={k('detail.language')} value={s.client.locale} />
+            <Fact label={k('detail.timezone')} value={s.client.timezone} />
             <Fact
-              label="Signed in"
+              label={k('panel.signedIn')}
               value={
                 <span title={formatDateTime(s.created_at)}>
-                  {formatRelative(s.created_at)}
+                  {relativeTime(s.created_at)}
                 </span>
               }
             />
             <Fact
-              label="Last active"
+              label={k('detail.lastActive')}
               value={
                 s.last_active_at ? (
                   <span title={formatDateTime(s.last_active_at)}>
-                    {formatRelative(s.last_active_at)}
+                    {relativeTime(s.last_active_at)}
                   </span>
                 ) : null
               }
             />
             <Fact
-              label={s.status === 'ACTIVE' ? 'Expires' : 'Ended'}
+              label={
+                s.status === 'ACTIVE' ? k('detail.expires') : k('detail.ended')
+              }
               value={
                 s.status === 'ACTIVE'
                   ? s.expires_at && formatDateTime(s.expires_at)
-                  : (revokeReasonLabel(s.revoked_reason) ??
+                  : (revokeReasonLabel(s.revoked_reason, k) ??
                     (s.expires_at && formatDateTime(s.expires_at)))
               }
             />
@@ -213,7 +224,7 @@ export function SessionDetailDialog({
           {s.device.user_agent && (
             <section className="space-y-2">
               <h3 className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-                Raw user agent
+                {k('detail.rawUa')}
               </h3>
               <div className="rounded-lg bg-muted/60 p-3 font-mono text-[11px] text-muted-foreground leading-relaxed">
                 <CopyValue value={s.device.user_agent} />
@@ -224,7 +235,7 @@ export function SessionDetailDialog({
 
         <DialogFooter className="mt-6">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+            {c('close')}
           </Button>
           {s.status === 'ACTIVE' && !s.is_current && (
             <Button
@@ -232,7 +243,7 @@ export function SessionDetailDialog({
               disabled={revoking}
               onClick={() => onRevoke(s.id)}
             >
-              Sign out this device
+              {k('detail.signOutDevice')}
             </Button>
           )}
         </DialogFooter>

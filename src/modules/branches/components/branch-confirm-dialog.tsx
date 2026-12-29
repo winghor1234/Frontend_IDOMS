@@ -33,8 +33,7 @@ export function BranchConfirmDialog({
     keyPrefix: 'modules.branches',
   })
   const b = confirm?.branch
-  const kind =
-    confirm?.kind === 'toggle' ? (b?.is_active ? 'off' : 'on') : confirm?.kind
+  const kind =  confirm?.kind === 'toggle' ? (b?.is_active ? 'off' : 'on') : confirm?.kind
   const danger = kind === 'off' || kind === 'delete'
   const vars = {
     name: b?.name ?? '',

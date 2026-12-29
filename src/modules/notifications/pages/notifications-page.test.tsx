@@ -19,6 +19,11 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 vi.mock('@/modules/notifications/api/queries')
+// `t` is the identity, so a control is found by the i18n KEY of its label.
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}))
 vi.mock('@/shared/components/layout/page-header', () => ({
   PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
 }))
@@ -84,7 +89,7 @@ describe('NotificationsPage', () => {
     renderPage([notification({ link: null })])
 
     expect(screen.queryByRole('button', { name: /REF-00007/ })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as read' }))
+    await userEvent.click(screen.getByRole('button', { name: 'markRead' }))
     expect(markRead).toHaveBeenCalledWith('n1')
     expect(navigate).not.toHaveBeenCalled()
   })

@@ -55,12 +55,7 @@ function pathIsActive(
   })
 }
 
-/**
- * A left accent bar on the active row. `data-[active=true]` already tints the
- * background, but with 30-plus rows a tint alone is easy to lose while
- * scanning — the bar gives the eye a hard edge to land on. Hidden in icon mode,
- * where the button is a 32px square and a bar would crowd the glyph.
- */
+
 // Matches the prototype's active menu item: tinted fill + accent text + semibold, no side bar.
 const ACTIVE_ACCENT = cn(
   'font-medium text-muted-foreground',

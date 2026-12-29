@@ -153,7 +153,7 @@ export function deleteBlock(role: Role): 'system' | 'members' | null {
 /** System roles the "start from" presets copy (matched by name, as the seed does). */
 export const PRESET_ROLE_NAMES = {
   tracking: 'ຝ່າຍຕິດຕາມພັນທະ',
-  inspection: 'ຝ່າຍກວດກາ',
+  inspection: 'ຜູ້ກວດສອບ',
 } as const
 
 export const PRESETS = [

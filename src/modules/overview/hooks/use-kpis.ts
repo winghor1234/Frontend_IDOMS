@@ -22,6 +22,7 @@ type KpiId =
   | 'failed'
   | 'dueSoon'
   | 'returned'
+  | 'returnedBiz'
   | 'mine'
   | 'mineLate'
   | 'extensions'
@@ -38,10 +39,10 @@ type KpiId =
   | 'compliance'
   | 'cmpOpen'
 
-/** The four tiles of each dashboard, in the design's order. */
+/** The tiles of each dashboard, in the design's order (officer: + returned registrations). */
 const BY_PERSONA: Record<Persona, KpiId[]> = {
   admin: ['owed', 'late', 'approvals', 'failed'],
-  officer: ['owed', 'late', 'dueSoon', 'returned'],
+  officer: ['owed', 'late', 'dueSoon', 'returned', 'returnedBiz'],
   approver: ['mine', 'mineLate', 'extensions', 'owed'],
   finance: ['waiting', 'received', 'owed', 'late'],
   auditor: ['findings', 'audits', 'non', 'linked'],
@@ -122,6 +123,14 @@ export function useKpis(
         tone: 'bad',
         to: '/obligations',
         search: { stage: '0' },
+      },
+    returnedBiz: () =>
+      s.returned_projects && {
+        value: k('items', { count: s.returned_projects.count }),
+        note: s.returned_projects.first_code ?? k('none'),
+        tone: 'bad',
+        to: '/projects',
+        search: { tab: 'draft' },
       },
     mine: () =>
       a && {

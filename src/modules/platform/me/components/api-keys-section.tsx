@@ -1,6 +1,7 @@
 import { format } from 'date-fns'
 import { Copy, KeyRound, ShieldAlert, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { cn } from '@/core/utils/cn'
@@ -41,13 +42,18 @@ const SUGGESTED_SCOPES = [
   'activity:read',
 ]
 
+/** `label` = i18n key under `modules.me.apiKeys`. */
 const EXPIRY_OPTIONS: { value: string; label: string; days: number | null }[] =
   [
-    { value: 'never', label: 'Never expires', days: null },
-    { value: '30', label: 'In 30 days', days: 30 },
-    { value: '90', label: 'In 90 days', days: 90 },
-    { value: '365', label: 'In 1 year', days: 365 },
+    { value: 'never', label: 'never', days: null },
+    { value: '30', label: 'd30', days: 30 },
+    { value: '90', label: 'd90', days: 90 },
+    { value: '365', label: 'y1', days: 365 },
   ]
+
+function useKeyText() {
+  return useTranslation(undefined, { keyPrefix: 'modules.me.apiKeys' }).t
+}
 
 function fmtDate(value: string | null): string | null {
   if (!value) return null
@@ -62,6 +68,7 @@ function KeyRow({
   apiKey: ApiKey
   onRevoke: (id: string) => void
 }) {
+  const k = useKeyText()
   const created = fmtDate(apiKey.created_at)
   const expires = fmtDate(apiKey.expires_at)
   const expired =
@@ -78,18 +85,18 @@ function KeyRow({
           </code>
           {apiKey.revoked_at ? (
             <Badge variant="outline" size="sm">
-              Revoked
+              {k('revoked')}
             </Badge>
           ) : expired ? (
             <Badge variant="warning" size="sm">
-              Expired
+              {k('expired')}
             </Badge>
           ) : null}
         </div>
         <div className="flex flex-wrap gap-1">
           {apiKey.scopes.length === 0 ? (
             <Badge variant="secondary" size="sm">
-              Full access
+              {k('fullAccess')}
             </Badge>
           ) : (
             apiKey.scopes.map((s) => (
@@ -100,10 +107,10 @@ function KeyRow({
           )}
         </div>
         <div className="text-muted-foreground text-xs">
-          {lastUsed ? `Last used ${lastUsed}` : 'Never used'}
-          {apiKey.last_used_ip ? ` from ${apiKey.last_used_ip}` : ''}
-          {created ? ` · created ${created}` : ''}
-          {expires ? ` · expires ${expires}` : ' · no expiry'}
+          {lastUsed ? k('lastUsed', { when: lastUsed }) : k('neverUsed')}
+          {apiKey.last_used_ip ? k('from', { ip: apiKey.last_used_ip }) : ''}
+          {created ? k('created', { when: created }) : ''}
+          {expires ? k('expires', { when: expires }) : k('noExpiry')}
         </div>
       </div>
       {!apiKey.revoked_at && (
@@ -112,7 +119,7 @@ function KeyRow({
           variant="ghost"
           className="shrink-0 text-muted-foreground hover:text-destructive"
           onClick={() => onRevoke(apiKey.id)}
-          aria-label={`Revoke ${apiKey.name}`}
+          aria-label={k('revokeLabel', { name: apiKey.name })}
         >
           <Trash2 className="size-4" />
         </Button>
@@ -122,6 +129,8 @@ function KeyRow({
 }
 
 export function ApiKeysSection() {
+  const k = useKeyText()
+  const { t: c } = useTranslation(undefined, { keyPrefix: 'modules.me.common' })
   const { data: keys = [] } = useApiKeysQuery()
   const create = useCreateApiKeyMutation()
   const revoke = useRevokeApiKeyMutation()
@@ -147,7 +156,7 @@ export function ApiKeysSection() {
 
   async function onCreate() {
     if (!name.trim()) {
-      toast.error('Give the key a name')
+      toast.error(k('needName'))
       return
     }
     const days = EXPIRY_OPTIONS.find((o) => o.value === expiry)?.days ?? null
@@ -164,18 +173,18 @@ export function ApiKeysSection() {
       resetForm()
       setOpen(false)
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to create key')
+      toast.error(e instanceof Error ? e.message : k('createFail'))
     }
   }
 
   return (
     <SectionCard
       icon={<KeyRound />}
-      title="API keys"
-      description="Programmatic access for scripts and integrations. Each key is shown only once."
+      title={k('title')}
+      description={k('desc')}
       action={
         <Button size="sm" onClick={() => setOpen(true)}>
-          Create key
+          {k('create')}
         </Button>
       }
       contentClassName="p-0 sm:p-0"
@@ -183,15 +192,13 @@ export function ApiKeysSection() {
       {keys.length === 0 ? (
         <div className="flex flex-col items-center gap-1 border-t px-6 py-10 text-center">
           <KeyRound className="size-6 text-muted-foreground/60" />
-          <p className="font-medium text-sm">No API keys yet</p>
-          <p className="text-muted-foreground text-xs">
-            Create one to call the API from a script or integration.
-          </p>
+          <p className="font-medium text-sm">{k('emptyTitle')}</p>
+          <p className="text-muted-foreground text-xs">{k('emptyDesc')}</p>
         </div>
       ) : (
         <ul className="divide-y border-t">
-          {keys.map((k) => (
-            <KeyRow key={k.id} apiKey={k} onRevoke={setRevokeTarget} />
+          {keys.map((key) => (
+            <KeyRow key={key.id} apiKey={key} onRevoke={setRevokeTarget} />
           ))}
         </ul>
       )}
@@ -206,18 +213,16 @@ export function ApiKeysSection() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create API key</DialogTitle>
-            <DialogDescription>
-              Name it, optionally limit its scopes and set an expiry.
-            </DialogDescription>
+            <DialogTitle>{k('createTitle')}</DialogTitle>
+            <DialogDescription>{k('createDesc')}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="key-name">Name</Label>
+              <Label htmlFor="key-name">{k('name')}</Label>
               <Input
                 id="key-name"
-                placeholder="e.g. Nightly export script"
+                placeholder={k('namePh')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
@@ -225,7 +230,7 @@ export function ApiKeysSection() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Scopes</Label>
+              <Label>{k('scopes')}</Label>
               <div className="flex flex-wrap gap-1.5">
                 {SUGGESTED_SCOPES.map((s) => {
                   const on = scopes.includes(s)
@@ -246,13 +251,11 @@ export function ApiKeysSection() {
                   )
                 })}
               </div>
-              <p className="text-muted-foreground text-xs">
-                Leave empty for full access (your account's permissions).
-              </p>
+              <p className="text-muted-foreground text-xs">{k('scopesHint')}</p>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="key-expiry">Expiry</Label>
+              <Label htmlFor="key-expiry">{k('expiry')}</Label>
               <Select value={expiry} onValueChange={setExpiry}>
                 <SelectTrigger id="key-expiry" className="w-full">
                   <SelectValue />
@@ -260,7 +263,7 @@ export function ApiKeysSection() {
                 <SelectContent>
                   {EXPIRY_OPTIONS.map((o) => (
                     <SelectItem key={o.value} value={o.value}>
-                      {o.label}
+                      {k(o.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -270,10 +273,10 @@ export function ApiKeysSection() {
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {c('cancel')}
             </Button>
             <Button onClick={onCreate} isLoading={create.isPending}>
-              Create key
+              {k('create')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -283,11 +286,8 @@ export function ApiKeysSection() {
       <Dialog open={!!revealed} onOpenChange={(o) => !o && setRevealed(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Copy your key now</DialogTitle>
-            <DialogDescription>
-              This is the only time the full key is shown. Store it somewhere
-              safe — you can revoke it later.
-            </DialogDescription>
+            <DialogTitle>{k('copyTitle')}</DialogTitle>
+            <DialogDescription>{k('copyDesc')}</DialogDescription>
           </DialogHeader>
           {revealed && (
             <>
@@ -300,21 +300,21 @@ export function ApiKeysSection() {
                   variant="ghost"
                   onClick={() => {
                     void navigator.clipboard.writeText(revealed.secret)
-                    toast.success('Key copied')
+                    toast.success(k('copied'))
                   }}
-                  aria-label="Copy key"
+                  aria-label={k('copyLabel')}
                 >
                   <Copy className="size-4" />
                 </Button>
               </div>
               <p className="flex items-center gap-1.5 text-muted-foreground text-xs">
                 <ShieldAlert className="size-3.5" />
-                Treat it like a password — anyone with this key can act as you.
+                {k('treat')}
               </p>
             </>
           )}
           <DialogFooter>
-            <Button onClick={() => setRevealed(null)}>Done</Button>
+            <Button onClick={() => setRevealed(null)}>{c('done')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -322,18 +322,18 @@ export function ApiKeysSection() {
       <ConfirmDialog
         open={!!revokeTarget}
         onOpenChange={(o) => !o && setRevokeTarget(null)}
-        title="Revoke API key?"
-        description="Any scripts or integrations using this key will stop working immediately."
-        confirmLabel="Revoke"
+        title={k('revokeTitle')}
+        description={k('revokeDesc')}
+        confirmLabel={k('revoke')}
         isLoading={revoke.isPending}
         onConfirm={async () => {
           if (!revokeTarget) return
           try {
             await revoke.mutateAsync(revokeTarget)
-            toast.success('Key revoked')
+            toast.success(k('revokedToast'))
             setRevokeTarget(null)
           } catch (e) {
-            toast.error(e instanceof Error ? e.message : 'Failed')
+            toast.error(e instanceof Error ? e.message : c('failed'))
           }
         }}
       />

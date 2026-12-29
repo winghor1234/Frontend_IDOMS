@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { User as UserIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
@@ -33,6 +34,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 export function ProfileSection() {
+  const { t: k } = useTranslation(undefined, { keyPrefix: 'modules.me' })
   const user = authStore((s) => s.user)
   const updateProfile = useUpdateMeProfileMutation()
   const uploadAvatar = useUploadAvatarMutation()
@@ -61,18 +63,18 @@ export function ProfileSection() {
         bio: values.bio?.trim() ? values.bio.trim() : null,
         phone: values.phone?.trim() ? values.phone.trim() : null,
       })
-      toast.success('Profile updated')
+      toast.success(k('profile.saved'))
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to save')
+      toast.error(e instanceof Error ? e.message : k('common.failedSave'))
     }
   }
 
   async function handleRemoveAvatar() {
     try {
       await deleteAvatar.mutateAsync()
-      toast.success('Photo removed')
+      toast.success(k('profile.photoRemoved'))
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not remove photo')
+      toast.error(e instanceof Error ? e.message : k('profile.photoRemoveFail'))
     }
   }
 
@@ -81,35 +83,37 @@ export function ProfileSection() {
   return (
     <SectionCard
       icon={<UserIcon />}
-      title="Profile"
-      description="Your name, contact details and photo."
+      title={k('profile.title')}
+      description={k('profile.desc')}
       contentClassName="space-y-5"
     >
-      <div className="space-y-2">
-        <Label>Photo</Label>
+      <div className="space-y-2 border-red-500 border-2">
+        <Label>{k('profile.photo')}</Label>
         <AvatarUpload
           value={user.avatar_url}
           onUpload={async (file) => {
             if (!isAcceptedImageFile(file)) {
-              throw new Error(`Use a ${ACCEPTED_FORMATS_LABEL} image`)
+              throw new Error(
+                k('profile.badImage', { formats: ACCEPTED_FORMATS_LABEL })
+              )
             }
             const updated = await uploadAvatar.mutateAsync(file)
-            toast.success('Photo updated')
+            toast.success(k('profile.photoUpdated'))
             return updated.avatar_url ?? ''
           }}
           onChange={(next) => {
             if (next === null) void handleRemoveAvatar()
           }}
+        k={k}
         />
       </div>
 
       {/* A sign-in detail, so it changes behind the current password — not in the form below. */}
-      <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+      <div className=" flex items-center justify-between gap-3 rounded-lg border p-3">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-medium text-sm">Username</p>
+          <p className="font-medium text-sm">{k('profile.username')}</p>
           <p className="truncate text-muted-foreground text-sm">
-            {usernameHandle(user.username) ??
-              'Not set — add one to sign in without your email'}
+            {usernameHandle(user.username) ?? k('profile.usernameNone')}
           </p>
         </div>
         <Button
@@ -118,7 +122,7 @@ export function ProfileSection() {
           className="shrink-0"
           onClick={() => setUsernameOpen(true)}
         >
-          {user.username ? 'Change' : 'Add username'}
+          {user.username ? k('profile.change') : k('profile.addUsername')}
         </Button>
       </div>
       <ChangeUsernameDialog
@@ -130,20 +134,20 @@ export function ProfileSection() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="me-name">Name</Label>
+            <Label htmlFor="me-name">{k('profile.name')}</Label>
             <Input id="me-name" {...register('name')} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="me-phone">Phone</Label>
+            <Label htmlFor="me-phone">{k('profile.phone')}</Label>
             <Input id="me-phone" {...register('phone')} />
           </div>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="me-bio">Bio</Label>
+          <Label htmlFor="me-bio">{k('profile.bio')}</Label>
           <Textarea
             id="me-bio"
             rows={3}
-            placeholder="A short line about you"
+            placeholder={k('profile.bioPh')}
             {...register('bio')}
           />
           {formState.errors.bio && (
@@ -158,7 +162,7 @@ export function ProfileSection() {
             disabled={!formState.isDirty || updateProfile.isPending}
             isLoading={updateProfile.isPending}
           >
-            Save changes
+            {k('profile.save')}
           </Button>
         </div>
       </form>

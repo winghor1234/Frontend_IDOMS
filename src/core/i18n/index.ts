@@ -124,6 +124,23 @@ i18n.use(initReactI18next).init({
             trash: 'Trash',
           },
         },
+        topBar: {
+          account: {
+            profile: 'My account',
+            preferences: 'Preferences',
+            security: 'Security',
+            logout: 'Log out',
+          },
+          notifications: {
+            notification: 'notification',
+            markAllRead: 'mark all read',
+            viewAll: 'view all',
+            justNow: 'just now',
+            minAgo: '{{n}}m ago',
+            hourAgo: '{{n}}h ago',
+            dayAgo: '{{n}}d ago',
+          },
+        }
       },
     },
     lo: {
@@ -242,6 +259,23 @@ i18n.use(initReactI18next).init({
             trash: 'ຖັງຂີ້ເຫຍື້ອ',
           },
         },
+        topBar: {
+          notifications: {
+            notification: 'ການແຈ້ງເຕືອນ',
+            markAllRead: 'ໝາຍວ່າອ່ານແລ້ວທັງໝົດ',
+            viewAll: 'ເບິ່ງທັງໝົດ',
+            justNow: 'ເມື່ອກີ້ນີ້',
+            minAgo: '{{n}} ນາທີກ່ອນ',
+            hourAgo: '{{n}} ຊົ່ວໂມງກ່ອນ',
+            dayAgo: '{{n}} ມື້ກ່ອນ',
+          },
+          account: {
+            profile: 'ບັນຊີຂອງຂ້ອຍ',
+            preferences: 'ການຕັ້ງຄ່າສ່ວນຕົວ',
+            security: 'ຄວາມປອດໄພ',
+            logout: 'ອອກຈາກລະບົບ',
+          },
+        }
       },
     },
   },

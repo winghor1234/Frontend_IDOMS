@@ -405,6 +405,21 @@ export const en = {
         on: 'On',
         off: 'Paused',
         waiting: 'Waiting for the first',
+        stopped: 'Stopped',
+        stoppedHint: {
+          LICENSE:
+            'Automatic cycles stopped: the licence expired on {{date}}. Renew it in section 4 and the missed cycles are created',
+          PROJECT_END:
+            'Automatic cycles stopped: the project ended on {{date}}',
+        },
+        until: {
+          LICENSE: 'Automatic cycles until {{date}} (licence expiry)',
+          PROJECT_END: 'Automatic cycles until {{date}} (project end)',
+        },
+        cycleStart: {
+          APPROVAL: 'Cycles counted from the approval day {{date}}',
+          CUSTOM: 'Cycles counted from the chosen day {{date}}',
+        },
         next: 'The next cycle ({{cycle}}) is created and notified on {{date}}',
         waitingHint:
           "Starts once this project's first obligation is approved and notified",
